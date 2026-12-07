@@ -31,7 +31,7 @@ def main():
         parser.error("Saved results already exist; refusing duplicate Gemini calls.")
     if args.trace and not (os.getenv("LANGSMITH_API_KEY") and os.getenv("LANGSMITH_PROJECT")):
         parser.error("Configure private development tracing credentials before --trace.")
-    cache = json.loads((rag.DATA_DIR / "query_embeddings.json").read_text(encoding="utf-8"))
+    cache = rag.load_query_cache()
     cache_snapshot = folder / "query_cache_before.json"
     if not cache_snapshot.exists():
         cache_snapshot.write_text(json.dumps(

@@ -141,12 +141,6 @@ def effective_context(payload, turns):
     return {"recent_exchanges": recent, "preferences": preferences}
 
 
-def clarification_question(payload):
-    question = payload.get("clarification")
-    return (question.strip() if payload.get("decision") == "answer" and isinstance(question, str)
-            and 1 <= len(question.strip()) <= 200 and question.strip().endswith("?") else "")
-
-
 def named_profiles(text, catalog):
     """Recognize reviewed names as discovery hints, not a whitelist or geographic classifier."""
     return [p for p in catalog if any(re.search(r"(?<!\w)" + re.escape(name.strip()) + r"(?!\w)", text, re.I)
@@ -163,8 +157,6 @@ def comparison_profiles(question, recent, catalog):
 
 def parse_request(payload, catalog, *, question, has_answer, turns):
     """Route from useful answer/search data, not just the model's answer/recommend flag."""
-    if not has_answer and clarification_question(payload):
-        return {}
     queries = payload.get("queries", [])
     candidates = payload.get("candidate_ids", [])
     conversational = effective_context(payload, turns)
@@ -196,9 +188,11 @@ def parse_request(payload, catalog, *, question, has_answer, turns):
         names = {p["id"]: p["name"] for p in catalog}
         queries = [f"{names[cid]}: {question}" for cid in candidates[:2]] or [question]
         queries = [q + "\nGuide evidence: scenery, accommodation, access, activities and walking duration." for q in queries]
-    if conversational["recent_exchanges"]:
-        queries = [q + "\nConversation context for search intent, not verified travel facts: "
-                   + json.dumps(conversational["recent_exchanges"], ensure_ascii=False) for q in queries]
+    # Earlier user questions carry intent ("honeymoon", "Hunza or Skardu"); assistant answers stay out of
+    # the embedded search text and reach only the final prompt.
+    earlier = list(dict.fromkeys(t["resolved_question"] for t in conversational["recent_exchanges"]))
+    if earlier:
+        queries = [q + "\nEarlier questions in this conversation: " + " / ".join(earlier) for q in queries]
     if preferences:
         queries = [q + "\nExplicit travel preferences: " + json.dumps(preferences, ensure_ascii=False) for q in queries]
     return {"queries": queries, "candidate_ids": candidates, **conversational,

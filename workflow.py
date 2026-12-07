@@ -1,8 +1,10 @@
 """Grounded LangGraph chat with optional session-scoped conversation state."""
 
+import calendar
 import json
 import os
 import re
+import time
 from typing import TypedDict
 
 from langchain_chroma import Chroma
@@ -20,6 +22,7 @@ import recommendations
 
 ALPHA_NOTICE = ("Alpha testing: Responses may be incomplete or inaccurate. Verify routes, access, "
                 "prices, and safety information before travelling.")
+OMITTED_NOTE = "Some details could not be supported by the guide and were omitted."
 
 INSTRUCTION = (
     "Answer the travel question concisely using ONLY the supplied PDF excerpts. "
@@ -150,8 +153,24 @@ def prepare_question(state: ChatState):
             "recommendation_request": {}, "recommendation_note": "", "preferences": {}, "conversation_scope": ""}
 
 
+NOT_PLACES = {"I", "I'm", "I'd", "I'll", "I've", *calendar.month_name[1:]}
+# Capitalized only because they open the sentence; any other capitalized opener counts as a name.
+OPENERS = set("what what's which where when who why how is are was were do does did can could should would "
+              "will may might a an the and also any tell suggest recommend show give list compare please plan "
+              "we my our if in on for from to with best near about so but or ok okay yes no hi hello".split())
+
+
+def names_a_place(question):
+    """Rough proper-noun check: a capitalized word other than a sentence opener, 'I' or a month."""
+    words = re.findall(r"[\w']+", question)
+    return any(word[:1].isupper() and word not in NOT_PLACES and (i or word.lower() not in OPENERS)
+               for i, word in enumerate(words))
+
+
 def needs_rewrite(state: ChatState):
-    return bool(state.get("turns") and FOLLOW_UP.search(state["question"].strip().replace("\u2019", "'")))
+    # A follow-up that names no place ("How long does the trek take?") needs the earlier destination.
+    question = state["question"].strip().replace("\u2019", "'")
+    return bool(state.get("turns") and (FOLLOW_UP.search(question) or not names_a_place(question)))
 
 
 def supported_parts(parts, sources):
@@ -182,7 +201,7 @@ def validate_citations(state: ChatState):
               else {"text": rag.NOT_FOUND, "answerable": False, "cited_ids": []})
     notes = []
     if omitted:
-        notes.append("Some details could not be supported by the guide and were omitted.")
+        notes.append(OMITTED_NOTE)
     if state.get("rewrite_fallback"):
         notes.append("Include the destination in your question if the result is too broad.")
     if state.get("recommendation_note"):
@@ -191,10 +210,6 @@ def validate_citations(state: ChatState):
         else:
             answer["text"] = state["recommendation_note"]
             answer["technical_failure"] = True
-    clarification = recommendations.clarification_question(state["payload"])
-    if not parts and clarification:
-        answer["text"] = clarification
-        answer["clarification"] = True
     if notes:
         answer["app_notes"] = notes
     turn = {"question": state["question"], "retrieval_query": state["retrieval_query"],
@@ -293,8 +308,11 @@ def build_workflow(retriever, chat, rewriter=None, *, checkpointer=None, recomme
     return graph.compile(checkpointer=checkpointer)
 
 
-def run_question(graph, question, *, thread_id=None, trace=False):
-    """Trace only explicit development calls; the public frontend uses False."""
+def run_question(graph, question, *, thread_id=None, trace=False, timings=None):
+    """Trace only explicit development calls; the public frontend uses False.
+
+    Pass a dict as timings to receive milliseconds per completed node (content-free production metrics).
+    """
     project = os.getenv("LANGSMITH_PROJECT", "").strip()
     key = os.getenv("LANGSMITH_API_KEY", "").strip()
     if trace and (not key or key.startswith("your") or not project):
@@ -305,4 +323,16 @@ def run_question(graph, question, *, thread_id=None, trace=False):
     project_name = None if get_current_run_tree() is not None else project or None
     with tracing_context(enabled=trace, project_name=project_name):
         config = {"configurable": {"thread_id": thread_id}} if thread_id else None
-        return graph.invoke({"question": question}, config=config)
+        if timings is None:
+            return graph.invoke({"question": question}, config=config)
+        # Nodes run one at a time, so the gap between consecutive node updates is that node's duration.
+        state, mark = None, time.perf_counter()
+        for mode, chunk in graph.stream({"question": question}, config=config, stream_mode=["updates", "values"]):
+            if mode == "values":
+                state = chunk
+                continue
+            now = time.perf_counter()
+            for node in chunk:
+                timings[node] = timings.get(node, 0) + round((now - mark) * 1000)
+            mark = now
+        return state

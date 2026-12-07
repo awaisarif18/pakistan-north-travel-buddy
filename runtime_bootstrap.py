@@ -1,10 +1,28 @@
-"""Refresh the pre-v1.3 module API during a Streamlit hot update, before app imports."""
+"""Refresh older cached module APIs during a Streamlit hot update, before app imports."""
 
 import importlib
 import sys
 from threading import RLock
 
 _LOCK = RLock()
+# Dependency order: a module is reloaded after the modules it imports names from.
+V1_4_MODULES = ("rag", "usage_stats", "recommendations", "workflow", "planner", "planner_ui")
+
+
+def refresh_v1_3_modules():
+    """Reload v1.3 modules once when the process still has them cached; quotas are not touched.
+
+    Returns True when the caller should drop cached retrievers, models and the destination catalog.
+    """
+    with _LOCK:
+        workflow = sys.modules.get("workflow")
+        if workflow is None or hasattr(workflow, "OMITTED_NOTE"):
+            return False  # Fresh process or already current: normal reruns change nothing.
+        for name in V1_4_MODULES:
+            module = sys.modules.get(name)
+            if module is not None:
+                importlib.reload(module)
+        return True
 
 
 def refresh_legacy_runtime(clear_resources):
@@ -13,7 +31,7 @@ def refresh_legacy_runtime(clear_resources):
         if callable(getattr(limits, "reserve_additional_calls", None)) and hasattr(getattr(limits, "ProcessLimiter", None), "extend"):
             return False  # Normal reruns must not reset quotas or cached clients.
         importlib.reload(limits)
-        for name in ("gemini_protection", "retrieval", "recommendations", "workflow", "planner", "planner_ui", "usage_stats"):
+        for name in ("rag", "gemini_protection", "retrieval", "recommendations", "workflow", "planner", "planner_ui", "usage_stats"):
             module = sys.modules.get(name)
             if module is not None:
                 importlib.reload(module)

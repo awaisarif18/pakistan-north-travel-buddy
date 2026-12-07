@@ -32,7 +32,9 @@ PROMPT = ChatPromptTemplate.from_messages([
      "The PDF need not contain a ready-made itinerary: assemble a suggested daily sequence from "
      "documented attractions, access and trek durations. Day assignments are suggestions, not source "
      "claims of guaranteed timing. Missing exact prices or hour-by-hour timing alone is NOT a reason "
-     "to omit useful days or guidance. Mark such gaps as limitations and make the plan partial. "
+     "to omit useful days or guidance. List such gaps as limitations; they do not make the plan partial. "
+     "Use complete when every requested day is scheduled on a supported route; use partial only when "
+     "days are withheld or the route, timing or season is unsupported. "
      "Even partial output should use available accommodation, budget, seasonal and safety evidence. "
      "Transport guidance must match the selected departure city and transport preference. If departure "
      "and destination are the same place, describe only source-supported local access; omit unrelated "
@@ -137,6 +139,15 @@ def plan_schema(source_ids):
             }}
 
 
+MOTORWAY = re.compile(r"(?i:\bmotorways?\b)|\bM-?\d{1,2}\b")
+NEGATED = re.compile(r"\b(?:avoid\w*|not|never|no|don't|instead of|rather than|banned|prohibited)\b", re.IGNORECASE)
+
+
+def routes_via_motorway(text):
+    """True when a sentence routes via a motorway; warnings such as 'avoid the M-1' do not count."""
+    return any(MOTORWAY.search(s) and not NEGATED.search(s) for s in re.split(r"(?<=[.!?;])\s+", text))
+
+
 def validate_plan(state: TripState):
     payload, p = state["payload"], state["preferences"]
     status = payload.get("status")
@@ -185,7 +196,7 @@ def validate_plan(state: TripState):
             options.append({"title": option["title"].strip(), "text": text})
     alternatives = render(payload.get("transport_alternatives", []))
     route_text = " ".join([overview, *[d["title"] + " " + d["text"] for d in days], guidance.get("Transport", "")])
-    if p["transport"] == "Motorbike" and re.search(r"\bmotorways?\b|\bM[-\s]?\d{1,2}\b", route_text, re.IGNORECASE):
+    if p["transport"] == "Motorbike" and routes_via_motorway(route_text):
         overview, days = "", []
         guidance.pop("Transport", None)
         status = "partial"
@@ -199,7 +210,8 @@ def validate_plan(state: TripState):
                 limitations.append(f"The retrieved guide evidence does not provide enough {topic.lower()} detail.")
         if len(days) < p["days"]:
             limitations.append("The available evidence does not establish a full itinerary for all requested days.")
-        if status == "unsupported" or not days or limitations:
+        # Topic gaps and model notes are shown to the user but do not downgrade a full schedule.
+        if status != "complete" or len(days) < p["days"]:
             status = "partial"
     else:
         status = "unsupported"

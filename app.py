@@ -8,16 +8,19 @@ from uuid import uuid4
 
 import streamlit as st
 
-from runtime_bootstrap import discard_legacy_conversation, refresh_legacy_runtime
+from runtime_bootstrap import discard_legacy_conversation, refresh_legacy_runtime, refresh_v1_3_modules
 
 refresh_legacy_runtime(st.cache_resource.clear)
+V1_3_MODULES_REFRESHED = refresh_v1_3_modules()
 
+import feedback
+import metrics
 import usage_stats
 from recommendations import load_catalog
 from langgraph.checkpoint.memory import InMemorySaver
 
-from rag import TRAVEL_NOTICE, page_label
-from workflow import ALPHA_NOTICE, build_workflow, chat_model, needs_rewrite, open_retriever, run_question
+from rag import NOT_FOUND, TRAVEL_NOTICE, page_label
+from workflow import ALPHA_NOTICE, OMITTED_NOTE, build_workflow, chat_model, needs_rewrite, open_retriever, run_question
 from usage_limits import Policy, ProcessLimiter, UsageLimitError, is_rate_limit, new_usage, PROVIDER_BUSY
 
 st.set_page_config(page_title="Pakistan North Tours AI", page_icon="🏔️", layout="wide")
@@ -54,6 +57,12 @@ def destination_catalog():
 @st.cache_resource
 def shared_limiter():
     return ProcessLimiter(Policy.from_env())
+
+
+if V1_3_MODULES_REFRESHED:
+    # Rebuild clients and the profile catalog from the reloaded modules; the shared limiter keeps its quotas.
+    resources.clear()
+    destination_catalog.clear()
 
 
 def queue_question():
@@ -116,6 +125,24 @@ def show_message(message, key):
                 show_text(message["text"])
 
 
+def send_feedback(message_id, turn):
+    rating = {1: "up", 0: "down"}.get(st.session_state.get(f"fb_{message_id}"), "")
+    reason = st.session_state.get(f"fbr_{message_id}") or ""
+    flags = feedback.answer_flags(turn, not_found_text=NOT_FOUND, omitted_note=OMITTED_NOTE)
+    st.session_state[f"fbe_{message_id}"] = feedback.record(message_id, rating, reason, flags) is None
+
+
+def feedback_controls(message_id, turn):
+    # Stores the rating, an optional fixed reason and content-free flags; never the question or answer.
+    with st.container(key=f"feedback_{message_id}"):
+        st.feedback("thumbs", key=f"fb_{message_id}", on_change=send_feedback, args=(message_id, turn))
+        if st.session_state.get(f"fb_{message_id}") == 0:
+            st.pills("What went wrong? (optional)", list(feedback.REASONS), format_func=feedback.REASONS.get,
+                     key=f"fbr_{message_id}", on_change=send_feedback, args=(message_id, turn))
+        if st.session_state.get(f"fbe_{message_id}"):
+            st.caption("Feedback could not be saved right now.")
+
+
 def empty_state():
     st.html(f'<section class="welcome"><div class="welcome-mark">{MOUNTAIN}</div>'
             '<p class="eyebrow">A little guidance for the road ahead</p>'
@@ -161,7 +188,7 @@ with st.sidebar:
         st.link_button("Help Test Future Releases", FEEDBACK_URL, icon=":material/science:", use_container_width=True)
         st.caption("Volunteer through the form. Only opt in and provide an email if you want future testing invitations.")
     st.link_button("Send Feedback", FEEDBACK_URL, icon=":material/rate_review:", use_container_width=True)
-    st.caption("Opens Google Forms. Your chat and trip details are not sent automatically.")
+    st.caption("Rate answers with 👍/👎. Use this Google Form for anything else; your chat and trip details are not sent automatically.")
     st.html('<p class="sidebar-note">For thoughtful planning.<br>Always check local conditions before you go.</p>')
 
 st.html('<header class="workspace-header"><span>Pakistan North Tours AI</span>'
@@ -188,6 +215,9 @@ with st.container(key="conversation"):
     for index, turn in enumerate(turns):
         show_message({"role": "user", "text": turn["question"]}, f"{index}_user")
         show_message({"role": "assistant", **turn["answer"], "matches": turn["matches"]}, f"{index}_assistant")
+        message_id = st.session_state.get("message_ids", {}).get(f"{thread_id}:{index}")
+        if message_id:
+            feedback_controls(message_id, turn)
         usage_stats.record_displayed(f"chat:{thread_id}:{index}", stats_panel)
 
 with st.container(key="travel_note"):
@@ -198,6 +228,8 @@ if example:
     st.session_state.pending_submission = {"id": str(uuid4()), "text": example}
 submission = st.session_state.pop("pending_submission", None)
 if submission:
+    timings = {}
+    measured = {"not_found_text": NOT_FOUND, "omitted_note": OMITTED_NOTE}
     try:
         budget = {"generation": 1, "embedding": 0 if os.getenv("RETRIEVAL_MODE", "dense") == "bm25" else 1}
         if needs_rewrite({"question": submission["text"], "turns": turns}):
@@ -207,12 +239,16 @@ if submission:
             with st.container(key="chat_assistant_pending"):
                 with st.chat_message("assistant", avatar=":material/landscape:"):
                     with st.spinner("Searching the guide…"):
-                        result = run_question(workflow, submission["text"], thread_id=thread_id, trace=False)
+                        result = run_question(workflow, submission["text"], thread_id=thread_id, trace=False,
+                                              timings=timings)
+        metrics.record_chat_async(result, timings, "ok", **measured)
+        st.session_state.setdefault("message_ids", {})[f"{thread_id}:{len(result['turns']) - 1}"] = submission["id"]
         if usage_stats.usable_chat(result):
             usage_stats.queue_completion(f"chat:{thread_id}:{len(result['turns']) - 1}", "questions", submission["id"])
         st.rerun()
     except UsageLimitError as error:
         st.info(str(error))
     except Exception as error:
+        metrics.record_chat_async(None, timings, "rate_limited" if is_rate_limit(error) else "failed", **measured)
         st.error(PROVIDER_BUSY if is_rate_limit(error) else "The answer could not be completed. Please try again later.")
         st.caption(ALPHA_NOTICE)
