@@ -1,0 +1,203 @@
+"""Answer feedback and content-free metrics. Mocked storage, synthetic graphs; no network or Gemini calls."""
+
+from contextlib import ExitStack
+import json
+import os
+import time
+from threading import Lock
+from unittest.mock import patch
+from uuid import uuid4
+
+from google.genai._api_client import BaseApiClient
+from langgraph.checkpoint.memory import InMemorySaver
+from langsmith import tracing_context
+from streamlit.testing.v1 import AppTest
+
+import feedback
+import metrics
+import rag
+import usage_stats
+from usage_limits import Policy
+from verify_conversation import fixtures
+from workflow import OMITTED_NOTE, build_workflow, run_question
+
+MEASURED = {"not_found_text": rag.NOT_FOUND, "omitted_note": OMITTED_NOTE}
+
+
+class FakeStore:
+    """Python model of the two Lua scripts and HGETALL; it does not execute Redis Lua."""
+
+    def __init__(self):
+        self.lock, self.hashes, self.calls = Lock(), {}, []
+
+    def _incr(self, key, field, n):
+        row = self.hashes.setdefault(key, {})
+        row[field] = str(int(row.get(field, "0")) + int(n))
+
+    def command(self, args):
+        with self.lock:
+            self.calls.append(args)
+            if args[0] == "HGETALL":
+                return [item for pair in self.hashes.get(args[1], {}).items() for item in pair]
+            if args[0] != "EVAL":
+                return None
+            if args[1] == feedback.RECORD:
+                msg, totals, reasons = args[3:6]
+                rating, reason, day, flags, _ = args[6:11]
+                old = self.hashes.get(msg, {})
+                if old.get("rating") != rating:
+                    if old.get("rating"):
+                        self._incr(totals, old["rating"], -1)
+                    if rating:
+                        self._incr(totals, rating, 1)
+                if old.get("reason", None) != reason:
+                    if old.get("reason"):
+                        self._incr(reasons, old["reason"], -1)
+                    if reason:
+                        self._incr(reasons, reason, 1)
+                if rating:
+                    self.hashes[msg] = {"rating": rating, "reason": reason, "day": day, "flags": flags}
+                else:
+                    self.hashes.pop(msg, None)
+                row = self.hashes.get(totals, {})
+                return [row.get("up"), row.get("down")]
+            if args[1] == metrics.INCREMENT:
+                pairs = args[5:]
+                assert len(pairs) % 2 == 0
+                for field, n in zip(pairs[::2], pairs[1::2]):
+                    assert metrics.FIELD.fullmatch(field) and n.isdigit(), (field, n)
+                    self._incr(args[3], field, n)
+                return 1
+            return None  # Usage-counter scripts are covered by verify_usage_stats.py.
+
+    def evals(self, script):
+        return [a for a in self.calls if a[0] == "EVAL" and a[1] == script]
+
+
+def feedback_checks():
+    store, mid = FakeStore(), str(uuid4())
+    with patch.object(usage_stats, "_command", side_effect=store.command):
+        assert feedback.record(mid, "up") == {"up": 1, "down": 0}
+        assert feedback.record(mid, "up") == {"up": 1, "down": 0}, "Repeating a vote must not double count"
+        assert feedback.record(mid, "down", "missing", ["not_found"]) == {"up": 0, "down": 1}
+        assert feedback.read_feedback()["reasons"] == {"missing": 1}
+        feedback.record(mid, "down", "incorrect", ["not_found"])
+        assert feedback.read_feedback() == {"up": 0, "down": 1, "reasons": {"incorrect": 1}}
+        feedback.record(mid, "up", "incorrect")  # A reason only accompanies thumbs-down.
+        assert feedback.read_feedback() == {"up": 1, "down": 0, "reasons": {}}
+        feedback.record(mid, "")
+        assert feedback.read_feedback() == {"up": 0, "down": 0, "reasons": {}}
+        assert not any(":msg:" in key for key in store.hashes), "Retracted vote left a record"
+        count = len(store.calls)
+        for bad in [("How long is the trek?", "up", ""), (str(uuid4()), "maybe", ""), (str(uuid4()), "down", "free text"),
+                    ("00000000-0000-1000-8000-000000000000", "up", "")]:
+            assert feedback.record(*bad) is None
+        assert feedback.record(str(uuid4()), "up", flags=["answer text"]) is None
+        assert len(store.calls) == count, "Invalid feedback reached storage"
+        stored = store.hashes[next(k for k in store.hashes if k.endswith(":totals"))]
+        assert set(stored) <= {"up", "down"}
+    turn = {"question": "Any hotels?", "retrieval_query": "Any hotels at Fairy Meadows?", "preferences": {"party": "couple"},
+            "answer": {"text": rag.NOT_FOUND, "app_notes": [OMITTED_NOTE], "technical_failure": True}}
+    assert feedback.answer_flags(turn, **MEASURED) == list(feedback.FLAGS)
+    plain = {"question": "Q", "retrieval_query": "Q", "answer": {"text": "Supported answer."}}
+    assert feedback.answer_flags(plain, **MEASURED) == []
+
+
+def timing_checks():
+    retriever, chat, *_ = fixtures()
+    timed = build_workflow(retriever, chat, chat, checkpointer=InMemorySaver())
+    plain = build_workflow(retriever, chat, chat, checkpointer=InMemorySaver())
+    first = {}
+    a = run_question(timed, "Tell me about Skardu.", thread_id="t", timings=first)
+    b = run_question(plain, "Tell me about Skardu.", thread_id="t")
+    assert a == b, "Streaming with timings changed the returned state"
+    assert set(first) == {"prepare_question", "retrieve_evidence", "generate_grounded_answer", "validate_citations"}
+    assert all(isinstance(ms, int) and ms >= 0 for ms in first.values())
+    second = {}
+    a = run_question(timed, "What about its accommodation?", thread_id="t", timings=second)
+    b = run_question(plain, "What about its accommodation?", thread_id="t")
+    assert a == b and "rewrite_question" in second and "rewrite_question" not in first
+
+
+def metric_checks():
+    ok = {"answer": {"text": "Answer [PDF page 37]", "app_notes": []}}
+    fields = metrics.chat_fields(ok, {"prepare_question": 1, "retrieve_evidence": 700}, "ok", **MEASURED)
+    assert fields["chat_total"] == fields["outcome:ok"] == 1 and "not_found" not in fields and "rewrite" not in fields
+    assert fields["ms:retrieve_evidence:le1000"] == 1 and fields["ms:total:sum"] == 701
+    refused = {"answer": {"text": rag.NOT_FOUND, "app_notes": [OMITTED_NOTE]}, "rewrite_fallback": True,
+               "recommendation_note": "A personalized recommendation could not be completed."}
+    fields = metrics.chat_fields(refused, {"rewrite_question": 40000, "recommend_destinations": 5}, "ok", **MEASURED)
+    for name in ("not_found", "source_fallback", "rewrite", "rewrite_fallback", "recommend", "omitted"):
+        assert fields[name] == 1, name
+    assert fields["ms:rewrite_question:leinf"] == 1
+    failed = metrics.chat_fields(None, {"prepare_question": 2}, "failed", **MEASURED)
+    assert failed["outcome:failed"] == 1 and "ms:total:n" not in failed, "Failed turns must not skew total latency"
+    store = FakeStore()
+    with patch.object(usage_stats, "_command", side_effect=store.command):
+        assert metrics.record_chat(refused, {"rewrite_question": 900}, "ok", **MEASURED)
+        assert metrics.record_chat_async(ok, {"retrieve_evidence": 3}, "rate_limited", **MEASURED).join(5) is None
+        assert len(store.evals(metrics.INCREMENT)) == 2
+        assert all(args[4] == str(90 * 24 * 60 * 60) for args in store.evals(metrics.INCREMENT))
+        rows = metrics.read_days(1)
+        (day,) = rows
+        assert rows[day]["chat_total"] == 2 and rows[day]["outcome:rate_limited"] == 1
+        text = metrics.report(rows, feedback.read_feedback())
+        assert "NOT_FOUND 100.0%" in text and "rewrite_question" in text
+    with patch.object(usage_stats, "_command", side_effect=RuntimeError("store down")):
+        assert metrics.record_chat(ok, {}, "ok", **MEASURED) is False  # Best effort, never raises.
+    assert metrics.percentile({"ms:x:n": 4, "ms:x:le500": 3, "ms:x:leinf": 1}, "x", 0.5) == "<=500 ms"
+    assert metrics.percentile({"ms:x:n": 4, "ms:x:le500": 3, "ms:x:leinf": 1}, "x", 0.95) == ">30000 ms"
+
+
+def ui_checks():
+    from verify_planner import fixtures as planner_fixtures
+    retriever, chat, *_ = fixtures()
+    graph, _, _, _ = planner_fixtures()
+    store = FakeStore()
+    with patch.dict(os.environ, {"ENABLE_RECOMMENDATIONS": "false"}), \
+            patch.object(usage_stats, "_command", side_effect=store.command), \
+            patch("workflow.open_retriever", return_value=retriever), patch("workflow.chat_model", return_value=chat), \
+            patch("planner_ui.planner_resources", return_value=graph), \
+            patch("usage_limits.Policy.from_env", return_value=Policy(cooldown_seconds=0, workflows_per_minute=100)):
+        app = AppTest.from_file(str(rag.ROOT / "app.py"), default_timeout=20).run()
+        assert not app.feedback, "No answer yet, so no feedback widget"
+        app.chat_input[0].set_value("Tell me about Skardu.").run()
+        assert not app.exception and len(app.feedback) == 1
+        deadline = time.time() + 5
+        while not store.evals(metrics.INCREMENT) and time.time() < deadline:
+            time.sleep(0.05)
+        assert len(store.evals(metrics.INCREMENT)) == 1, "One metrics write per completed turn"
+        assert not store.evals(feedback.RECORD)
+        app.feedback[0].set_value(0).run()
+        assert not app.exception and len(store.evals(feedback.RECORD)) == 1 and app.pills
+        app.pills[0].set_value("missing").run()
+        writes = store.evals(feedback.RECORD)
+        assert len(writes) == 2 and writes[-1][6:8] == ["down", "missing"]
+        assert feedback.read_feedback() == {"up": 0, "down": 1, "reasons": {"missing": 1}}
+        app.feedback[0].set_value(1).run()
+        assert feedback.read_feedback() == {"up": 1, "down": 0, "reasons": {}} and not app.pills
+        turn = app.session_state.conversation[1].get_state(
+            {"configurable": {"thread_id": app.session_state.conversation[0]}}).values["turns"][0]
+        with patch("workflow.run_question", side_effect=ValueError("private diagnostic")):
+            app.chat_input[0].set_value("Tell me about Skardu again.").run()
+        deadline = time.time() + 5
+        while len(store.evals(metrics.INCREMENT)) < 2 and time.time() < deadline:
+            time.sleep(0.05)
+        assert any("outcome:failed" in args for args in store.evals(metrics.INCREMENT))
+    # No question, answer or passage text reaches storage.
+    stored = json.dumps([args[2:] for args in store.calls if args[0] == "EVAL"])
+    for text in [turn["question"], turn["answer"]["text"], turn["matches"][0]["text"], "Tell me about Skardu again."]:
+        assert text not in stored, text
+
+
+if __name__ == "__main__":
+    with ExitStack() as stack:
+        stack.enter_context(tracing_context(enabled=False))
+        for method in ("request", "async_request"):
+            stack.enter_context(patch.object(BaseApiClient, method, side_effect=AssertionError("No API calls authorized")))
+        stack.enter_context(patch.object(usage_stats._HTTP, "open", side_effect=AssertionError("No network authorized")))
+        stack.enter_context(patch("langsmith.run_trees.RunTree.post", side_effect=AssertionError("No uploads authorized")))
+        for check in (feedback_checks, timing_checks, metric_checks, ui_checks):
+            check()
+            print(f"{check.__name__}: pass")
+    print("Real Gemini calls: 0. Network writes: 0.")

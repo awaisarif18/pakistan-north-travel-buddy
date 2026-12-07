@@ -79,8 +79,7 @@ def upload_verified(dataset, split=None):
 
 
 def check_query_budget(questions, args):
-    path = rag.DATA_DIR / "query_embeddings.json"
-    cache = json.loads(path.read_text()) if path.exists() else {}
+    cache = rag.load_query_cache()
     missing = 0
     for q in questions:
         if q["answerable"] or args.answers:

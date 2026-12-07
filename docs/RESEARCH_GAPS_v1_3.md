@@ -12,11 +12,13 @@ the profiles, PDF, index or evaluation references.
   profile with explicit Nagar scope; this is not step-free certification.
 - [x] Add the named Fairy Meadows cabin, twin-share and meal example, p53,
   `p051-053-ff8a6c292dbc`. Added as a guide estimate, not verified comfort/privacy.
-- [ ] Consider Hunza budget guesthouses and shared-bathroom qualification,
-  p20-21, `p020-022-8d8b2710273b`, for meaningful budget/amenity comparisons.
-- [ ] Consider Chapursan homestays, `p026-028-3af709bd9d8f`, and Shigar's heritage
-  hotel, `p040-042-e594be504c6e`. These illustrate discovery outside the initial
-  12 profiles; neither should be excluded for lacking a profile.
+- [x] Add Hunza budget guesthouses and shared-bathroom qualification,
+  p20-21, `p020-022-8d8b2710273b`. Added to the Hunza/Nagar profile as a
+  category estimate, not a tariff.
+- [x] Add Chapursan homestays, `p026-028-3af709bd9d8f`, and Shigar's heritage
+  hotel, `p040-042-e594be504c6e`, as `chapursan` (access, accommodation, season)
+  and `shigar` (access, fort heritage hotel) profiles. Other destinations should
+  still not be excluded for lacking a profile.
 - [ ] Add selected destination-specific seasons, trek durations, guide advice
   and lighter local activities when useful. Preserve local scope instead of
   assigning one difficulty or season to a whole region.

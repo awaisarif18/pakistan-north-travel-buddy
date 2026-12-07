@@ -1,10 +1,12 @@
 """Persistent Gemini embeddings, semantic retrieval, and grounded answers."""
 
 import argparse
+from contextlib import closing
 import hashlib
 import json
 import os
 from pathlib import Path
+import sqlite3
 import time
 
 import chromadb
@@ -118,16 +120,36 @@ def build_index():
     return collection
 
 
+def _query_cache():
+    """One row per query vector. The legacy JSON cache is imported once, when the database is created."""
+    path = DATA_DIR / "query_embeddings.sqlite3"
+    created = not path.exists()
+    db = sqlite3.connect(path, timeout=30)
+    db.execute("CREATE TABLE IF NOT EXISTS vectors (key TEXT PRIMARY KEY, vector TEXT NOT NULL)")
+    legacy = DATA_DIR / "query_embeddings.json"
+    if created and legacy.exists():
+        with db:
+            db.executemany("INSERT OR IGNORE INTO vectors VALUES (?, ?)", (
+                (key, json.dumps(vector)) for key, vector in json.loads(legacy.read_text(encoding="utf-8")).items()))
+    return db
+
+
+def load_query_cache():
+    """All cached query vectors by key, for evaluation tooling that must avoid new embedding calls."""
+    with closing(_query_cache()) as db:
+        return {key: json.loads(vector) for key, vector in db.execute("SELECT key, vector FROM vectors")}
+
+
 def query_embedding(client, question):
-    path = DATA_DIR / "query_embeddings.json"
-    cache = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     key = hashlib.sha256(json.dumps([INDEX_CONFIG, question], sort_keys=True).encode()).hexdigest()
-    if key not in cache:
-        cache[key] = embed(client, question)
-        temporary = path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(cache) + "\n", encoding="utf-8")
-        temporary.replace(path)
-    return cache[key]
+    with closing(_query_cache()) as db:
+        row = db.execute("SELECT vector FROM vectors WHERE key = ?", (key,)).fetchone()
+        if row:
+            return json.loads(row[0])
+        vector = embed(client, question)
+        with db:
+            db.execute("INSERT OR REPLACE INTO vectors VALUES (?, ?)", (key, json.dumps(vector)))
+    return vector
 
 
 def retrieve(collection, client, question, top_k=5):

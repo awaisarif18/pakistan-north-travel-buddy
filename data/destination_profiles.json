@@ -22,6 +22,19 @@
           "source_version": "guide-8bea3692232a"
         },
         {
+          "attribute": "accommodation",
+          "quote": "Budget guesthouses: PKR 1,500–3,500/night, simple rooms, often shared bathroom",
+          "chunk_id": "p020-022-8d8b2710273b",
+          "chunk_sha256": "d334babdcf3fd52ebe1fa8c5f229db681da1894984d99d7d972977db6a24c40d",
+          "source": "pakistan-north-tours-final.pdf",
+          "page_start": 20,
+          "page_end": 22,
+          "context": "Base costs & food in Hunza",
+          "subject": "Hunza budget guesthouse category",
+          "scope_note": "Guide estimate for this category: simple rooms, often a shared bathroom; the guide adds breakfast is usually included. Not every guesthouse, a current tariff or privacy guarantee.",
+          "source_version": "guide-8bea3692232a"
+        },
+        {
           "attribute": "activity",
           "quote": "Route: A 3–4 hour round trip through light forest and traditional Gojal farmland, up to panoramic views of Attabad Lake and the surrounding villages. Difficulty: Easy — a \"hidden gem for those who love nature without the burn,\" good for a late start, sunset trek, or mellow day with local guides.",
           "chunk_id": "p033-035-97d114c1c3a8",
@@ -644,6 +657,99 @@
           "context": "Miranjani Peak",
           "subject": "Miranjani trail water",
           "scope_note": "Water advice applies to this trail, not every Galliyat activity.",
+          "source_version": "guide-8bea3692232a"
+        }
+      ],
+      "unknowns": [
+        "Current access, road conditions and availability",
+        "Individual mobility suitability and verified step-free access",
+        "Privacy and current accommodation facilities unless specifically documented"
+      ],
+      "approval_scope": "controlled v1.3 development pilot only; not production or current travel verification"
+    },
+    {
+      "id": "chapursan",
+      "name": "Chapursan",
+      "chapter_group": "Region 1",
+      "verification_status": "verified",
+      "facts": [
+        {
+          "attribute": "access",
+          "quote": "Distance/time: About a 4-hour jeep ride from Sost to Zood Khun; roughly 6 hours total from Karimabad, 8 from Gilgit. The Sost–Chapursan road is narrow and rough — not one to underestimate on a loaded bike; go slow and consider it jeep territory past the first villages.",
+          "chunk_id": "p026-028-3af709bd9d8f",
+          "chunk_sha256": "f4954365b9d132dab16005708ef06132f2925eace518b8bd9e01d9b3d7154c73",
+          "source": "pakistan-north-tours-final.pdf",
+          "page_start": 26,
+          "page_end": 28,
+          "context": "Chapursan Valley & Baldiyat Meadows",
+          "subject": "Sost to Zood Khun approach, Upper Hunza",
+          "scope_note": "Guide travel-time estimate and road description; not current road condition or vehicle access.",
+          "source_version": "guide-8bea3692232a"
+        },
+        {
+          "attribute": "accommodation",
+          "quote": "Accommodation: Guesthouses and homestays in Zood Khun and nearby villages — basic but authentic Wakhi hospitality.",
+          "chunk_id": "p026-028-3af709bd9d8f",
+          "chunk_sha256": "f4954365b9d132dab16005708ef06132f2925eace518b8bd9e01d9b3d7154c73",
+          "source": "pakistan-north-tours-final.pdf",
+          "page_start": 26,
+          "page_end": 28,
+          "context": "Chapursan Valley & Baldiyat Meadows",
+          "subject": "Zood Khun and nearby village guesthouses/homestays",
+          "scope_note": "Basic category description only; no named property, tariff, bathroom or heating details.",
+          "source_version": "guide-8bea3692232a"
+        },
+        {
+          "attribute": "season",
+          "quote": "Best time: June–August, when meadows are in bloom and trails are most accessible.",
+          "chunk_id": "p026-028-3af709bd9d8f",
+          "chunk_sha256": "f4954365b9d132dab16005708ef06132f2925eace518b8bd9e01d9b3d7154c73",
+          "source": "pakistan-north-tours-final.pdf",
+          "page_start": 26,
+          "page_end": 28,
+          "context": "Chapursan Valley & Baldiyat Meadows",
+          "subject": "Chapursan Valley season",
+          "scope_note": "Guide's recommended months; not a current access or weather guarantee.",
+          "source_version": "guide-8bea3692232a"
+        }
+      ],
+      "unknowns": [
+        "Current access, road conditions and availability",
+        "Individual mobility suitability and verified step-free access",
+        "Privacy and current accommodation facilities unless specifically documented"
+      ],
+      "approval_scope": "controlled v1.3 development pilot only; not production or current travel verification"
+    },
+    {
+      "id": "shigar",
+      "name": "Shigar",
+      "chapter_group": "Region 2",
+      "verification_status": "verified",
+      "facts": [
+        {
+          "attribute": "access",
+          "quote": "Shigar town: About 45km / 40–50 min drive from Skardu, on the way to Askole.",
+          "chunk_id": "p040-042-e594be504c6e",
+          "chunk_sha256": "0f68315308594699e5025442a1d88e7a8cf3dc5d91e8726bc579d01aafe416af",
+          "source": "pakistan-north-tours-final.pdf",
+          "page_start": 40,
+          "page_end": 42,
+          "context": "Shigar Valley",
+          "subject": "Skardu to Shigar town",
+          "scope_note": "Guide distance and drive-time estimate from Skardu; not current road condition.",
+          "source_version": "guide-8bea3692232a"
+        },
+        {
+          "attribute": "culture",
+          "quote": "Shigar Fort — now a Serena heritage hotel — and the 14th-century Amburiq Mosque.",
+          "chunk_id": "p040-042-e594be504c6e",
+          "chunk_sha256": "0f68315308594699e5025442a1d88e7a8cf3dc5d91e8726bc579d01aafe416af",
+          "source": "pakistan-north-tours-final.pdf",
+          "page_start": 40,
+          "page_end": 42,
+          "context": "Shigar Valley",
+          "subject": "Shigar Fort heritage hotel and Amburiq Mosque",
+          "scope_note": "The guide dates the fort to the 17th century and says it is now a Serena heritage hotel. No tariff, room, privacy or accessibility details in the guide.",
           "source_version": "guide-8bea3692232a"
         }
       ],

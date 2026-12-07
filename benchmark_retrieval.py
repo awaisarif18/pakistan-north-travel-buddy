@@ -33,8 +33,7 @@ def prepare_vectors(questions, directory):
     records = []
     with rag.gemini_client() as client:
         for q in questions:
-            cache_path = rag.DATA_DIR / "query_embeddings.json"
-            cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
+            cache = rag.load_query_cache()
             key = hashlib.sha256(json.dumps([rag.INDEX_CONFIG, q["question"]], sort_keys=True).encode()).hexdigest()
             start = time.perf_counter()
             vector = rag.query_embedding(client, q["question"])

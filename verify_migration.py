@@ -39,7 +39,7 @@ def check_adapter(output):
         assert request["contents"] == f"task: search result | query: {question}"
         assert request["config"].output_dimensionality == 3072
         key = hashlib.sha256(json.dumps([rag.INDEX_CONFIG, question], sort_keys=True).encode()).hexdigest()
-        assert list(json.loads((cache_dir / "query_embeddings.json").read_text())) == [key]
+        assert list(rag.load_query_cache()) == [key]
         try:
             adapter.embed_documents(["Do not re-embed"])
         except ValueError:
@@ -135,7 +135,7 @@ def main():
     hashes = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
     questions = json.loads((rag.ROOT / "evals/questions.json").read_text(encoding="utf-8"))
     assert len(questions) == 25 and all(q["verification_status"] == "verified" for q in questions)
-    cache = json.loads((rag.DATA_DIR / "query_embeddings.json").read_text())
+    cache = rag.load_query_cache()
     for q in questions:
         key = hashlib.sha256(json.dumps([rag.INDEX_CONFIG, q["question"]], sort_keys=True).encode()).hexdigest()
         if key not in cache:
