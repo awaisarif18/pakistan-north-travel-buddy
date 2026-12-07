@@ -190,6 +190,35 @@ def ui_checks():
         assert text not in stored, text
 
 
+def hot_update_checks():
+    """A process still holding v1.3 modules reloads them once, then normal reruns change nothing."""
+    import subprocess
+    import sys
+    code = """import sys
+import workflow, rag, usage_limits
+del workflow.OMITTED_NOTE  # Synthetic v1.3 module: the v1.4 constant is missing.
+try:
+    from workflow import OMITTED_NOTE
+except ImportError:
+    pass
+else:
+    raise AssertionError('Old module not reproduced')
+limiter = usage_limits._CURRENT_LIMITER
+from runtime_bootstrap import refresh_v1_3_modules
+assert refresh_v1_3_modules() is True
+from workflow import OMITTED_NOTE, run_question
+import inspect
+assert 'timings' in inspect.signature(run_question).parameters and callable(rag.load_query_cache)
+assert refresh_v1_3_modules() is False and usage_limits._CURRENT_LIMITER is limiter
+"""
+    done = subprocess.run([sys.executable, "-B", "-c", code], cwd=rag.ROOT, capture_output=True, text=True,
+                          env={**os.environ, "LANGSMITH_TRACING": "false"})
+    assert done.returncode == 0, done.stderr[-2000:]
+    source = (rag.ROOT / "app.py").read_text(encoding="utf-8")
+    assert source.index("refresh_v1_3_modules()") < source.index("from workflow import")
+    assert "shared_limiter.clear" not in source
+
+
 if __name__ == "__main__":
     with ExitStack() as stack:
         stack.enter_context(tracing_context(enabled=False))
@@ -197,7 +226,7 @@ if __name__ == "__main__":
             stack.enter_context(patch.object(BaseApiClient, method, side_effect=AssertionError("No API calls authorized")))
         stack.enter_context(patch.object(usage_stats._HTTP, "open", side_effect=AssertionError("No network authorized")))
         stack.enter_context(patch("langsmith.run_trees.RunTree.post", side_effect=AssertionError("No uploads authorized")))
-        for check in (feedback_checks, timing_checks, metric_checks, ui_checks):
+        for check in (feedback_checks, timing_checks, metric_checks, ui_checks, hot_update_checks):
             check()
             print(f"{check.__name__}: pass")
     print("Real Gemini calls: 0. Network writes: 0.")

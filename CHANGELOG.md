@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.4.0 - Answer feedback, production metrics and audit fixes
+
+- Add thumbs up/down under each chat answer, with an optional fixed reason. Upstash stores a random
+  message ID, rating, reason code and content-free answer flags, never question or answer text.
+- Add content-free daily production metrics: outcomes, `NOT_FOUND`, `source_fallback`, rewrite and
+  rewrite-fallback rates and per-node latency. Read them with `python metrics.py report --days 7`.
+- Fix six audit findings (B1–B6): motorway warnings no longer withhold motorbike plans, recommendation
+  searches no longer embed whole previous answers, the unused clarification path is removed, follow-ups
+  that name no place are rewritten, the query-embedding cache moves to SQLite, and topic gaps no longer
+  downgrade a full plan. The planner prompt no longer forces "partial" for missing details.
+- Add a Hunza budget-guesthouse fact and new Chapursan and Shigar profiles (14 profiles, index unchanged).
+- Refresh cached v1.3 modules once during a Streamlit hot update, without resetting quotas.
+
+See [release notes](docs/RELEASE_v1.4.0.md) and the [audit](docs/AUDIT_2026-12-07.md).
+
 ## Post-v1.3.0 startup fix
 
 Refresh cached pre-v1.3 module APIs before loading recommendation imports during

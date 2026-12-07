@@ -8,9 +8,10 @@ from uuid import uuid4
 
 import streamlit as st
 
-from runtime_bootstrap import discard_legacy_conversation, refresh_legacy_runtime
+from runtime_bootstrap import discard_legacy_conversation, refresh_legacy_runtime, refresh_v1_3_modules
 
 refresh_legacy_runtime(st.cache_resource.clear)
+V1_3_MODULES_REFRESHED = refresh_v1_3_modules()
 
 import feedback
 import metrics
@@ -56,6 +57,12 @@ def destination_catalog():
 @st.cache_resource
 def shared_limiter():
     return ProcessLimiter(Policy.from_env())
+
+
+if V1_3_MODULES_REFRESHED:
+    # Rebuild clients and the profile catalog from the reloaded modules; the shared limiter keeps its quotas.
+    resources.clear()
+    destination_catalog.clear()
 
 
 def queue_question():
