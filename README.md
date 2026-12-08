@@ -865,6 +865,7 @@ server-side connection settings instead.
 ## Limitations
 
 - The static guide may contain outdated or incorrect travel information. The app does not verify current prices, schedules, availability, or road conditions, and does not book hotels or transport.
+- Maps (v1.5.1) are MapLibre with OpenFreeMap tiles and AWS Terrain Tiles; they need those hosts and the unpkg CDN reachable from the browser. Guide places live in `places.json` (review table: `docs/PLACES.md`).
 - Live data (v1.5) is best-effort. Route times are OpenStreetMap routing estimates without traffic, closures or rest stops, and mountain roads are often slower. Listed places are unverified OpenStreetMap names. Weather is a model forecast, or for other months the average daily high and low of recent years (reanalysis rain totals are unreliable in these valleys, so they are not shown). Open-Meteo is free for non-commercial use only, so a commercial deployment needs its paid API. Geoapify's free plan requires the attribution the app shows.
 - Some chunks span destinations or page boundaries. Citations identify stored page ranges rather than exact sentences, and valid source IDs alone do not prove every claim is supported.
 - Lower-ranked passages can be irrelevant. The small curated evaluation set includes earlier smoke questions and related facts, so its scores should not be generalized to all questions.

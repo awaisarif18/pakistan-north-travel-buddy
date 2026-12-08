@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.5.1 - Guide places, routes to the road head and trail, animated 3D maps
+
+- Add 101 guide places (`places.json`, built by `tools/build_places.py`): checked points, elevations, spelling
+  variants and the guide's road heads. Names with no reliable point get no pin rather than a wrong one.
+- Route as far as roads go (road head, or the nearest town), then draw the jeep track or trail when OpenStreetMap maps
+  it, otherwise a straight dashed leg. Summit and high-pass weather comes from the road head.
+- Chat: pin only the asked-about place and its road head, give "from X to Y" questions a road route and map, and look
+  up unknown place names once.
+- Replace pydeck with an animated MapLibre map: 3D terrain, a self-drawing route, a moving traveller dot, marching
+  trail dashes, labelled pins, a legend, and gesture zoom. See [release notes](docs/RELEASE_v1.5.1.md).
+
 ## v1.5.0 - Live weather, routes, places and maps
 
 - Add live weather from Open-Meteo (keyless): current conditions and a 7-day forecast, or typical highs and lows for
