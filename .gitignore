@@ -7,3 +7,6 @@ __pycache__/
 # These contain PDF text. Keep local until publication is approved.
 *.pdf
 data/
+
+# Local assistant session transcripts; never commit.
+codex-session-*.md
