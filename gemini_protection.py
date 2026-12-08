@@ -11,6 +11,14 @@ from google.genai import types
 from usage_limits import api_call
 
 EMBEDDING_CACHE_LOCK = RLock()
+BYTES_PER_TOKEN = 4  # Measured: 10,400 bytes of guide context ~ 2,600 tokens (same ratio as ingest.py).
+GENERATION_HEADROOM_TOKENS = 2048  # Fixed system prompt + schema; the planner's ~5.2 KB prompt is ~1.3k tokens.
+EMBEDDING_HEADROOM_TOKENS = 64
+
+
+def estimate_tokens(text_bytes, headroom):
+    """Conservative input-token estimate without a countTokens call; stays above measured usage."""
+    return -(-text_bytes // BYTES_PER_TOKEN) + headroom
 
 
 def protected_embeddings_client(client):
@@ -18,7 +26,7 @@ def protected_embeddings_client(client):
         # Per-request override avoids the legacy client's four-attempt retry policy.
         config = kwargs["config"].model_copy(update={
             "http_options": types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=1))})
-        token_budget = len(kwargs["contents"].encode("utf-8")) + 256
+        token_budget = estimate_tokens(len(kwargs["contents"].encode("utf-8")), EMBEDDING_HEADROOM_TOKENS)
         with api_call("embedding", input_tokens=token_budget):
             return client.models.embed_content(**{**kwargs, "config": config})
     return SimpleNamespace(models=SimpleNamespace(embed_content=embed_content))
@@ -39,8 +47,7 @@ def provider_log(log=None):
 
 
 def invoke_chat(chain, inputs):
-    # UTF-8 byte count plus headroom for our fixed prompts/schema; no countTokens API call.
-    token_budget = len(json.dumps(inputs, ensure_ascii=False).encode("utf-8")) + 4096
+    token_budget = estimate_tokens(len(json.dumps(inputs, ensure_ascii=False).encode("utf-8")), GENERATION_HEADROOM_TOKENS)
     with api_call("generation", input_tokens=token_budget):
         response = chain.invoke(inputs)
     log = _PROVIDERS.get()
