@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 import json
 
+import planner
 import rag
 from gemini_protection import GENERATION_HEADROOM_TOKENS, estimate_tokens
 from usage_limits import Policy, ProcessLimiter, UsageLimitError
@@ -34,8 +35,20 @@ def token_estimate_checks():
     assert refused == 0, f"{refused} calls refused by the token estimate at the default caps"
 
 
+def season_query_checks():
+    """B7: an unset month asks for the best season instead of searching for the words "Not specified"."""
+    base = {"departure": "Islamabad", "destination": "Taobat", "days": 7, "transport": "Car", "budget": "Budget",
+            "interests": ["Nature"]}
+    unset = planner.prepare_needs({"preferences": {**base, "month": "Not specified"}})["queries"]
+    assert not any("Not specified" in q for q in unset)
+    assert unset[2] == "Taobat best travel season months closures trekking restrictions safety"
+    july = planner.prepare_needs({"preferences": {**base, "month": "July"}})["queries"]
+    assert july[2] == "Taobat July travel season closures trekking restrictions safety"  # Unchanged when set.
+    assert unset[:2] == july[:2]
+
+
 if __name__ == "__main__":
-    for check in (token_estimate_checks,):
+    for check in (token_estimate_checks, season_query_checks):
         check()
         print(f"{check.__name__}: pass")
     print("No network or model calls.")
