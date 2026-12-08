@@ -217,7 +217,7 @@ if not hasattr(runtime_bootstrap, 'refresh_stale_modules'):  # Same guard as app
     importlib.reload(runtime_bootstrap)
 from runtime_bootstrap import refresh_stale_modules
 assert refresh_stale_modules('1.5.0') is True
-assert workflow.RUNTIME_VERSION == '1.5.0' and workflow.PLANNER_MAX_TOKENS == 5000
+assert workflow.RUNTIME_VERSION == '1.5.0' and workflow.PLANNER_MAX_TOKENS == 8000
 assert hasattr(workflow, 'live_context') and 'live_data' in runtime_bootstrap.RELOAD_MODULES
 import rag
 assert not hasattr(rag, 'generate_answer')
@@ -308,7 +308,7 @@ def fallback_checks():
         model = workflow.chat_model(planning=True)
         assert isinstance(model, workflow.FallbackChat) and isinstance(model.primary, ChatOpenAI)
         assert model.primary.model_name == "deepseek-v4.1-flash-fast" and model.primary.max_retries == 0
-        assert model.primary.max_tokens == workflow.PLANNER_MAX_TOKENS == 5000 and isinstance(model.fallback, ChatGoogleGenerativeAI)
+        assert model.primary.max_tokens == workflow.PLANNER_MAX_TOKENS == 8000 and isinstance(model.fallback, ChatGoogleGenerativeAI)
         # A real client against a closed local port: connection refused, so the Gemini fallback answers.
         model.fallback = Fake(envelope("STOP", {"answerable": True, "from": "gemini"}))
         out = model.with_structured_output(schema, method="json_schema", include_raw=True).invoke("q")

@@ -30,6 +30,31 @@ same guide-only answer as before.
 - **Deosai:** when the shortest road crosses Deosai, the main route goes through Dambudas (Rondu) on the Gilgit–Skardu
   road. The Deosai shortcut is drawn in grey and described as seasonal.
 
+## Places beyond the road network
+Some destinations are reached by road to a road head, then by 4x4 jeep and/or on foot. Examples:
+- Ratti Gali via Dowarian, past Keran on the Neelum road;
+- Fairy Meadows via Raikot Bridge;
+- Haramosh/Kutwal Lake via Sassi.
+
+For these, the route is driven only to the road head. The remaining straight-line distance is drawn as a separate
+brown "off-road (jeep track or trail), not routed" line. The model is told that leg is not routed or timed, so it
+follows the guide for the jeep and trek details. The same check applies to any geocoded place where the road stops
+more than 1.5 km short.
+
+Live check:
+- **Islamabad → Ratti Gali:** 222 km / 3.4 h by road to Dowarian, then 12.4 km off-road. The plan schedules a "jeep to
+  base camp (PKR 5,000–7,000), then 40 min–2 h hike" day from the guide.
+- **Islamabad → Harmosh** (typo): matched to Haramosh. Road to Sassi, then 14.5 km off-road. Two runs: complete 7/7.
+
+Other fixes from this check:
+- **Close spellings** ("Harmosh", "Skardo", "Hunzza") resolve to gazetteer places offline. Words under 5 letters and
+  non-matches (Kathmandu, Multan) still go to geocoding.
+- **Summits are skipped for weather.** A forecast point above 5,000 m returns no weather. Geocoding "Haramosh" returns
+  the 7,338 m summit, which produced a −48 °C forecast. With that forecast in context, the model looped until it hit
+  the output cap, at both 5,000 and 8,000 tokens. Haramosh now uses Kutwal Lake (3,321 m). The planner cap is raised
+  to 8,000 as headroom (owner's choice); the largest plans measured (7 and 10 days, all interests) used 2,630–3,237
+  output tokens.
+
 ## Live verification (DeepSeek via Coral Bricks, 5 s between model calls, every output read by hand)
 
 | Case | Result |

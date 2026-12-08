@@ -41,6 +41,11 @@ def _route_text(route, p):
     if route["seasonal_passes"]:
         text += (f" This route crosses {', '.join(route['seasonal_passes'])}; that crossing is seasonal, so check the "
                  "guide's season and current access before relying on it.")
+    offroad = route.get("offroad")
+    if offroad:
+        text += (f" Road routing ends at {route['destination']['name']}; the remaining {offroad['km']:.0f} km "
+                 f"(straight line) to {offroad['destination']} is off the road network (a jeep track or trail), so "
+                 "it is not routed or timed here; follow the guide for that leg.")
     shortcut = route.get("seasonal_alternative")
     if shortcut:
         text += (f" A shorter seasonal road over {', '.join(shortcut['seasonal_passes'])} is about "

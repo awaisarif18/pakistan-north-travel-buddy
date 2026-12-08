@@ -90,9 +90,16 @@ def gazetteer_checks():
     assert names == ["Karimabad", "Arang Kel", "Mingora", "Fairy Meadows"], names
     assert geo.find_places("What is the weather like in April?") == []
     assert geo.road_point(geo.point("Fairy Meadows"))["name"] == "Raikot Bridge"
+    assert geo.road_point(geo.point("Ratti Gali"))["name"] == "Dowarian"  # Jeep road head, not Sharda.
+    assert geo.road_point(geo.point("Haramosh"))["name"] == "Sassi"
+    assert [p["name"] for p in geo.find_places("Harmosh and Kutwal Lake")] == ["Haramosh"]
+    # Close spellings resolve offline; short or unrelated words do not.
+    assert geo.close_match("Skardo")["name"] == "Skardu" and geo.close_match("Haramoosh")["name"] == "Haramosh"
+    assert geo.close_match("Kel") is None and geo.close_match("Kathmandu") is None
     with patch("live_data._open", side_effect=fake_open):
         reset()
         assert geo.locate("Hunza")["name"] == "Karimabad" and not CALLS  # Gazetteer: no network.
+        assert geo.locate("Hunzza")["name"] == "Karimabad" and not CALLS  # Close spelling: no network.
         okara = geo.locate("Okara")
         assert okara["source"] == "geoapify" and CALLS[0][1]["filter"] == "countrycode:pk"
         assert "apiKey" in CALLS[0][1]
@@ -138,6 +145,17 @@ def route_checks():
             assert skardu["seasonal_passes"] == ["Babusar Pass"]
             assert skardu["seasonal_alternative"]["seasonal_passes"] == ["Babusar Pass", "Deosai Plains"]
             assert "shorter seasonal road over Babusar Pass, Deosai Plains" in live_context._route_text(skardu, {})
+        assert "offroad" not in route  # The road reaches Karimabad.
+        dowarian = deepcopy(ROUTE)
+        dowarian["features"][0]["geometry"]["coordinates"] = [[[73.47, 34.37], [73.95, 34.65], [74.0068, 34.7278]]]
+        with patch("live_data._open", side_effect=lambda request, timeout: (CALLS.append(unquote(request.full_url)),
+                   deepcopy(dowarian))[1]):
+            reset()
+            ratti = geo.route(geo.point("Muzaffarabad"), geo.point("Ratti Gali"), "Car")
+            assert "34.7278,74.0068" in CALLS[-1]  # Routed to the jeep road head.
+            assert ratti["offroad"]["destination"] == "Ratti Gali" and 10 < ratti["offroad"]["km"] < 13
+            text = live_context._route_text(ratti, {})
+            assert "Road routing ends at Dowarian" in text and "not routed or timed" in text
         reset()
         stops = geo.places_along(route)
         url, query, body = CALLS[-1]
@@ -194,6 +212,10 @@ def weather_checks():
         assert len(archive) == 5 and archive[0][1]["start_date"] == "2022-07-01"
         assert "precipitation" not in archive[0][1]["daily"]  # Reanalysis rain is not shown.
         assert weather.for_month(geo.point("Skardu"), "December", today=weather.date(2026, 12, 8))["kind"] == "forecast"
+    summit = {**deepcopy(FORECAST), "elevation": 7338.0}
+    with patch("live_data._open", return_value=summit):
+        reset()
+        assert weather.forecast({"name": "Haramosh peak", "lat": 35.84, "lon": 74.90}) is None  # No -48 °C forecasts.
 
 
 def trip_context_checks():

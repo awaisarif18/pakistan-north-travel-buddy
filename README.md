@@ -582,7 +582,7 @@ restart the process. `.env.example` contains the current names and defaults:
 | `CORALBRICKS_API_KEY` | empty; when set, DeepSeek via Coral Bricks answers first and Gemini is the fallback |
 | `CORALBRICKS_CHAT_MODEL` / `CORALBRICKS_BASE_URL` | `deepseek-v4.1-flash-fast` / `https://inference.coralbricks.ai/v1` |
 | `CORALBRICKS_TIMEOUT_SECONDS` | 30; after this, or a connection, 5xx or 429 error, Gemini answers |
-| `PLANNER_MAX_OUTPUT_TOKENS` | 5000; the planner's output cap (2,400 cut off about a quarter of DeepSeek plans) |
+| `PLANNER_MAX_OUTPUT_TOKENS` | 8000; the planner's output cap (2,400 cut off about a quarter of DeepSeek plans; 8,000 leaves headroom for live-data plans) |
 | `GEOAPIFY_API_KEY` | empty; when set, plans get road routes, distance/time and places along the route, and chat gets nearby listings (Geoapify free plan) |
 | `LIVE_DATA` | `on`; `off` disables live weather (Open-Meteo, keyless) and Geoapify together |
 | `GEOAPIFY_CREDITS_PER_DAY` / `LIVE_TIMEOUT_SECONDS` | 2500 (below the free plan's 3,000) / 6 |

@@ -55,6 +55,12 @@ def route_map(live, key):
         layers.append(pdk.Layer("PathLayer", data=[{"path": route["path"], "label": "Route estimate"}],
                                 get_path="path", get_color=[214, 69, 65], width_min_pixels=4, pickable=True))
         coordinates += route["path"]
+    if route and route.get("offroad"):
+        leg = route["offroad"]
+        layers.append(pdk.Layer("PathLayer", data=[{"path": [leg["from"], leg["to"]],
+                                                    "label": f"Off-road to {leg['destination']} (jeep track or trail), not routed"}],
+                                get_path="path", get_color=[150, 95, 40], width_min_pixels=3, pickable=True))
+        coordinates.append(leg["to"])
     if stops:
         layers.append(_markers(stops))
     layers.append(_markers(points, ENDPOINT, radius=8))
@@ -112,11 +118,17 @@ def plan_live(live, destination):
     st.markdown("#### Route & weather")
     if route:
         left, right = st.columns(2)
-        left.metric("Road distance, one way", f"{route['distance_km']} km")
+        road_end = f" to {route['destination']['name']}" if route.get("offroad") else ""
+        left.metric(f"Road distance{road_end}, one way", f"{route['distance_km']} km")
         right.metric("Driving time, estimated", f"{route['hours']:.1f} h")
         st.caption(f"OpenStreetMap {'motorcycle' if route['mode'] == 'motorcycle' else 'car'} routing estimate "
                    "without stops or traffic; mountain roads are often slower."
                    + (f" Mainly on {', '.join(route['roads'])}." if route["roads"] else ""))
+        if route.get("offroad"):
+            leg = route["offroad"]
+            st.info(f"The road ends at {route['destination']['name']}. The last ~{leg['km']:.0f} km to "
+                    f"{leg['destination']} is off-road (brown line: jeep track or trail) and is not routed or timed; "
+                    "see the plan and the guide for how that leg is done.", icon=":material/terrain:")
         if route.get("seasonal_alternative"):
             shortcut = route["seasonal_alternative"]
             st.caption(f"Grey line: a shorter seasonal road over {', '.join(shortcut['seasonal_passes'])}, about "
