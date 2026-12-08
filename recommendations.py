@@ -262,6 +262,15 @@ def label_options(payload):
     return {**payload, "paragraphs": paragraphs}
 
 
+def provider_errors():
+    """Coral Bricks (OpenAI-compatible) errors, when that optional client is installed."""
+    try:
+        import openai
+    except ImportError:
+        return ()
+    return (openai.OpenAIError,)
+
+
 def source_fallback(documents):
     """Keep original evidence inspectable, never a provisional personalized answer."""
     return {"payload": {"answerable": False, "paragraphs": []}, "documents": documents,
@@ -290,7 +299,8 @@ def recommendation_pass(state, retriever, model, schema, validate_parts, catalog
         valid, _ = validate_parts(payload.get("paragraphs"), {f"S{i}": d for i, d in enumerate(docs, 1)})
         if not valid and payload.get("paragraphs"):
             return source_fallback(docs)
-    except (UsageLimitError, ValueError, APIError, ChatGoogleGenerativeAIError, HTTPError, TimeoutError, ConnectionError):
+    except (UsageLimitError, ValueError, APIError, ChatGoogleGenerativeAIError, HTTPError, TimeoutError, ConnectionError,
+            *provider_errors()):
         return source_fallback(docs)  # No more retrieval or generation follows a failure.
     return {"payload": payload, "documents": docs,
             "matches": [{"id": doc.id, "text": doc.page_content, "metadata": doc.metadata} for doc in docs]}

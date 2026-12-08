@@ -5,6 +5,7 @@ streamlit==1.66.0
 python-dotenv==1.2.4
 langchain-core==1.6.12
 langchain-google-genai==4.4.2
+langchain-openai==1.7.2
 langchain-chroma==1.1.0
 langgraph==1.2.16
 langsmith==0.14.11

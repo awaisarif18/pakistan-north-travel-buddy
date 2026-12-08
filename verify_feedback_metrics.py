@@ -1,6 +1,7 @@
 """Answer feedback and content-free metrics. Mocked storage, synthetic graphs; no network or Gemini calls."""
 
 from contextlib import ExitStack
+import sys
 import json
 import os
 import time
@@ -191,32 +192,112 @@ def ui_checks():
 
 
 def hot_update_checks():
-    """A process still holding v1.3 modules reloads them once, then normal reruns change nothing."""
+    """A process still holding older modules (v1.3 or v1.4) reloads them once; normal reruns change nothing."""
     import subprocess
     import sys
-    code = """import sys
-import workflow, rag, usage_limits
-del workflow.OMITTED_NOTE  # Synthetic v1.3 module: the v1.4 constant is missing.
-try:
-    from workflow import OMITTED_NOTE
-except ImportError:
-    pass
-else:
-    raise AssertionError('Old module not reproduced')
+    code = """import importlib, sys
+import workflow, rag, usage_limits, gemini_protection, runtime_bootstrap
+# Synthetic v1.4 process: older workflow marker, Gemini-only completion check, older bootstrap API.
+workflow.RUNTIME_VERSION = '1.4.0'
+gemini_protection.completed_payload = lambda response: 'old'
+del runtime_bootstrap.refresh_stale_modules
 limiter = usage_limits._CURRENT_LIMITER
-from runtime_bootstrap import refresh_v1_3_modules
-assert refresh_v1_3_modules() is True
-from workflow import OMITTED_NOTE, run_question
-import inspect
-assert 'timings' in inspect.signature(run_question).parameters and callable(rag.load_query_cache)
-assert refresh_v1_3_modules() is False and usage_limits._CURRENT_LIMITER is limiter
+if not hasattr(runtime_bootstrap, 'refresh_stale_modules'):  # Same guard as app.py.
+    importlib.reload(runtime_bootstrap)
+from runtime_bootstrap import refresh_stale_modules
+assert refresh_stale_modules('1.4.1') is True
+assert workflow.RUNTIME_VERSION == '1.4.1' and gemini_protection.completed_payload is not None
+from langchain_core.messages import AIMessage
+ok = {'raw': AIMessage(content='', response_metadata={'finish_reason': 'stop'}), 'parsed': {}, 'parsing_error': None}
+assert gemini_protection.completed_payload(ok) == {}
+import planner
+assert planner.completed_payload is gemini_protection.completed_payload, 'planner kept the stale import'
+assert refresh_stale_modules('1.4.1') is False and usage_limits._CURRENT_LIMITER is limiter
 """
     done = subprocess.run([sys.executable, "-B", "-c", code], cwd=rag.ROOT, capture_output=True, text=True,
                           env={**os.environ, "LANGSMITH_TRACING": "false"})
     assert done.returncode == 0, done.stderr[-2000:]
     source = (rag.ROOT / "app.py").read_text(encoding="utf-8")
-    assert source.index("refresh_v1_3_modules()") < source.index("from workflow import")
+    assert source.index("refresh_stale_modules(RUNTIME_VERSION)") < source.index("from workflow import")
     assert "shared_limiter.clear" not in source
+    import workflow
+    assert f'RUNTIME_VERSION = "{workflow.RUNTIME_VERSION}"' in source, "app.py and workflow.py versions differ"
+
+
+def fallback_checks():
+    """Coral Bricks first; Gemini only when Coral Bricks is unreachable, overloaded or times out."""
+    import httpx
+    import openai
+    from langchain_core.messages import AIMessage
+    from langchain_core.runnables import RunnableLambda
+    from langchain_google_genai import ChatGoogleGenerativeAI
+    from langchain_openai import ChatOpenAI
+    import gemini_protection
+    import workflow
+
+    request = httpx.Request("POST", "https://inference.coralbricks.ai/v1/chat/completions")
+    status = lambda cls, code: cls("synthetic", response=httpx.Response(code, request=request), body=None)
+    envelope = lambda finish, parsed: {"raw": AIMessage(content="", response_metadata={"finish_reason": finish}),
+                                       "parsed": parsed, "parsing_error": None}
+
+    class Fake:
+        def __init__(self, behaviour):
+            self.behaviour, self.schemas, self.calls = behaviour, [], 0
+
+        def with_structured_output(self, schema, **options):
+            self.schemas.append(schema)
+
+            def run(_):
+                self.calls += 1
+                if isinstance(self.behaviour, Exception):
+                    raise self.behaviour
+                return self.behaviour
+            return RunnableLambda(run)
+
+    schema = {"type": "object", "properties": {"answerable": {"type": "boolean"}}}
+    for failure in [openai.APITimeoutError(request=request), openai.APIConnectionError(request=request),
+                    status(openai.InternalServerError, 503), status(openai.RateLimitError, 429)]:
+        gemini = Fake(envelope("STOP", {"answerable": True, "from": "gemini"}))
+        primary = Fake(failure)
+        out = workflow.FallbackChat(primary, gemini).with_structured_output(schema, method="json_schema").invoke("q")
+        assert out["parsed"]["from"] == "gemini" and primary.calls == gemini.calls == 1, type(failure).__name__
+        assert primary.schemas[0]["title"] == "structured_response" and "title" not in gemini.schemas[0]
+    # Reachable Coral Bricks: its own answer is used and Gemini is never called, even when the answer is unusable.
+    for reply in [envelope("stop", {"answerable": True}), envelope("length", {"answerable": True}),
+                  {**envelope("stop", None), "parsing_error": ValueError("bad json")}]:
+        gemini = Fake(envelope("STOP", {}))
+        out = workflow.FallbackChat(Fake(reply), gemini).with_structured_output(schema).invoke("q")
+        assert gemini.calls == 0 and out is reply
+    assert gemini_protection.completed_payload(envelope("stop", {"a": 1})) == {"a": 1}
+    for bad in [envelope("length", {"a": 1}), {**envelope("stop", None), "parsing_error": ValueError("bad")}]:
+        try:
+            gemini_protection.completed_payload(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Truncated or malformed provider output was accepted")
+    gemini = Fake(envelope("STOP", {}))
+    try:
+        workflow.FallbackChat(Fake(status(openai.AuthenticationError, 401)), gemini).with_structured_output(schema).invoke("q")
+    except openai.AuthenticationError:
+        assert gemini.calls == 0
+    else:
+        raise AssertionError("A rejected key is a configuration error, not an outage")
+    # Configuration: no key means Gemini only; a key builds the Coral Bricks client with a short timeout.
+    with patch.dict(os.environ, {"GEMINI_API_KEY": "test-only", "CORALBRICKS_API_KEY": ""}):
+        assert isinstance(workflow.chat_model(), ChatGoogleGenerativeAI)
+    with patch.dict(os.environ, {"GEMINI_API_KEY": "test-only", "CORALBRICKS_API_KEY": "test-only",
+                                 "CORALBRICKS_BASE_URL": "http://127.0.0.1:9/v1", "CORALBRICKS_TIMEOUT_SECONDS": "5"}):
+        model = workflow.chat_model(planning=True)
+        assert isinstance(model, workflow.FallbackChat) and isinstance(model.primary, ChatOpenAI)
+        assert model.primary.model_name == "deepseek-v4.1-flash-fast" and model.primary.max_retries == 0
+        assert model.primary.max_tokens == 2400 and isinstance(model.fallback, ChatGoogleGenerativeAI)
+        # A real client against a closed local port: connection refused, so the Gemini fallback answers.
+        model.fallback = Fake(envelope("STOP", {"answerable": True, "from": "gemini"}))
+        out = model.with_structured_output(schema, method="json_schema", include_raw=True).invoke("q")
+        assert out["parsed"]["from"] == "gemini"
+        with patch.dict(sys.modules, {"langchain_openai": None}):
+            assert isinstance(workflow.chat_model(), ChatGoogleGenerativeAI), "Missing package must not break answers"
 
 
 if __name__ == "__main__":
@@ -226,7 +307,7 @@ if __name__ == "__main__":
             stack.enter_context(patch.object(BaseApiClient, method, side_effect=AssertionError("No API calls authorized")))
         stack.enter_context(patch.object(usage_stats._HTTP, "open", side_effect=AssertionError("No network authorized")))
         stack.enter_context(patch("langsmith.run_trees.RunTree.post", side_effect=AssertionError("No uploads authorized")))
-        for check in (feedback_checks, timing_checks, metric_checks, ui_checks, hot_update_checks):
+        for check in (feedback_checks, timing_checks, metric_checks, ui_checks, hot_update_checks, fallback_checks):
             check()
             print(f"{check.__name__}: pass")
     print("Real Gemini calls: 0. Network writes: 0.")

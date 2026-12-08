@@ -579,6 +579,9 @@ restart the process. `.env.example` contains the current names and defaults:
 |---|---|
 | `GEMINI_CHAT_MODEL` | `gemini-3.5-flash-lite`, all text generation |
 | `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-2`, unchanged |
+| `CORALBRICKS_API_KEY` | empty; when set, DeepSeek via Coral Bricks answers first and Gemini is the fallback |
+| `CORALBRICKS_CHAT_MODEL` / `CORALBRICKS_BASE_URL` | `deepseek-v4.1-flash-fast` / `https://inference.coralbricks.ai/v1` |
+| `CORALBRICKS_TIMEOUT_SECONDS` | 30; after this, or a connection, 5xx or 429 error, Gemini answers |
 | `CHAT_REQUESTS_PER_WINDOW` / `TRIP_REQUESTS_PER_WINDOW` | 3 / 1 |
 | `USAGE_WINDOW_SECONDS` / `SUBMISSION_COOLDOWN_SECONDS` | 3600 / 12 |
 | `MAX_QUESTION_CHARS` / `MAX_CONCURRENT_WORKFLOWS` | 700 / 2 |
@@ -764,8 +767,9 @@ ENABLE_RECOMMENDATIONS = "true"
 FEEDBACK_FORM_URL = "https://forms.gle/5McdABdSnigwwdNz5"
 ```
 
-Only `GEMINI_API_KEY` is required. Reuse the existing v1.0 Gemini key; no new
-API credential is needed. The other entries above explicitly select defaults.
+Only `GEMINI_API_KEY` is required. Reuse the existing v1.0 Gemini key. To answer
+with DeepSeek first, also add `CORALBRICKS_API_KEY = "your-coral-bricks-key"` at the
+same root level; Gemini then answers only when Coral Bricks is unavailable or times out. The other entries above explicitly select defaults.
 Paste them at the root of App Settings → Secrets, without a TOML section header,
 then Save. Keep `GEMINI_CHAT_MODEL` set to Flash Lite and the indexed embedding
 model unchanged. All session/API budgets have the documented defaults in code;
