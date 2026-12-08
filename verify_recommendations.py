@@ -1,5 +1,6 @@
 """Focused synthetic v1.3 checks. No Gemini, Redis, Chroma opening or trace uploads."""
 
+import os; os.environ["LIVE_DATA"] = "off"  # Offline suite: no live weather, route or place calls.
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 import hashlib
@@ -331,7 +332,7 @@ class RecommendationChecks(unittest.TestCase):
             updates = list(graph.stream({"question": case["question"]}, config=config, stream_mode="updates"))
         route = [node for update in updates for node in update]
         result = graph.get_state(config).values
-        self.assertEqual(route, ["prepare_question", "rewrite_question", "retrieve_evidence",
+        self.assertEqual(route, ["prepare_question", "rewrite_question", "retrieve_evidence", "fetch_live_context",
                                  "generate_grounded_answer", "validate_citations"])
         self.assertEqual(result["recommendation_request"], {})
         self.assertEqual(limiter.daily_calls, {"generation": 2, "embedding": 1})
@@ -373,7 +374,7 @@ class RecommendationChecks(unittest.TestCase):
             updates = list(graph.stream({"question": case["question"]}, config=config, stream_mode="updates"))
         route = [node for update in updates for node in update]
         result = graph.get_state(config).values
-        self.assertEqual(route, ["prepare_question", "rewrite_question", "retrieve_evidence",
+        self.assertEqual(route, ["prepare_question", "rewrite_question", "retrieve_evidence", "fetch_live_context",
                                  "generate_grounded_answer", "validate_citations"])
         self.assertEqual(limiter.daily_calls, {"generation": 2, "embedding": 1})
         self.assertEqual(len(queries), 1)

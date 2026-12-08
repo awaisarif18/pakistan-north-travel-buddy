@@ -123,7 +123,7 @@ def usable_chat(state):
     if not isinstance(answer.get("text"), str) or not answer["text"].strip():
         return False
     if answer.get("answerable") is True:
-        return bool(answer.get("cited_ids"))
+        return bool(answer.get("cited_ids") or answer.get("live_cited"))  # A live-weather answer counts too.
     # Do not count validation failures that the citation layer turned into refusals.
     return (answer.get("answerable") is False and payload.get("answerable") is False
             and payload.get("paragraphs") == [])

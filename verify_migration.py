@@ -1,5 +1,6 @@
 """Cached retrieval parity and focused graph checks; --live adds four answer calls."""
 
+import os; os.environ["LIVE_DATA"] = "off"  # Offline suite: no live weather, route or place calls.
 import argparse
 import csv
 import hashlib
@@ -57,7 +58,7 @@ def check_graph(documents):
     question = "  preserve exact question  "
     events = list(graph.stream({"question": question}))
     assert [next(iter(event)) for event in events] == [
-        "prepare_question", "retrieve_evidence", "generate_grounded_answer", "validate_citations"]
+        "prepare_question", "retrieve_evidence", "fetch_live_context", "generate_grounded_answer", "validate_citations"]
     sources = {"S1": {"id": documents[0].id, "metadata": documents[0].metadata}}
     assert events[-1]["validate_citations"]["answer"] == rag.format_answer(payload, sources)
     assert prepare_question({"question": question})["question"] == question

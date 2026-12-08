@@ -11,7 +11,7 @@ import streamlit as st
 
 import runtime_bootstrap
 
-RUNTIME_VERSION = "1.4.4"  # Must equal workflow.RUNTIME_VERSION.
+RUNTIME_VERSION = "1.5.0"  # Must equal workflow.RUNTIME_VERSION.
 if not hasattr(runtime_bootstrap, "refresh_stale_modules"):
     importlib.reload(runtime_bootstrap)  # A hot update can leave the previous bootstrap cached too.
 from runtime_bootstrap import discard_legacy_conversation, refresh_legacy_runtime, refresh_stale_modules
@@ -44,7 +44,8 @@ EXAMPLES = [
     ("The Kalash valleys", "explore", "Which three valleys make up the Kalash Valleys group in this guide?"),
     ("Babusar fuel precautions", "route", "What fuel precautions are necessary when crossing Babusar Pass?"),
 ]
-CITATION = r"\[(PDF pages? \d+(?:-\d+)?(?:; PDF pages? \d+(?:-\d+)?)*)\]"
+LABEL = r"(?:PDF pages? \d+(?:-\d+)?|Live · [^;\]]+)"
+CITATION = rf"\[({LABEL}(?:; {LABEL})*)\]"
 
 
 @st.cache_resource
@@ -98,6 +99,9 @@ def show_answer(message):
     show_text(re.sub(CITATION, r"`\1`", message["text"]))
     for note in message.get("app_notes", []):
         st.caption(note)
+    if message.get("live"):
+        import live_ui
+        live_ui.chat_live(message["live"], message["live_key"], show_map=message.get("latest", False))
     if message["text"]:
         st.caption(ALPHA_NOTICE)
     matches = message["matches"]
@@ -223,7 +227,8 @@ if turns:
 with st.container(key="conversation"):
     for index, turn in enumerate(turns):
         show_message({"role": "user", "text": turn["question"]}, f"{index}_user")
-        show_message({"role": "assistant", **turn["answer"], "matches": turn["matches"]}, f"{index}_assistant")
+        show_message({"role": "assistant", **turn["answer"], "matches": turn["matches"], "live": turn.get("live"),
+                      "live_key": f"{thread_id}_{index}", "latest": index == len(turns) - 1}, f"{index}_assistant")
         message_id = st.session_state.get("message_ids", {}).get(f"{thread_id}:{index}")
         if message_id:
             feedback_controls(message_id, turn)

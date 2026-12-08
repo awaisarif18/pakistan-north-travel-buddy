@@ -1,0 +1,275 @@
+"""Gazetteer, Geoapify geocoding, routing and places. Server-side only; every failure returns None."""
+
+from math import asin, ceil, cos, radians, sin, sqrt
+import re
+
+import live_data
+
+GEOAPIFY = "https://api.geoapify.com"
+# name: (lat, lon, aliases, road end used for routing or None). GeoNames-checked where listed there;
+# the remaining points were checked against Geoapify geocoding.
+PLACES = {
+    "Islamabad": (33.7215, 73.0433, (), None),
+    "Rawalpindi": (33.5973, 73.0479, ("Pindi",), None),
+    "Lahore": (31.5580, 74.3507, (), None),
+    "Peshawar": (34.0080, 71.5785, (), None),
+    "Karachi": (24.8607, 67.0011, (), None),
+    "Abbottabad": (34.1463, 73.2117, (), None),
+    "Mansehra": (34.3302, 73.1968, (), None),
+    "Balakot": (34.5544, 73.3479, (), None),
+    "Besham": (34.9294, 72.8791, (), None),
+    "Chilas": (35.4129, 74.1041, (), None),
+    "Gilgit": (35.9187, 74.3124, (), None),
+    "Jaglot": (35.6884, 74.6241, (), None),
+    "Muzaffarabad": (34.3700, 73.4708, (), None),
+    "Mardan": (34.1979, 72.0496, (), None),
+    "Mingora": (34.7795, 72.3627, ("Swat", "Swat Valley"), None),
+    "Kalam": (35.4818, 72.5781, (), None),
+    "Naran": (34.9053, 73.6486, ("Kaghan Valley",), None),
+    "Kaghan": (34.7767, 73.5253, (), None),
+    "Babusar Top": (35.1530, 74.0430, ("Babusar Pass", "Babusar"), None),
+    "Karimabad": (36.3269, 74.6614, ("Hunza", "Baltit", "Altit"), None),
+    "Aliabad": (36.3070, 74.6154, (), None),
+    "Nagar": (36.2754, 74.7196, ("Nagir",), None),
+    "Minapin": (36.2495, 74.5363, ("Rakaposhi Base Camp", "Rakaposhi"), None),
+    "Passu": (36.4663, 74.8941, (), None),
+    "Sost": (36.6930, 74.8220, (), None),
+    "Khunjerab Pass": (36.8500, 75.4280, ("Khunjerab",), None),
+    "Zood Khun": (36.8284, 74.4048, ("Chapursan", "Chapursan Valley"), None),
+    "Naltar": (36.1651, 74.1773, ("Naltar Valley",), None),
+    "Dambudas": (35.5976, 75.2249, ("Rondu",), None),
+    "Skardu": (35.2979, 75.6337, (), None),
+    "Kachura": (35.4406, 75.4480, ("Shangrila", "Upper Kachura", "Lower Kachura"), None),
+    "Shigar": (35.4238, 75.7391, (), None),
+    "Khaplu": (35.1622, 76.3338, (), None),
+    "Deosai": (35.0300, 75.4000, ("Deosai Plains", "Deosai National Park"), None),
+    "Astore": (35.3566, 74.8570, (), None),
+    "Rama": (35.3426, 74.8013, ("Rama Meadows", "Rama Lake"), None),
+    "Raikot Bridge": (35.4930, 74.5960, ("Raikot",), None),
+    "Fairy Meadows": (35.3880, 74.5780, (), "Raikot Bridge"),
+    "Sharda": (34.7932, 74.1920, ("Neelum", "Neelum Valley"), None),
+    "Athmuqam": (34.5717, 73.8972, (), None),
+    "Kel": (34.8254, 74.3534, (), None),
+    "Arang Kel": (34.8087, 74.3503, (), "Kel"),
+    "Ratti Gali": (34.8296, 74.0620, ("Ratti Gali Lake",), "Sharda"),
+    "Taobat": (34.7319, 74.7032, (), None),
+    "Thal": (35.4784, 72.2438, (), None),
+    "Kumrat": (35.5125, 72.2441, ("Kumrat Valley",), None),
+    "Jahaz Banda": (35.4040, 72.3179, (), "Kumrat"),
+    "Chitral": (35.8518, 71.7864, (), None),
+    "Bumburet": (35.7350, 71.7196, ("Kalash", "Kalash Valleys"), None),
+    "Shandur Pass": (36.0744, 72.5179, ("Shandur",), None),
+    "Nathia Gali": (34.0688, 73.3967, ("Nathiagali", "Galliyat"), None),
+    "Murree": (33.9084, 73.3903, (), None),
+}
+# Seasonal passes: a route within the radius (km) is flagged so the plan checks the guide's season.
+SEASONAL_PASSES = {"Babusar Pass": (35.1530, 74.0430, 6), "Shandur Pass": (36.0744, 72.5179, 6),
+                   "Deosai Plains": (35.0300, 75.4000, 15), "Khunjerab Pass": (36.8500, 75.4280, 6)}
+# Main road for a seasonal crossing that should not carry the main route: Dambudas (Rondu) keeps Skardu
+# routes on the Gilgit-Skardu road instead of Deosai. Babusar stays on the main route (owner's choice) and is
+# only flagged as seasonal.
+YEAR_ROUND_VIA = {"Deosai Plains": "Dambudas"}
+PAKISTAN = (23.5, 37.2, 60.8, 77.9)  # lat min, lat max, lon min, lon max
+NORTH = (33.4, 37.2, 71.0, 77.9)  # The guide's region, including Galliyat, Neelum and Chitral.
+MOTORWAY = re.compile(r"\bM-?\d{1,2}\b|\bmotorway\b|\bexpressway\b", re.IGNORECASE)
+ROUTE_CATEGORIES = ("service.vehicle.fuel", "accommodation.hotel", "accommodation.guest_house", "tourism.sights")
+INTEREST_CATEGORIES = {"Trekking": ("natural", "tourism.sights"), "Sightseeing": ("tourism.sights",),
+                       "Nature": ("natural",), "Culture": ("tourism.sights", "heritage"),
+                       "Relaxation": ("accommodation.hotel", "accommodation.guest_house")}
+GENERIC_NAMES = {"petrol station", "petrolstation", "petrol pump", "fuel station", "filling station", "gas station",
+                 "hotel", "guest house", "guesthouse", "restaurant", "cafe", "motel", "fuel", "pump"}
+KIND = {"service.vehicle.fuel": "fuel", "accommodation": "stay", "catering": "food",
+        "tourism": "sight", "natural": "nature", "heritage": "sight"}
+
+
+def _aliases():
+    pairs = [(alias, name) for name, (_, _, aliases, _) in PLACES.items() for alias in (name, *aliases)]
+    return sorted(pairs, key=lambda pair: -len(pair[0]))  # Longest first: "Arang Kel" before "Kel".
+
+
+ALIAS_PATTERN = re.compile(r"\b(" + "|".join(re.escape(alias) for alias, _ in _aliases()) + r")\b", re.IGNORECASE)
+ALIAS_NAME = {alias.lower(): name for alias, name in _aliases()}
+
+
+def point(name, source="gazetteer"):
+    lat, lon, _, _ = PLACES[name]
+    return {"name": name, "lat": lat, "lon": lon, "source": source}
+
+
+def find_places(text, limit=3):
+    """Gazetteer places named in text, in order of first mention."""
+    found = []
+    for match in ALIAS_PATTERN.finditer(text or ""):
+        name = ALIAS_NAME[match.group(1).lower()]
+        if name not in found:
+            found.append(name)
+    return [point(name) for name in found[:limit]]
+
+
+def _inside(lat, lon, box):
+    return box[0] <= lat <= box[1] and box[2] <= lon <= box[3]
+
+
+def locate(text, *, region=PAKISTAN):
+    """Gazetteer first; otherwise one Geoapify geocode limited to Pakistan and the given box."""
+    places = find_places(text, limit=1)
+    if places:
+        return places[0]
+    data = live_data.fetch(f"{GEOAPIFY}/v1/geocode/search", {"text": text, "filter": "countrycode:pk",
+                           "limit": 1, "format": "json"}, ttl=30 * live_data.DAY, credits=1, keyed=True)
+    try:
+        best = data["results"][0]
+        lat, lon = float(best["lat"]), float(best["lon"])
+        if best.get("rank", {}).get("confidence", 0) < 0.5 or not _inside(lat, lon, region):
+            return None
+        return {"name": text.strip(), "lat": lat, "lon": lon, "source": "geoapify"}
+    except (TypeError, KeyError, IndexError, ValueError):
+        return None
+
+
+def km(a, b):
+    """Haversine distance between (lat, lon) pairs in kilometres."""
+    lat1, lon1, lat2, lon2 = map(radians, (*a, *b))
+    h = sin((lat2 - lat1) / 2) ** 2 + cos(lat1) * cos(lat2) * sin((lon2 - lon1) / 2) ** 2
+    return 6371 * 2 * asin(sqrt(h))
+
+
+def road_point(place):
+    end = PLACES.get(place["name"], (None, None, None, None))[3]
+    return point(end) if end else place
+
+
+def latin(text):
+    """True for names a reader of the English UI can use (Urdu/Arabic or Korean script is skipped)."""
+    return bool(text) and all(ord(ch) < 0x0590 for ch in text)
+
+
+def _request_route(points, mode, exclude):
+    waypoints = "|".join(f"{p['lat']},{p['lon']}" for p in points)
+    data = live_data.fetch(f"{GEOAPIFY}/v1/routing", {"waypoints": waypoints, "mode": mode,
+                           "details": "instruction_details", "units": "metric"},
+                           ttl=7 * live_data.DAY, credits=len(points), keyed=True)
+    try:
+        feature = data["features"][0]
+        props, geometry = feature["properties"], feature["geometry"]
+        lines = geometry["coordinates"] if geometry["type"] == "MultiLineString" else [geometry["coordinates"]]
+        path = [[float(lon), float(lat)] for line in lines for lon, lat in line]
+        steps = [step for leg in props.get("legs", []) for step in leg.get("steps", [])]
+        distance_km, hours = float(props["distance"]) / 1000, float(props["time"]) / 3600
+    except (TypeError, KeyError, IndexError, ValueError):
+        return None
+    if len(path) < 2:
+        return None
+    roads = {}
+    for step in steps:
+        instruction = step.get("instruction", {})
+        names = instruction.get("streets") or re.findall(r"onto (.+?)(?:\.|$)", instruction.get("text", ""))
+        for name in names[:1]:
+            roads[name] = roads.get(name, 0) + float(step.get("distance", 0))
+    every = max(1, ceil(len(path) / 500))
+    simplified = path[::every] + ([path[-1]] if (len(path) - 1) % every else [])
+    towns = [name for name, (lat, lon, _, _) in PLACES.items()
+             if name not in exclude and min(km((lat, lon), (q[1], q[0])) for q in simplified) < 3]
+    passes = [name for name, (lat, lon, radius) in SEASONAL_PASSES.items()
+              if min(km((lat, lon), (q[1], q[0])) for q in simplified) < radius]
+    return {"distance_km": round(distance_km), "hours": round(hours, 1), "path": simplified,
+            "roads": [name for name, _ in sorted(roads.items(), key=lambda item: -item[1]) if latin(name)][:3],
+            "towns": sorted(towns, key=lambda name: _position(simplified, PLACES[name])),
+            "seasonal_passes": passes, "motorway": any(MOTORWAY.search(name) for name in roads)}
+
+
+def route(origin, destination, transport):
+    """Road route between two located points; motorbike uses Geoapify's motorcycle profile, all else drive.
+
+    When the shortest road crosses Deosai, the route through the Gilgit-Skardu road becomes the main route and
+    the Deosai shortcut is kept alongside, clearly labelled. Babusar is flagged as seasonal, not avoided.
+    """
+    a, b = road_point(origin), road_point(destination)
+    if km((a["lat"], a["lon"]), (b["lat"], b["lon"])) < 2:
+        return None  # Same place: no road route to show.
+    mode = "motorcycle" if transport == "Motorbike" else "drive"
+    exclude = {origin["name"], destination["name"], a["name"], b["name"]}
+    shortest = _request_route([a, b], mode, exclude)
+    if not shortest:
+        return None
+    vias = [YEAR_ROUND_VIA[name] for name in shortest["seasonal_passes"]
+            if name in YEAR_ROUND_VIA and YEAR_ROUND_VIA[name] not in exclude]
+    main, seasonal = shortest, None
+    if vias:
+        vias = sorted(dict.fromkeys(vias), key=lambda name: _position(shortest["path"], PLACES[name]))
+        year_round = _request_route([a, *[point(name) for name in vias], b], mode, exclude)
+        if year_round and set(year_round["seasonal_passes"]) < set(shortest["seasonal_passes"]):
+            main, seasonal = year_round, shortest
+    result = {"origin": a, "destination": b, "mode": mode, **main}
+    if seasonal:
+        result["seasonal_alternative"] = seasonal
+    return result
+
+
+def _position(path, place):
+    """Index of the path point nearest to a place: orders towns and stops along the route."""
+    lat, lon = place[0], place[1]
+    return min(range(len(path)), key=lambda i: (path[i][1] - lat) ** 2 + (path[i][0] - lon) ** 2)
+
+
+def _cumulative_km(path):
+    total, out = 0.0, [0.0]
+    for previous, current in zip(path, path[1:]):
+        total += km((previous[1], previous[0]), (current[1], current[0]))
+        out.append(total)
+    return out
+
+
+def _kind(categories):
+    for category in categories or []:
+        for prefix, kind in KIND.items():
+            if category.startswith(prefix):
+                return kind
+    return "place"
+
+
+def _places(features):
+    places = []
+    for feature in features or []:
+        props = feature.get("properties", {})
+        name = ((props.get("name_international") or {}).get("en") or props.get("name") or "").strip()
+        if not latin(name) or name.lower() in GENERIC_NAMES:
+            continue  # No English name, or only a generic label such as "petrol station".
+        try:
+            lat, lon = float(props["lat"]), float(props["lon"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if name:
+            places.append({"name": name[:80], "lat": lat, "lon": lon, "kind": _kind(props.get("categories")),
+                           "address": (props.get("address_line2") or "")[:120]})
+    return places
+
+
+def places_along(route_info, *, per_bucket=2, bucket_km=60):
+    """Fuel, stays and sights within 2 km of the route, spread along its whole length."""
+    path = route_info["path"]
+    data = live_data.fetch(f"{GEOAPIFY}/v2/places", {}, ttl=7 * live_data.DAY, credits=4, keyed=True, body={
+        "categories": list(ROUTE_CATEGORIES), "limit": 80,
+        "filter": {"type": "polyline", "geometry": {"type": "LineString", "coordinates": path}, "buffer": 2000}})
+    if data is None:
+        return None
+    marks = _cumulative_km(path)
+    chosen, counts = [], {}
+    for place in _places(data.get("features")):
+        at = marks[_position(path, (place["lat"], place["lon"]))]
+        slot = (int(at // bucket_km), place["kind"])
+        if counts.get(slot, 0) < per_bucket:
+            counts[slot] = counts.get(slot, 0) + 1
+            chosen.append({**place, "km": round(at)})
+    return sorted(chosen, key=lambda place: place["km"])
+
+
+def places_near(place, interests=(), *, categories=None, limit=30, radius_m=15000):
+    wanted = list(categories or dict.fromkeys(
+        ["accommodation.hotel", "accommodation.guest_house", "catering.restaurant",
+         *[c for interest in interests for c in INTEREST_CATEGORIES.get(interest, ())]]))
+    data = live_data.fetch(f"{GEOAPIFY}/v2/places", {
+        "categories": ",".join(wanted), "filter": f"circle:{place['lon']},{place['lat']},{radius_m}",
+        "bias": f"proximity:{place['lon']},{place['lat']}", "limit": limit},
+        ttl=7 * live_data.DAY, credits=ceil(limit / 20), keyed=True)
+    return None if data is None else _places(data.get("features"))

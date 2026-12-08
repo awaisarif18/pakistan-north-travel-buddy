@@ -1,5 +1,6 @@
 """Focused v1.2 synthetic regressions. No network, index writes, or semantic judge."""
 
+import os; os.environ["LIVE_DATA"] = "off"  # Offline suite: no live weather, route or place calls.
 from copy import deepcopy
 import json
 from unittest.mock import Mock, patch

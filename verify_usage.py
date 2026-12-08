@@ -1,5 +1,6 @@
 """Focused usage-policy checks. All workflows and Gemini operations are fake."""
 
+import os; os.environ["LIVE_DATA"] = "off"  # Offline suite: no live weather, route or place calls.
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from contextvars import copy_context
