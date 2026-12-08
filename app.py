@@ -11,7 +11,7 @@ import streamlit as st
 
 import runtime_bootstrap
 
-RUNTIME_VERSION = "1.4.3"  # Must equal workflow.RUNTIME_VERSION.
+RUNTIME_VERSION = "1.4.4"  # Must equal workflow.RUNTIME_VERSION.
 if not hasattr(runtime_bootstrap, "refresh_stale_modules"):
     importlib.reload(runtime_bootstrap)  # A hot update can leave the previous bootstrap cached too.
 from runtime_bootstrap import discard_legacy_conversation, refresh_legacy_runtime, refresh_stale_modules
