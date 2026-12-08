@@ -60,6 +60,28 @@ Live check (Geoapify, no model calls):
   drops worker messages from a different origin, so tiles never loaded. The template now runs MapLibre's CSP worker
   build from its own blob, with the page's origin.
 
+## Answer and trip outline UI
+- **Chat answers:**
+  - Live progress ("Searching the guide…", "Checking live weather and maps…", "Writing the answer…") replaces the
+    spinner.
+  - A facts strip (distance and drive time, trail, altitude, weather now) built from live data.
+  - Numbered citation badges, with a numbered source list that matches the evidence cards.
+  - A two-column layout on desktop (answer | facts, map, weather, listings), stacked on phones.
+  - Follow-up chips under the latest answer, place cards with map links, and a Google Maps directions button.
+  - The alpha notice shows once per conversation.
+- **Trip outline:**
+  - Pick-from-list departure and destination fields (any place can still be typed), and an optional start date.
+  - The route map and facts appear while the itinerary is still being written.
+  - A summary card: route, status badge, road distance, drive time, highest point, weather.
+  - Tabs: Overview & map · Day by day · Practical · Sources & export.
+  - A day timeline: day kind (travel, trek, jeep, easy), the place each day is about, drive estimates on travel days,
+    and per-day weather when the start date is within the forecast week. Days are also numbered pins on the map.
+  - A before-you-go checklist built from the plan (ID, permits, fuel stops, jeep at the road head, seasonal
+    passes, cash).
+  - One-click form changes for partial plans whose reason is known (e.g. "Try Car instead").
+  - Exports: Markdown, a print-ready page (Save as PDF), a calendar file when a start date is set, and the route in
+    Google Maps.
+
 ## Limits
 - Straight off-road legs are drawn as straight lines, not trails; their length is straight-line distance.
 - OpenStreetMap trail coverage varies, and mapped trails are not timed.

@@ -9,7 +9,12 @@
 - Chat: pin only the asked-about place and its road head, give "from X to Y" questions a road route and map, and look
   up unknown place names once.
 - Replace pydeck with an animated MapLibre map: 3D terrain, a self-drawing route, a moving traveller dot, marching
-  trail dashes, labelled pins, a legend, and gesture zoom. See [release notes](docs/RELEASE_v1.5.1.md).
+  trail dashes, labelled pins, a legend, and gesture zoom.
+- Answer UI: live progress, a facts strip, numbered citations, a two-column layout, follow-up chips, place cards
+  and directions.
+- Trip UI: map-first loading, place pickers, a start date, a summary card, tabs, a day timeline with day pins
+  and per-day weather, a checklist, one-click alternatives, and exports (Markdown, print/PDF, .ics, Google Maps).
+  See [release notes](docs/RELEASE_v1.5.1.md).
 
 ## v1.5.0 - Live weather, routes, places and maps
 
