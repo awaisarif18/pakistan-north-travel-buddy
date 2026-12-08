@@ -583,6 +583,9 @@ restart the process. `.env.example` contains the current names and defaults:
 | `CORALBRICKS_CHAT_MODEL` / `CORALBRICKS_BASE_URL` | `deepseek-v4.1-flash-fast` / `https://inference.coralbricks.ai/v1` |
 | `CORALBRICKS_TIMEOUT_SECONDS` | 30; after this, or a connection, 5xx or 429 error, Gemini answers |
 | `PLANNER_MAX_OUTPUT_TOKENS` | 5000; the planner's output cap (2,400 cut off about a quarter of DeepSeek plans) |
+| `GEOAPIFY_API_KEY` | empty; when set, plans get road routes, distance/time and places along the route, and chat gets nearby listings (Geoapify free plan) |
+| `LIVE_DATA` | `on`; `off` disables live weather (Open-Meteo, keyless) and Geoapify together |
+| `GEOAPIFY_CREDITS_PER_DAY` / `LIVE_TIMEOUT_SECONDS` | 2500 (below the free plan's 3,000) / 6 |
 | `CHAT_REQUESTS_PER_WINDOW` / `TRIP_REQUESTS_PER_WINDOW` | 3 / 1 |
 | `USAGE_WINDOW_SECONDS` / `SUBMISSION_COOLDOWN_SECONDS` | 3600 / 12 |
 | `MAX_QUESTION_CHARS` / `MAX_CONCURRENT_WORKFLOWS` | 700 / 2 |
@@ -770,7 +773,8 @@ FEEDBACK_FORM_URL = "https://forms.gle/5McdABdSnigwwdNz5"
 
 Only `GEMINI_API_KEY` is required. Reuse the existing v1.0 Gemini key. To answer
 with DeepSeek first, also add `CORALBRICKS_API_KEY = "your-coral-bricks-key"` at the
-same root level; Gemini then answers only when Coral Bricks is unavailable or times out. The other entries above explicitly select defaults.
+same root level; Gemini then answers only when Coral Bricks is unavailable or times out. For routes, places and maps
+(v1.5), add `GEOAPIFY_API_KEY = "your-geoapify-key"` the same way; weather needs no key. The other entries above explicitly select defaults.
 Paste them at the root of App Settings → Secrets, without a TOML section header,
 then Save. Keep `GEMINI_CHAT_MODEL` set to Flash Lite and the indexed embedding
 model unchanged. All session/API budgets have the documented defaults in code;
@@ -860,7 +864,8 @@ server-side connection settings instead.
 
 ## Limitations
 
-- The static guide may contain outdated or incorrect travel information. The app does not verify current prices, weather, schedules, availability, or road conditions, and does not book hotels or transport.
+- The static guide may contain outdated or incorrect travel information. The app does not verify current prices, schedules, availability, or road conditions, and does not book hotels or transport.
+- Live data (v1.5) is best-effort. Route times are OpenStreetMap routing estimates without traffic, closures or rest stops, and mountain roads are often slower. Listed places are unverified OpenStreetMap names. Weather is a model forecast, or for other months the average daily high and low of recent years (reanalysis rain totals are unreliable in these valleys, so they are not shown). Open-Meteo is free for non-commercial use only, so a commercial deployment needs its paid API. Geoapify's free plan requires the attribution the app shows.
 - Some chunks span destinations or page boundaries. Citations identify stored page ranges rather than exact sentences, and valid source IDs alone do not prove every claim is supported.
 - Lower-ranked passages can be irrelevant. The small curated evaluation set includes earlier smoke questions and related facts, so its scores should not be generalized to all questions.
 - The preserved v1.0 release has display-only history. v1.1 uses volatile conversational memory with four-exchange rewrite context; heuristic follow-up detection can miss unusual wording. Name the destination when resolution is unclear. Hybrid retrieval is available; neural reranking is not implemented.

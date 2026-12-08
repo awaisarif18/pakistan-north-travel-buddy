@@ -1,5 +1,6 @@
 """Answer feedback and content-free metrics. Mocked storage, synthetic graphs; no network or Gemini calls."""
 
+import os; os.environ["LIVE_DATA"] = "off"  # Offline suite: no live weather, route or place calls.
 from contextlib import ExitStack
 import sys
 import json
@@ -112,7 +113,7 @@ def timing_checks():
     a = run_question(timed, "Tell me about Skardu.", thread_id="t", timings=first)
     b = run_question(plain, "Tell me about Skardu.", thread_id="t")
     assert a == b, "Streaming with timings changed the returned state"
-    assert set(first) == {"prepare_question", "retrieve_evidence", "generate_grounded_answer", "validate_citations"}
+    assert set(first) == {"prepare_question", "retrieve_evidence", "fetch_live_context", "generate_grounded_answer", "validate_citations"}
     assert all(isinstance(ms, int) and ms >= 0 for ms in first.values())
     second = {}
     a = run_question(timed, "What about its accommodation?", thread_id="t", timings=second)
@@ -207,7 +208,7 @@ def hot_update_checks():
     code = """import importlib, sys
 import workflow, rag, usage_limits, gemini_protection, runtime_bootstrap
 # Synthetic v1.4 process: older workflow marker, Gemini-only completion check, older bootstrap API.
-workflow.RUNTIME_VERSION = '1.4.3'  # Running v1.4.3 process: 2,400-token planner limit.
+workflow.RUNTIME_VERSION = '1.4.4'  # Running v1.4.4 process: no live-data modules or node.
 gemini_protection.completed_payload = lambda response: 'old'
 del workflow.PLANNER_MAX_TOKENS
 del runtime_bootstrap.refresh_stale_modules
@@ -215,8 +216,9 @@ limiter = usage_limits._CURRENT_LIMITER
 if not hasattr(runtime_bootstrap, 'refresh_stale_modules'):  # Same guard as app.py.
     importlib.reload(runtime_bootstrap)
 from runtime_bootstrap import refresh_stale_modules
-assert refresh_stale_modules('1.4.4') is True
-assert workflow.RUNTIME_VERSION == '1.4.4' and workflow.PLANNER_MAX_TOKENS == 5000
+assert refresh_stale_modules('1.5.0') is True
+assert workflow.RUNTIME_VERSION == '1.5.0' and workflow.PLANNER_MAX_TOKENS == 5000
+assert hasattr(workflow, 'live_context') and 'live_data' in runtime_bootstrap.RELOAD_MODULES
 import rag
 assert not hasattr(rag, 'generate_answer')
 import metrics, inspect
@@ -226,7 +228,7 @@ ok = {'raw': AIMessage(content='', response_metadata={'finish_reason': 'stop'}),
 assert gemini_protection.completed_payload(ok) == {}
 import planner
 assert planner.completed_payload is gemini_protection.completed_payload, 'planner kept the stale import'
-assert refresh_stale_modules('1.4.4') is False and usage_limits._CURRENT_LIMITER is limiter
+assert refresh_stale_modules('1.5.0') is False and usage_limits._CURRENT_LIMITER is limiter
 """
     done = subprocess.run([sys.executable, "-B", "-c", code], cwd=rag.ROOT, capture_output=True, text=True,
                           env={**os.environ, "LANGSMITH_TRACING": "false"})

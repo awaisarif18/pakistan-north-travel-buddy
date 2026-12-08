@@ -1,5 +1,6 @@
 """Focused synthetic planner and feedback checks, with no Gemini requests."""
 
+import os; os.environ["LIVE_DATA"] = "off"  # Offline suite: no live weather, route or place calls.
 from copy import deepcopy
 import json
 import os

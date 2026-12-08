@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.5.0 - Live weather, routes, places and maps
+
+- Add live weather from Open-Meteo (keyless): current conditions and a 7-day forecast, or typical highs and lows for
+  a future trip month.
+- Add Geoapify routing, geocoding and places (`GEOAPIFY_API_KEY`):
+  - road distance and driving-time estimates;
+  - fuel, stays and sights along the route, and places near the destination.
+- Give live data to the planner and chat as citable `L` sources. The guide stays the authority on access, seasons
+  and the motorway rule; failures fall back to guide-only answers.
+- Add embedded route maps to plans and location maps to chat answers (pydeck, no browser-side key), with weather
+  cards and attribution.
+- Routing rules:
+  - motorbike uses motorcycle mode, everything else drive, with no paid avoid options;
+  - motorbike routes on motorways are shown with a warning but not used by the model;
+  - Babusar is flagged as seasonal;
+  - Skardu routes keep to the Gilgit–Skardu road, with the Deosai shortcut shown as an alternative.
+- Cache live responses (SQLite) and cap Geoapify at 2,500 credits/day. See [release notes](docs/RELEASE_v1.5.0.md).
+
 ## v1.4.4 - Planner output limit and regrouped planner prompt
 
 - Raise the planner's output cap from 2,400 to 5,000 tokens (`PLANNER_MAX_OUTPUT_TOKENS`). With DeepSeek,

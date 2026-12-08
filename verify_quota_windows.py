@@ -1,5 +1,6 @@
 """Fake-clock checks for model-specific budgets and Pacific calendar days."""
 
+import os; os.environ["LIVE_DATA"] = "off"  # Offline suite: no live weather, route or place calls.
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from threading import Barrier

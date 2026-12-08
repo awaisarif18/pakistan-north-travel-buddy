@@ -1,5 +1,6 @@
 """Portable terminal-only release checks: no browser, AppTest, Gemini, index writes or tracing."""
 
+import os; os.environ["LIVE_DATA"] = "off"  # Offline suite: no live weather, route or place calls.
 import json
 import os
 from pathlib import Path

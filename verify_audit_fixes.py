@@ -1,5 +1,6 @@
 """Checks for the 2026-12-07 audit fixes B7, B8 and B11. No network or model calls."""
 
+import os; os.environ["LIVE_DATA"] = "off"  # Offline suite: no live weather, route or place calls.
 from datetime import datetime, timezone
 import json
 

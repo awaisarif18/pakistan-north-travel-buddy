@@ -3,6 +3,7 @@
 from uuid import uuid4
 
 import streamlit as st
+import live_ui
 import usage_stats
 
 from planner import (API_BUDGET, BUDGETS, INTERESTS, MAX_DAYS, MONTHS, RETRIEVAL_MODE,
@@ -62,6 +63,8 @@ def show_planner(limiter, show_evidence, show_text, stats_panel):
             st.info("A partial outline" if plan["status"] == "partial" else "This trip is not supported by the guide")
         if plan["overview"]:
             show_text(plan["overview"])
+        if plan.get("live"):
+            live_ui.plan_live(plan["live"], plan["preferences"]["destination"])
         for day in plan["days"]:
             with st.container(border=True):
                 show_text(f"#### Day {day['day']} · {day['title']}")

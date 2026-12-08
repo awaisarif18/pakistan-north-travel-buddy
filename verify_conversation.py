@@ -1,5 +1,6 @@
 """Seven controlled memory scenarios, without Gemini or the retrieval benchmark."""
 
+import os; os.environ["LIVE_DATA"] = "off"  # Offline suite: no live weather, route or place calls.
 import argparse
 import json
 import os

@@ -1,5 +1,6 @@
 """Counter checks with mocked storage/actions. --live tests an isolated Upstash namespace."""
 
+import os; os.environ["LIVE_DATA"] = "off"  # Offline suite: no live weather, route or place calls.
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
