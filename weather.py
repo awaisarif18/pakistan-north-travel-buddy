@@ -11,6 +11,7 @@ import live_data
 FORECAST = "https://api.open-meteo.com/v1/forecast"
 ARCHIVE = "https://archive-api.open-meteo.com/v1/archive"
 PAKISTAN_TZ = ZoneInfo("Asia/Karachi")
+MAX_ELEVATION_M = 5000  # Khunjerab Pass (4,700 m) still gets weather; geocoded summits (Haramosh, 7,338 m) do not.
 WMO = {0: ("Clear", "☀️"), 1: ("Mostly clear", "🌤️"), 2: ("Partly cloudy", "⛅"), 3: ("Overcast", "☁️"),
        45: ("Fog", "🌫️"), 48: ("Freezing fog", "🌫️"), 51: ("Light drizzle", "🌦️"), 53: ("Drizzle", "🌦️"),
        55: ("Heavy drizzle", "🌧️"), 56: ("Freezing drizzle", "🌧️"), 57: ("Freezing drizzle", "🌧️"),
@@ -32,6 +33,8 @@ def forecast(place):
         "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset",
     }, ttl=15 * live_data.MINUTE)
     try:
+        if (data or {}).get("elevation", 0) > MAX_ELEVATION_M:
+            return None  # A summit, not a place people stay: its -40 °C air would mislead a trip plan.
         current, daily = data["current"], data["daily"]
         days = [{"date": daily["time"][i], "code": daily["weather_code"][i],
                  "max": daily["temperature_2m_max"][i], "min": daily["temperature_2m_min"][i],

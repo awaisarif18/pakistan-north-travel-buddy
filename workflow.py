@@ -25,7 +25,7 @@ import recommendations
 ALPHA_NOTICE = ("Alpha testing: Responses may be incomplete or inaccurate. Verify routes, access, "
                 "prices, and safety information before travelling.")
 OMITTED_NOTE = "Some details could not be supported by the guide and were omitted."
-PLANNER_MAX_TOKENS = int(os.getenv("PLANNER_MAX_OUTPUT_TOKENS", "5000"))  # 2,400 cut off ~26% of DeepSeek plans.
+PLANNER_MAX_TOKENS = int(os.getenv("PLANNER_MAX_OUTPUT_TOKENS", "8000"))  # Headroom for long live-data plans (owner choice).
 RUNTIME_VERSION = "1.5.0"  # Must equal app.RUNTIME_VERSION; a mismatch makes a hot update reload modules.
 
 INSTRUCTION = (

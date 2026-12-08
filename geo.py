@@ -1,6 +1,7 @@
 """Gazetteer, Geoapify geocoding, routing and places. Server-side only; every failure returns None."""
 
 from math import asin, ceil, cos, radians, sin, sqrt
+from difflib import get_close_matches
 import re
 
 import live_data
@@ -38,6 +39,9 @@ PLACES = {
     "Zood Khun": (36.8284, 74.4048, ("Chapursan", "Chapursan Valley"), None),
     "Naltar": (36.1651, 74.1773, ("Naltar Valley",), None),
     "Dambudas": (35.5976, 75.2249, ("Rondu",), None),
+    "Sassi": (35.8391, 74.7410, (), None),
+    # Kutwal Lake (3,321 m), the guide's Haramosh destination; geocoding "Haramosh" returns the 7,338 m summit.
+    "Haramosh": (35.8935, 74.8862, ("Haramosh Valley", "Harmosh", "Kutwal", "Kutwal Lake"), "Sassi"),
     "Skardu": (35.2979, 75.6337, (), None),
     "Kachura": (35.4406, 75.4480, ("Shangrila", "Upper Kachura", "Lower Kachura"), None),
     "Shigar": (35.4238, 75.7391, (), None),
@@ -51,7 +55,9 @@ PLACES = {
     "Athmuqam": (34.5717, 73.8972, (), None),
     "Kel": (34.8254, 74.3534, (), None),
     "Arang Kel": (34.8087, 74.3503, (), "Kel"),
-    "Ratti Gali": (34.8296, 74.0620, ("Ratti Gali Lake",), "Sharda"),
+    "Keran": (34.6537, 73.9531, (), None),
+    "Dowarian": (34.7278, 74.0068, ("Dawarian", "Doarian"), None),
+    "Ratti Gali": (34.8296, 74.0620, ("Ratti Gali Lake",), "Dowarian"),
     "Taobat": (34.7319, 74.7032, (), None),
     "Thal": (35.4784, 72.2438, (), None),
     "Kumrat": (35.5125, 72.2441, ("Kumrat Valley",), None),
@@ -110,10 +116,19 @@ def _inside(lat, lon, box):
     return box[0] <= lat <= box[1] and box[2] <= lon <= box[3]
 
 
+def close_match(text):
+    """A gazetteer place for a near-miss spelling ("Harmosh", "Skardo"); no network, no credits."""
+    words = (text or "").strip().lower()
+    if len(words) < 5:
+        return None  # Short words match too loosely ("Kel", "Sost").
+    match = get_close_matches(words, list(ALIAS_NAME), n=1, cutoff=0.8)
+    return point(ALIAS_NAME[match[0]]) if match else None
+
+
 def locate(text, *, region=PAKISTAN):
-    """Gazetteer first; otherwise one Geoapify geocode limited to Pakistan and the given box."""
-    places = find_places(text, limit=1)
-    if places:
+    """Gazetteer, then a close spelling, then one Geoapify geocode limited to Pakistan and the given box."""
+    places = find_places(text, limit=1) or [close_match(text)]
+    if places[0]:
         return places[0]
     data = live_data.fetch(f"{GEOAPIFY}/v1/geocode/search", {"text": text, "filter": "countrycode:pk",
                            "limit": 1, "format": "json"}, ttl=30 * live_data.DAY, credits=1, keyed=True)
@@ -203,6 +218,13 @@ def route(origin, destination, transport):
     result = {"origin": a, "destination": b, "mode": mode, **main}
     if seasonal:
         result["seasonal_alternative"] = seasonal
+    # Where the road network stops short (a jeep track or trail beyond a road head such as Dowarian, Raikot
+    # Bridge or Sassi), the last leg is reported separately and never routed or timed.
+    end, target = main["path"][-1], (destination["lat"], destination["lon"])
+    gap = km((end[1], end[0]), target)
+    if gap > 1.5:
+        result["offroad"] = {"from": end, "to": [destination["lon"], destination["lat"]], "km": round(gap, 1),
+                             "destination": destination["name"]}
     return result
 
 
