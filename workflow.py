@@ -23,7 +23,8 @@ import recommendations
 ALPHA_NOTICE = ("Alpha testing: Responses may be incomplete or inaccurate. Verify routes, access, "
                 "prices, and safety information before travelling.")
 OMITTED_NOTE = "Some details could not be supported by the guide and were omitted."
-RUNTIME_VERSION = "1.4.3"  # Must equal app.RUNTIME_VERSION; a mismatch makes a hot update reload modules.
+PLANNER_MAX_TOKENS = int(os.getenv("PLANNER_MAX_OUTPUT_TOKENS", "5000"))  # 2,400 cut off ~26% of DeepSeek plans.
+RUNTIME_VERSION = "1.4.4"  # Must equal app.RUNTIME_VERSION; a mismatch makes a hot update reload modules.
 
 INSTRUCTION = (
     "Answer the travel question concisely using ONLY the supplied PDF excerpts. "
@@ -156,7 +157,7 @@ def coral_unavailable_errors():
 
 def chat_model(*, rewrite=False, planning=False):
     """One configured text model for rewriting, answers, recommendations and planning."""
-    max_tokens = 300 if rewrite else 2400 if planning else 1800
+    max_tokens = 300 if rewrite else PLANNER_MAX_TOKENS if planning else 1800
     gemini = gemini_chat_model(max_tokens=max_tokens)
     key = os.getenv("CORALBRICKS_API_KEY", "").strip()
     if not key:

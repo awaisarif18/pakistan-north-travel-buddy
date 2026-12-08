@@ -207,16 +207,16 @@ def hot_update_checks():
     code = """import importlib, sys
 import workflow, rag, usage_limits, gemini_protection, runtime_bootstrap
 # Synthetic v1.4 process: older workflow marker, Gemini-only completion check, older bootstrap API.
-workflow.RUNTIME_VERSION = '1.4.2'  # Running v1.4.2 process: byte-count token estimates, old season query.
+workflow.RUNTIME_VERSION = '1.4.3'  # Running v1.4.3 process: 2,400-token planner limit.
 gemini_protection.completed_payload = lambda response: 'old'
-del gemini_protection.estimate_tokens
+del workflow.PLANNER_MAX_TOKENS
 del runtime_bootstrap.refresh_stale_modules
 limiter = usage_limits._CURRENT_LIMITER
 if not hasattr(runtime_bootstrap, 'refresh_stale_modules'):  # Same guard as app.py.
     importlib.reload(runtime_bootstrap)
 from runtime_bootstrap import refresh_stale_modules
-assert refresh_stale_modules('1.4.3') is True
-assert workflow.RUNTIME_VERSION == '1.4.3' and callable(gemini_protection.estimate_tokens)
+assert refresh_stale_modules('1.4.4') is True
+assert workflow.RUNTIME_VERSION == '1.4.4' and workflow.PLANNER_MAX_TOKENS == 5000
 import rag
 assert not hasattr(rag, 'generate_answer')
 import metrics, inspect
@@ -226,7 +226,7 @@ ok = {'raw': AIMessage(content='', response_metadata={'finish_reason': 'stop'}),
 assert gemini_protection.completed_payload(ok) == {}
 import planner
 assert planner.completed_payload is gemini_protection.completed_payload, 'planner kept the stale import'
-assert refresh_stale_modules('1.4.3') is False and usage_limits._CURRENT_LIMITER is limiter
+assert refresh_stale_modules('1.4.4') is False and usage_limits._CURRENT_LIMITER is limiter
 """
     done = subprocess.run([sys.executable, "-B", "-c", code], cwd=rag.ROOT, capture_output=True, text=True,
                           env={**os.environ, "LANGSMITH_TRACING": "false"})
@@ -306,7 +306,7 @@ def fallback_checks():
         model = workflow.chat_model(planning=True)
         assert isinstance(model, workflow.FallbackChat) and isinstance(model.primary, ChatOpenAI)
         assert model.primary.model_name == "deepseek-v4.1-flash-fast" and model.primary.max_retries == 0
-        assert model.primary.max_tokens == 2400 and isinstance(model.fallback, ChatGoogleGenerativeAI)
+        assert model.primary.max_tokens == workflow.PLANNER_MAX_TOKENS == 5000 and isinstance(model.fallback, ChatGoogleGenerativeAI)
         # A real client against a closed local port: connection refused, so the Gemini fallback answers.
         model.fallback = Fake(envelope("STOP", {"answerable": True, "from": "gemini"}))
         out = model.with_structured_output(schema, method="json_schema", include_raw=True).invoke("q")

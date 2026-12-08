@@ -582,6 +582,7 @@ restart the process. `.env.example` contains the current names and defaults:
 | `CORALBRICKS_API_KEY` | empty; when set, DeepSeek via Coral Bricks answers first and Gemini is the fallback |
 | `CORALBRICKS_CHAT_MODEL` / `CORALBRICKS_BASE_URL` | `deepseek-v4.1-flash-fast` / `https://inference.coralbricks.ai/v1` |
 | `CORALBRICKS_TIMEOUT_SECONDS` | 30; after this, or a connection, 5xx or 429 error, Gemini answers |
+| `PLANNER_MAX_OUTPUT_TOKENS` | 5000; the planner's output cap (2,400 cut off about a quarter of DeepSeek plans) |
 | `CHAT_REQUESTS_PER_WINDOW` / `TRIP_REQUESTS_PER_WINDOW` | 3 / 1 |
 | `USAGE_WINDOW_SECONDS` / `SUBMISSION_COOLDOWN_SECONDS` | 3600 / 12 |
 | `MAX_QUESTION_CHARS` / `MAX_CONCURRENT_WORKFLOWS` | 700 / 2 |
