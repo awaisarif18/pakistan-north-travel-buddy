@@ -43,9 +43,14 @@ def _route_text(route, p):
                  "guide's season and current access before relying on it.")
     offroad = route.get("offroad")
     if offroad:
-        text += (f" Road routing ends at {route['destination']['name']}; the remaining {offroad['km']:.0f} km "
-                 f"(straight line) to {offroad['destination']} is off the road network (a jeep track or trail), so "
-                 "it is not routed or timed here; follow the guide for that leg.")
+        if offroad.get("mapped"):
+            text += (f" Road routing ends at {route['destination']['name']}; the last leg to {offroad['destination']} "
+                     f"follows a jeep track or trail mapped in OpenStreetMap, about {offroad['trail_km']:.0f} km, and "
+                     "is not timed here; follow the guide for that leg.")
+        else:
+            text += (f" Road routing ends at {route['destination']['name']}; the remaining {offroad['km']:.0f} km "
+                     f"(straight line) to {offroad['destination']} is off the road network (a jeep track or trail), "
+                     "so it is not routed or timed here; follow the guide for that leg.")
     shortcut = route.get("seasonal_alternative")
     if shortcut:
         text += (f" A shorter seasonal road over {', '.join(shortcut['seasonal_passes'])} is about "
@@ -85,7 +90,7 @@ def trip_context(p):
         if not destination:
             return {}  # Outside the guide's region: no live data, so it cannot make a trip look supported.
         route_job = _run(pool, geo.route, origin, destination, p["transport"]) if origin else None
-        weather_job = _run(pool, weather.for_month, destination, p["month"])
+        weather_job = _run(pool, weather.for_month, geo.weather_point(destination), p["month"])
         route, forecast = _result(route_job), _result(weather_job)
         # A motorbike estimate that uses a motorway is shown with a warning but never given to the model.
         usable_route = route if route and not (p["transport"] == "Motorbike" and route["motorway"]) else None
@@ -110,28 +115,88 @@ def trip_context(p):
                    "places_destination": near or [], "weather": forecast}}
 
 
+ROUTE_QUESTION = re.compile(
+    r"\bfrom\s+(?P<a>[\w'’ -]{3,40}?)\s+to\s+(?P<b>[\w'’ -]{3,40}?)(?=\s*[?.,!]|\s+(?:by|on|in|with|via|and|for)\b|\s*$)"
+    r"|\b(?:get|go|reach|travel|drive|ride|route|road|distance|way|directions?)\s+to\s+(?P<c>[\w'’ -]{3,40}?)"
+    r"(?:\s+from\s+(?P<d>[\w'’ -]{3,40}?))?(?=\s*[?.,!]|\s+(?:by|on|in|with|via|and|for)\b|\s*$)", re.IGNORECASE)
+BIKE = re.compile(r"\b(?:bike|motorbike|motorcycle|biker|riding)\b", re.IGNORECASE)
+NAME = re.compile(r"\b[A-Z][a-z'’-]+(?:\s+[A-Z][a-z'’-]+){0,2}\b")
+NOT_NAMES = set("what what's which where when who why how is are was were do does did can could should would will may "
+                "might the and also any tell suggest recommend show give list compare please plan i i'm i'd we my our "
+                "if in on for from to with best near about is it pakistan islamabad".split()) | {
+                    m.lower() for m in calendar.month_name[1:]}
+
+
+def _route_request(text):
+    match = ROUTE_QUESTION.search(text or "")
+    if not match:
+        return None
+    origin, destination = (match.group("a"), match.group("b")) if match.group("a") else (match.group("d"), match.group("c"))
+    return {"origin": origin.strip() if origin else None, "destination": destination.strip(),
+            "transport": "Motorbike" if BIKE.search(text) else "Car"}
+
+
+def _main_name(question):
+    """The longest capitalized phrase that is not a sentence word: the place an unknown-place lookup tries."""
+    names = [n for n in NAME.findall(question or "") if n.split()[0].lower() not in NOT_NAMES]
+    return max(names, key=len) if names else None
+
+
 def chat_context(question, retrieval_query):
-    """Weather for the first named place; listings only when the question asks for stays, food or sights."""
+    """Pins for the asked-about place (and its road head); a route for "from X to Y" questions; weather; listings.
+
+    Network: weather (keyless) for the main place; Geoapify only for route questions (1-3 credits), a lookup of an
+    unknown place name (1 credit, cached) and stay/food/sights questions (1 credit).
+    """
     if not live_data.enabled():
         return {}
-    places = geo.find_places(f"{retrieval_query}\n{question}", limit=3)
+    request = _route_request(question) or _route_request(retrieval_query)
+    places = geo.find_places(f"{retrieval_query} | {question}", limit=3)
+    route = origin = None
+    if request:
+        destination = geo.locate(request["destination"], region=geo.NORTH)
+        origin = geo.locate(request["origin"]) if request["origin"] else None
+        if destination:
+            places = [destination, *[p for p in places if p["name"] != destination["name"]]]
+            if origin and origin["name"] != destination["name"]:
+                route = _result_of(geo.route, origin, destination, request["transport"])
+    if not places:
+        name = _main_name(question)
+        found = geo.locate(name, region=geo.NORTH) if name else None
+        places = [found] if found else []
     if not places:
         return {}
     month = MONTH.search(question)
     place = places[0]
     with ThreadPoolExecutor(max_workers=2) as pool:
-        weather_job = _run(pool, weather.for_month, place, month.group(1).title() if month else "Not specified")
+        weather_job = _run(pool, weather.for_month, geo.weather_point(place),
+                           month.group(1).title() if month else "Not specified")
         listing_job = (_run(pool, geo.places_near, place, limit=20)
                        if LISTING_QUESTION.search(question) or LISTING_QUESTION.search(retrieval_query) else None)
         forecast, near = _result(weather_job), _result(listing_job)
+    usable_route = route if route and not (request["transport"] == "Motorbike" and route["motorway"]) else None
     entries = []
+    if usable_route:
+        entries.append(("route", _route_text(usable_route, {"transport": request["transport"]})))
     if forecast and (WEATHER_QUESTION.search(question) or WEATHER_QUESTION.search(retrieval_query)):
         entries.append(("weather", weather.summary(forecast)))
     if near:
         entries.append(("places", _places_text(near[:20], f"within 15 km of {place['name']}")))
     items, sources = _items(entries)
-    return {"items": items, "sources": sources,
-            "ui": {"points": places, "weather": forecast, "places_destination": near or []}}
+    head = geo.road_point(place)
+    ui = {"points": places, "primary": place["name"], "weather": forecast, "places_destination": near or []}
+    if head is not place:
+        ui["road_head"] = head  # Nearest place reachable by car or bike; drawn with a dashed off-road leg.
+    if route:
+        ui.update(route=route, route_for_model=bool(usable_route), origin=origin)
+    return {"items": items, "sources": sources, "ui": ui}
+
+
+def _result_of(function, *args):
+    try:
+        return function(*args)
+    except Exception:
+        return None
 
 
 def split_cited(cited_ids):

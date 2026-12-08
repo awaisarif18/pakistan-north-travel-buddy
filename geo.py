@@ -2,6 +2,8 @@
 
 from math import asin, ceil, cos, radians, sin, sqrt
 from difflib import get_close_matches
+import json
+from pathlib import Path
 import re
 
 import live_data
@@ -68,6 +70,33 @@ PLACES = {
     "Nathia Gali": (34.0688, 73.3967, ("Nathiagali", "Galliyat"), None),
     "Murree": (33.9084, 73.3903, (), None),
 }
+PLACES_FILE = Path(__file__).with_name("places.json")
+PLACE_INFO = {}  # Guide places from places.json: kind and elevation, used to pick pins and weather points.
+NO_LOOKUP = set()  # Guide names with no reliable point: never geocoded (the lookup returns a wrong place).
+
+
+def _load_places():
+    """Add the reviewed guide places (tools/build_places.py) without overriding the curated entries above."""
+    try:
+        data = json.loads(PLACES_FILE.read_text(encoding="utf-8"))
+        entries = data["places"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return
+    NO_LOOKUP.update(name.lower() for name in data.get("no_lookup", []))
+    for name, entry in entries.items():
+        try:
+            lat, lon = float(entry["lat"]), float(entry["lon"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        PLACE_INFO[name] = {"kind": entry.get("kind", "place"), "elevation": entry.get("elevation")}
+        if name not in PLACES:
+            PLACES[name] = (lat, lon, tuple(entry.get("aliases", ())), entry.get("road_head"))
+    for name, (lat, lon, aliases, road_head) in list(PLACES.items()):
+        if road_head and road_head not in PLACES:
+            PLACES[name] = (lat, lon, aliases, None)  # Never route to an unknown road head.
+
+
+_load_places()
 # Seasonal passes: a route within the radius (km) is flagged so the plan checks the guide's season.
 SEASONAL_PASSES = {"Babusar Pass": (35.1530, 74.0430, 6), "Shandur Pass": (36.0744, 72.5179, 6),
                    "Deosai Plains": (35.0300, 75.4000, 15), "Khunjerab Pass": (36.8500, 75.4280, 6)}
@@ -116,20 +145,41 @@ def _inside(lat, lon, box):
     return box[0] <= lat <= box[1] and box[2] <= lon <= box[3]
 
 
+GENERIC_WORDS = {"lake", "valley", "meadow", "meadows", "pass", "peak", "glacier", "top", "base", "camp", "fort",
+                 "waterfall", "village", "jheel", "the"}
+
+
+def _core(name):
+    return " ".join(w for w in name.lower().split() if w not in GENERIC_WORDS)
+
+
 def close_match(text):
-    """A gazetteer place for a near-miss spelling ("Harmosh", "Skardo"); no network, no credits."""
-    words = (text or "").strip().lower()
-    if len(words) < 5:
-        return None  # Short words match too loosely ("Kel", "Sost").
-    match = get_close_matches(words, list(ALIAS_NAME), n=1, cutoff=0.8)
-    return point(ALIAS_NAME[match[0]]) if match else None
+    """A gazetteer place for a near-miss spelling ("Harmosh", "Skardo"); no network, no credits.
+
+    Only the distinctive part is compared ("Sheesha Lake" must not become "Sheosar Lake" because both say "Lake"),
+    it must start with the same letter ("Testabad" is not "Attabad") and be at least 5 letters long.
+    """
+    core = _core(text or "")
+    if len(core) < 5:
+        return None
+    cores = {}
+    for alias, name in ALIAS_NAME.items():
+        if _core(alias)[:1] == core[:1]:
+            cores.setdefault(_core(alias), name)
+    match = get_close_matches(core, list(cores), n=1, cutoff=0.8)
+    return point(cores[match[0]]) if match else None
 
 
 def locate(text, *, region=PAKISTAN):
     """Gazetteer, then a close spelling, then one Geoapify geocode limited to Pakistan and the given box."""
-    places = find_places(text, limit=1) or [close_match(text)]
-    if places[0]:
+    places = find_places(text, limit=1)
+    if places:
         return places[0]
+    if (text or "").strip().lower() in NO_LOOKUP:
+        return None  # Known guide name without a reliable point: no pin rather than a wrong one.
+    near = close_match(text)
+    if near:
+        return near
     data = live_data.fetch(f"{GEOAPIFY}/v1/geocode/search", {"text": text, "filter": "countrycode:pk",
                            "limit": 1, "format": "json"}, ttl=30 * live_data.DAY, credits=1, keyed=True)
     try:
@@ -205,6 +255,15 @@ def route(origin, destination, transport):
     mode = "motorcycle" if transport == "Motorbike" else "drive"
     exclude = {origin["name"], destination["name"], a["name"], b["name"]}
     shortest = _request_route([a, b], mode, exclude)
+    if not shortest and b is destination:
+        # The destination is too far from any road to route to (e.g. a lake reached by jeep track or trail):
+        # route to the nearest town or village instead; the rest becomes the off-road leg.
+        for name in nearest_towns(destination):
+            b = point(name)
+            exclude.add(name)
+            shortest = _request_route([a, b], mode, exclude)
+            if shortest:
+                break
     if not shortest:
         return None
     vias = [YEAR_ROUND_VIA[name] for name in shortest["seasonal_passes"]
@@ -223,9 +282,32 @@ def route(origin, destination, transport):
     end, target = main["path"][-1], (destination["lat"], destination["lon"])
     gap = km((end[1], end[0]), target)
     if gap > 1.5:
-        result["offroad"] = {"from": end, "to": [destination["lon"], destination["lat"]], "km": round(gap, 1),
-                             "destination": destination["name"]}
+        to = [destination["lon"], destination["lat"]]
+        leg = {"from": end, "to": to, "km": round(gap, 1), "destination": destination["name"], "path": [end, to],
+               "mapped": False}
+        # The jeep track or trail itself when OpenStreetMap maps it (hike profile, 1 credit); else a straight line.
+        trail = _request_route([{"lat": end[1], "lon": end[0]}, destination], "hike", set())
+        if (trail and km((trail["path"][-1][1], trail["path"][-1][0]), target) <= 1.5
+                and trail["distance_km"] <= max(3 * gap, gap + 5)):
+            leg.update(path=trail["path"], mapped=True, trail_km=trail["distance_km"])
+        result["offroad"] = leg
     return result
+
+
+def nearest_towns(place, *, limit=2, within_km=60):
+    """Known towns and villages near a place, nearest first: fallback road heads for unroutable points."""
+    towns = [(km((lat, lon), (place["lat"], place["lon"])), name) for name, (lat, lon, _, head) in PLACES.items()
+             if name != place["name"] and not head and PLACE_INFO.get(name, {}).get("kind", "village") in {"village", "valley"}]
+    return [name for distance, name in sorted(towns) if distance <= within_km][:limit]
+
+
+def weather_point(place):
+    """Weather for the place itself, or for its road head when the place is a summit or high pass."""
+    info = PLACE_INFO.get(place["name"], {})
+    if (info.get("elevation") or 0) > 4500 or info.get("kind") == "peak":
+        head = road_point(place)
+        return head if head is not place else place
+    return place
 
 
 def _position(path, place):

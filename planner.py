@@ -273,8 +273,18 @@ def build_planner(retriever, model):
     return graph.compile()  # No shared memory or checkpointer for independent trip requests.
 
 
-def run_trip(graph, preferences, *, trace=False):
+def run_trip(graph, preferences, *, trace=False, on_update=None):
+    """on_update(node, update) is called as each node finishes, e.g. to draw the route before the itinerary."""
     if trace and not (os.getenv("LANGSMITH_API_KEY") and os.getenv("LANGSMITH_PROJECT")):
         raise ValueError("Configure private LangSmith development credentials before tracing.")
     with tracing_context(enabled=trace, project_name=os.getenv("LANGSMITH_PROJECT") if trace else None):
-        return graph.invoke({"preferences": preferences})
+        if on_update is None:
+            return graph.invoke({"preferences": preferences})
+        state = None
+        for mode, chunk in graph.stream({"preferences": preferences}, stream_mode=["updates", "values"]):
+            if mode == "values":
+                state = chunk
+            else:
+                for node, update in chunk.items():
+                    on_update(node, update or {})
+        return state

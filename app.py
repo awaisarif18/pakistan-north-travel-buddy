@@ -11,7 +11,7 @@ import streamlit as st
 
 import runtime_bootstrap
 
-RUNTIME_VERSION = "1.5.0"  # Must equal workflow.RUNTIME_VERSION.
+RUNTIME_VERSION = "1.5.1"  # Must equal workflow.RUNTIME_VERSION.
 if not hasattr(runtime_bootstrap, "refresh_stale_modules"):
     importlib.reload(runtime_bootstrap)  # A hot update can leave the previous bootstrap cached too.
 from runtime_bootstrap import discard_legacy_conversation, refresh_legacy_runtime, refresh_stale_modules
@@ -44,8 +44,6 @@ EXAMPLES = [
     ("The Kalash valleys", "explore", "Which three valleys make up the Kalash Valleys group in this guide?"),
     ("Babusar fuel precautions", "route", "What fuel precautions are necessary when crossing Babusar Pass?"),
 ]
-LABEL = r"(?:PDF pages? \d+(?:-\d+)?|Live · [^;\]]+)"
-CITATION = rf"\[({LABEL}(?:; {LABEL})*)\]"
 
 
 @st.cache_resource
@@ -79,6 +77,10 @@ def queue_question():
     st.session_state.pending_submission = {"id": str(uuid4()), "text": st.session_state.chat_question}
 
 
+def queue_follow_up(text):
+    st.session_state.pending_submission = {"id": str(uuid4()), "text": text}
+
+
 try:
     limiter = shared_limiter()
 except (ValueError, TypeError):
@@ -94,36 +96,58 @@ def show_text(text):
     st.markdown(re.sub(r"(?<!\\)\$", r"\\$", text))
 
 
-def show_answer(message):
-    # Only presentation changes: retain the backend's exact page values and text.
-    show_text(re.sub(CITATION, r"`\1`", message["text"]))
-    for note in message.get("app_notes", []):
-        st.caption(note)
-    if message.get("live"):
-        import live_ui
-        live_ui.chat_live(message["live"], message["live_key"], show_map=message.get("latest", False))
-    if message["text"]:
-        st.caption(ALPHA_NOTICE)
+def show_sources(message, order):
     matches = message["matches"]
     if not matches:
         return
     cited_count = len(message["cited_ids"])
     label = f"Source evidence · {cited_count} cited · {len(matches)} passages"
     with st.expander(label, icon=":material/library_books:"):
-        # Show cited evidence first; keep the retriever's original rank visible.
+        # Show cited evidence first; keep the retriever's original rank visible. Numbers match the answer's badges.
         ordered = sorted(enumerate(matches, 1), key=lambda item: item[1]["id"] not in message["cited_ids"])
         for rank, match in ordered:
             cited = match["id"] in message["cited_ids"]
+            page = page_label(match["metadata"])
+            number = f'<span class="cite-num">{order.index(page) + 1}</span>' if page in order and cited else ""
             preview = " ".join(match["text"].split())
             preview = preview[:220].rsplit(" ", 1)[0] + "…" if len(preview) > 220 else preview
-            st.html(f'<div class="source-card"><div class="source-meta">'
-                    f'<span class="page-badge">{escape(page_label(match["metadata"]))}</span>'
+            st.html(f'<div class="source-card"><div class="source-meta">{number}'
+                    f'<span class="page-badge">{escape(page)}</span>'
                     f'<span class="source-kind">{"Cited in answer" if cited else "Retrieved passage"} · {rank:02d}</span>'
                     f'</div><p>{escape(preview)}</p></div>')
-            with st.expander(f"Read full passage · {page_label(match['metadata'])}"):
+            with st.expander(f"Read full passage · {page}"):
                 st.caption(match["metadata"]["source"])
                 show_text(match["text"])
                 st.caption(f"Passage reference: {match['id']}")
+
+
+def show_answer(message):
+    # Presentation only: numbered badges replace the backend's page labels, which stay listed under the answer.
+    import ui_parts
+    order = []
+    body = ui_parts.number_citations(message["text"], order)
+    live = message.get("live")
+    if live:
+        left, right = st.columns([3, 2], gap="medium")  # Stacks on phones.
+    else:
+        left = right = st.container()
+    with left:
+        show_text(body)
+        ui_parts.sources_legend(order)
+        for note in message.get("app_notes", []):
+            st.caption(note)
+    if live:
+        with right:
+            import live_ui
+            live_ui.chat_live(live, message["live_key"], show_map=message.get("latest", False))
+    show_sources(message, order)
+    if message.get("latest") and message.get("question"):
+        suggestions = ui_parts.follow_ups(message["question"], live or {})
+        if suggestions:
+            with st.container(horizontal=True, key=f"followups_{message['live_key']}"):
+                for index, text in enumerate(suggestions):
+                    st.button(text, key=f"follow_{message['live_key']}_{index}", on_click=queue_follow_up, args=(text,),
+                              icon=":material/arrow_forward:", type="tertiary")
 
 
 def show_message(message, key):
@@ -208,7 +232,7 @@ st.html('<header class="workspace-header"><span>Pakistan North Tours AI</span>'
         '<span class="workspace-tag"><i></i> Your guide to the north</span></header>')
 if view == "Plan a Trip":
     from planner_ui import show_planner
-    show_planner(limiter, show_answer, show_text, stats_panel)
+    show_planner(limiter, show_sources, show_text, stats_panel)
     st.stop()
 try:
     if "conversation" not in st.session_state:
@@ -224,11 +248,13 @@ example = empty_state() if not turns else None
 if turns:
     st.html('<div class="conversation-heading"><h1>A little guidance, wherever you go.</h1>'
             '<p>Answers from the guide. Sources within reach.</p></div>')
+    st.caption(ALPHA_NOTICE)  # Once per conversation, not under every answer.
 with st.container(key="conversation"):
     for index, turn in enumerate(turns):
         show_message({"role": "user", "text": turn["question"]}, f"{index}_user")
         show_message({"role": "assistant", **turn["answer"], "matches": turn["matches"], "live": turn.get("live"),
-                      "live_key": f"{thread_id}_{index}", "latest": index == len(turns) - 1}, f"{index}_assistant")
+                      "live_key": f"{thread_id}_{index}", "latest": index == len(turns) - 1,
+                      "question": turn["question"]}, f"{index}_assistant")
         message_id = st.session_state.get("message_ids", {}).get(f"{thread_id}:{index}")
         if message_id:
             feedback_controls(message_id, turn)
@@ -252,9 +278,12 @@ if submission:
             show_message({"role": "user", "text": submission["text"]}, "pending")
             with st.container(key="chat_assistant_pending"):
                 with st.chat_message("assistant", avatar=":material/landscape:"):
-                    with st.spinner("Searching the guide…"), provider_log(providers):
+                    import ui_parts
+                    with st.status("Understanding your question…") as status, provider_log(providers):
                         result = run_question(workflow, submission["text"], thread_id=thread_id, trace=False,
-                                              timings=timings)
+                                              timings=timings,
+                                              on_step=lambda node: status.update(label=ui_parts.STEP.get(node, "Working…")))
+                        status.update(label="Done", state="complete")
         metrics.record_chat_async(result, timings, "ok", **measured)
         st.session_state.setdefault("message_ids", {})[f"{thread_id}:{len(result['turns']) - 1}"] = submission["id"]
         if usage_stats.usable_chat(result):

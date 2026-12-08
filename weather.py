@@ -83,7 +83,7 @@ def for_month(place, month, *, today=None):
 
 
 def _deg(value):
-    return "unknown" if value is None else f"{value:.0f}°C"
+    return "unknown" if value is None else f"{round(value) + 0:.0f}°C"  # No "-0°C".
 
 
 def summary(w):

@@ -26,7 +26,7 @@ ALPHA_NOTICE = ("Alpha testing: Responses may be incomplete or inaccurate. Verif
                 "prices, and safety information before travelling.")
 OMITTED_NOTE = "Some details could not be supported by the guide and were omitted."
 PLANNER_MAX_TOKENS = int(os.getenv("PLANNER_MAX_OUTPUT_TOKENS", "8000"))  # Headroom for long live-data plans (owner choice).
-RUNTIME_VERSION = "1.5.0"  # Must equal app.RUNTIME_VERSION; a mismatch makes a hot update reload modules.
+RUNTIME_VERSION = "1.5.1"  # Must equal app.RUNTIME_VERSION; a mismatch makes a hot update reload modules.
 
 INSTRUCTION = (
     "Answer the travel question concisely using ONLY the supplied PDF excerpts and, when present, live data items. "
@@ -277,11 +277,10 @@ def validate_citations(state: ChatState):
     if state.get("conversation_scope") in {"continuation", "new_topic"}:
         turn["conversation_scope"] = state["conversation_scope"]
     ui = dict(live.get("ui") or {})
-    if answer.get("answerable"):
-        # Also pin places the answer names (e.g. recommended destinations); gazetteer only, no network.
-        named = {p["name"] for p in ui.get("points", [])}
-        ui["points"] = [*ui.get("points", []), *[p for p in geo.find_places(answer["text"], limit=6)
-                                                 if p["name"] not in named]][:6]
+    if answer.get("answerable") and not ui.get("points"):
+        # The question named no place (e.g. "where should I go in July?"): pin the places the answer recommends.
+        # Gazetteer only, no network. When the question names a place, only that place is pinned.
+        ui["points"] = geo.find_places(answer["text"], limit=6)
     if ui.get("points"):
         turn["live"] = ui  # Stored with the turn so reruns redraw maps without fetching again.
     # Replace the list once after validation; never replay previous messages as input.
@@ -382,10 +381,11 @@ def build_workflow(retriever, chat, rewriter=None, *, checkpointer=None, recomme
     return graph.compile(checkpointer=checkpointer)
 
 
-def run_question(graph, question, *, thread_id=None, trace=False, timings=None):
+def run_question(graph, question, *, thread_id=None, trace=False, timings=None, on_step=None):
     """Trace only explicit development calls; the public frontend uses False.
 
-    Pass a dict as timings to receive milliseconds per completed node (content-free production metrics).
+    Pass a dict as timings to receive milliseconds per completed node (content-free production metrics), and
+    on_step to be called with each completed node's name (progress display).
     """
     project = os.getenv("LANGSMITH_PROJECT", "").strip()
     key = os.getenv("LANGSMITH_API_KEY", "").strip()
@@ -397,8 +397,9 @@ def run_question(graph, question, *, thread_id=None, trace=False, timings=None):
     project_name = None if get_current_run_tree() is not None else project or None
     with tracing_context(enabled=trace, project_name=project_name):
         config = {"configurable": {"thread_id": thread_id}} if thread_id else None
-        if timings is None:
+        if timings is None and on_step is None:
             return graph.invoke({"question": question}, config=config)
+        timings = {} if timings is None else timings
         # Nodes run one at a time, so the gap between consecutive node updates is that node's duration.
         state, mark = None, time.perf_counter()
         for mode, chunk in graph.stream({"question": question}, config=config, stream_mode=["updates", "values"]):
@@ -408,5 +409,7 @@ def run_question(graph, question, *, thread_id=None, trace=False, timings=None):
             now = time.perf_counter()
             for node in chunk:
                 timings[node] = timings.get(node, 0) + round((now - mark) * 1000)
+                if on_step:
+                    on_step(node)
             mark = now
         return state
