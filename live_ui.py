@@ -1,81 +1,74 @@
-"""Maps (pydeck, no token: the Geoapify key never reaches the browser) and weather cards for live data."""
+"""Live maps (MapLibre with 3D terrain; the Geoapify key never reaches the browser) and weather cards."""
 
 from datetime import date
 from html import escape
-from math import cos, log2, radians
+import json
+from pathlib import Path
 
-import pydeck as pdk
 import streamlit as st
 
 from live_data import GEOAPIFY_ATTRIBUTION, OPEN_METEO_ATTRIBUTION
 from weather import describe
 
-COLORS = {"fuel": [230, 126, 34], "stay": [52, 120, 246], "food": [155, 89, 182], "sight": [39, 174, 96],
-          "nature": [22, 160, 133], "place": [120, 120, 120]}
 KIND_LABEL = {"fuel": "Fuel", "stay": "Stays", "food": "Food", "sight": "Sights", "nature": "Nature", "place": "Other"}
-ENDPOINT = [200, 40, 40]
+MAP_TEMPLATE = Path(__file__).with_name("live_map.html")
 
 
-def _view(coordinates):
-    lons, lats = [c[0] for c in coordinates], [c[1] for c in coordinates]
-    lat, lon = (min(lats) + max(lats)) / 2, (min(lons) + max(lons)) / 2
-    # A single place opens at valley scale (span floor 0.4 degrees), not street level.
-    span = max(max(lats) - min(lats), (max(lons) - min(lons)) * cos(radians(lat)), 0.4)
-    return pdk.ViewState(latitude=lat, longitude=lon, zoom=max(4.5, min(11.0, log2(360 / span) - 1.6)))
+def _render(data, height):
+    """MapLibre map in an iframe: 3D terrain, animated route, labelled pins. No API key reaches the page.
+
+    Our own template; place names (OpenStreetMap data) enter only as escaped JSON and are shown with textContent.
+    """
+    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    st.iframe(MAP_TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", payload), height=height)
 
 
-def _deck(layers, coordinates):
-    # scrollZoom off: the page keeps scrolling past the map; drag/pinch and the zoom buttons still work.
-    # Light Carto basemap to match the app's light theme (no token needed).
-    return pdk.Deck(layers=layers, initial_view_state=_view(coordinates), tooltip={"text": "{label}"},
-                    map_provider="carto", map_style="light",
-                    views=[pdk.View(type="MapView", controller={"scrollZoom": False, "dragRotate": False})])
+def _pin(place, role, label=None):
+    return {"lon": place["lon"], "lat": place["lat"], "role": role, "label": label or place["name"]}
 
 
-def _markers(places, color=None, radius=5):
-    data = [{"position": [p["lon"], p["lat"]], "label": p.get("label") or p["name"],
-             "color": color or COLORS.get(p.get("kind"), COLORS["place"])} for p in places]
-    return pdk.Layer("ScatterplotLayer", data=data, get_position="position", get_fill_color="color",
-                     get_line_color=[255, 255, 255], stroked=True, line_width_min_pixels=1,
-                     radius_min_pixels=radius, radius_max_pixels=radius + 4, pickable=True)
-
-
-def route_map(live, key):
-    route, points = live.get("route"), live.get("points", [])
-    stops = [{**p, "label": f"{p['name']} · {KIND_LABEL.get(p['kind'], 'Other')}" + (f" · km {p['km']}" if "km" in p else "")}
-             for p in [*live.get("places_route", []), *live.get("places_destination", [])]]
-    layers, coordinates = [], [[p["lon"], p["lat"]] for p in points]
-    if route and route.get("seasonal_alternative"):
-        shortcut = route["seasonal_alternative"]
-        layers.append(pdk.Layer("PathLayer", data=[{"path": shortcut["path"], "label": "Seasonal shortcut over "
-                                                    + ", ".join(shortcut["seasonal_passes"])}],
-                                get_path="path", get_color=[140, 140, 140, 170], width_min_pixels=3, pickable=True))
-        coordinates += shortcut["path"]
-    if route:
-        layers.append(pdk.Layer("PathLayer", data=[{"path": route["path"], "label": "Route estimate"}],
-                                get_path="path", get_color=[214, 69, 65], width_min_pixels=4, pickable=True))
-        coordinates += route["path"]
-    if route and route.get("offroad"):
-        leg = route["offroad"]
-        layers.append(pdk.Layer("PathLayer", data=[{"path": [leg["from"], leg["to"]],
-                                                    "label": f"Off-road to {leg['destination']} (jeep track or trail), not routed"}],
-                                get_path="path", get_color=[150, 95, 40], width_min_pixels=3, pickable=True))
-        coordinates.append(leg["to"])
-    if stops:
-        layers.append(_markers(stops))
-    layers.append(_markers(points, ENDPOINT, radius=8))
-    if coordinates:
-        st.pydeck_chart(_deck(layers, coordinates), height=340, key=key)
-
-
-def location_map(points, key):
+def map_data(live):
+    """Map payload for a plan or a chat route: road route, seasonal shortcut, off-road leg, pins and stops."""
+    route, points = live.get("route"), [p for p in live.get("points", []) if p]
+    pins = []
     if points:
-        st.pydeck_chart(_deck([_markers(points, ENDPOINT, radius=8)], [[p["lon"], p["lat"]] for p in points]),
-                        height=300, key=key)
+        pins.append(_pin(points[0], "origin" if route and len(points) > 1 else "destination"))
+        pins += [_pin(p, "destination") for p in points[1:2]] if route else [_pin(p, "other") for p in points[1:]]
+    data = {"pins": pins, "stops": [
+        {"lon": p["lon"], "lat": p["lat"], "kind": p["kind"],
+         "label": f"{p['name']} · {KIND_LABEL.get(p['kind'], 'Other')}" + (f" · km {p['km']}" if "km" in p else "")}
+        for p in [*live.get("places_route", []), *live.get("places_destination", [])]]}
+    if route:
+        data["route"] = route["path"]
+        if route.get("seasonal_alternative"):
+            data["shortcut"] = route["seasonal_alternative"]["path"]
+        if route.get("offroad"):
+            leg = route["offroad"]
+            data["offroad"] = {"path": leg.get("path") or [leg["from"], leg["to"]], "mapped": bool(leg.get("mapped"))}
+            pins.append(_pin(route["destination"], "roadhead", f"{route['destination']['name']} · road ends"))
+    elif live.get("road_head") and points:
+        head = live["road_head"]
+        data["offroad"] = {"path": [[head["lon"], head["lat"]], [points[0]["lon"], points[0]["lat"]]], "mapped": False}
+        pins.append(_pin(head, "roadhead", f"{head['name']} · road ends"))
+    return data
+
+
+def route_map(live, height=420):
+    if live.get("route") or live.get("points"):
+        _render(map_data(live), height)
+
+
+def location_map(live, height=320):
+    """Chat map: the asked-about place first (pulsing), other named places, and its road head with a dashed leg."""
+    points = list(live.get("points", []))
+    primary = live.get("primary")
+    points.sort(key=lambda p: p["name"] != primary)
+    if points:
+        _render(map_data({**live, "points": points, "route": None, "places_route": []}), height)
 
 
 def _temp(value):
-    return "–" if value is None else f"{value:.0f}°"
+    return "–" if value is None else f"{round(value) + 0:.0f}°"  # + 0 turns -0 into 0.
 
 
 def weather_card(w):
@@ -126,9 +119,10 @@ def plan_live(live, destination):
                    + (f" Mainly on {', '.join(route['roads'])}." if route["roads"] else ""))
         if route.get("offroad"):
             leg = route["offroad"]
-            st.info(f"The road ends at {route['destination']['name']}. The last ~{leg['km']:.0f} km to "
-                    f"{leg['destination']} is off-road (brown line: jeep track or trail) and is not routed or timed; "
-                    "see the plan and the guide for how that leg is done.", icon=":material/terrain:")
+            how = (f"follows a jeep track or trail mapped in OpenStreetMap (dashed, about {leg['trail_km']:.0f} km)"
+                   if leg.get("mapped") else f"is off-road (dashed, ~{leg['km']:.0f} km straight line: jeep track or trail)")
+            st.info(f"The road ends at {route['destination']['name']}. The last leg to {leg['destination']} {how} and "
+                    "is not timed; see the plan and the guide for how that leg is done.", icon=":material/terrain:")
         if route.get("seasonal_alternative"):
             shortcut = route["seasonal_alternative"]
             st.caption(f"Grey line: a shorter seasonal road over {', '.join(shortcut['seasonal_passes'])}, about "
@@ -140,7 +134,7 @@ def plan_live(live, destination):
         if not live.get("route_for_model"):
             st.warning("This road estimate uses a motorway or expressway section. Verify a motorbike-compatible "
                        "road before travelling; the itinerary does not rely on it.", icon=":material/two_wheeler:")
-    route_map(live, key="plan_route_map")
+    route_map(live)
     weather_card(live.get("weather"))
     if live.get("places_route"):
         with st.expander("Stops along the route · OpenStreetMap listings"):
@@ -156,7 +150,18 @@ def chat_live(live, key, *, show_map):
     if not live:
         return
     if show_map or st.toggle("Show map", key=f"map_toggle_{key}"):
-        location_map(live.get("points", []), key=f"chat_map_{key}")
+        if live.get("route"):
+            route = live["route"]
+            route_map({**live, "points": [p for p in (live.get("origin"), *live.get("points", [])[:1]) if p],
+                       "places_destination": []}, height=340)
+            st.caption(f"Road estimate {route['distance_km']} km, about {route['hours']:.1f} h of driving one way"
+                       + (f" to {route['destination']['name']}; dashed: jeep track or trail, not timed."
+                          if route.get("offroad") else "."))
+            if not live.get("route_for_model"):
+                st.warning("This road estimate uses a motorway or expressway section. Verify a motorbike-compatible "
+                           "road before travelling.", icon=":material/two_wheeler:")
+        else:
+            location_map(live)
     weather_card(live.get("weather"))
     if live.get("places_destination"):
         with st.expander("Nearby · OpenStreetMap listings"):

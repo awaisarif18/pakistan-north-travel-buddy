@@ -26,7 +26,7 @@ ALPHA_NOTICE = ("Alpha testing: Responses may be incomplete or inaccurate. Verif
                 "prices, and safety information before travelling.")
 OMITTED_NOTE = "Some details could not be supported by the guide and were omitted."
 PLANNER_MAX_TOKENS = int(os.getenv("PLANNER_MAX_OUTPUT_TOKENS", "8000"))  # Headroom for long live-data plans (owner choice).
-RUNTIME_VERSION = "1.5.0"  # Must equal app.RUNTIME_VERSION; a mismatch makes a hot update reload modules.
+RUNTIME_VERSION = "1.5.1"  # Must equal app.RUNTIME_VERSION; a mismatch makes a hot update reload modules.
 
 INSTRUCTION = (
     "Answer the travel question concisely using ONLY the supplied PDF excerpts and, when present, live data items. "
@@ -277,11 +277,10 @@ def validate_citations(state: ChatState):
     if state.get("conversation_scope") in {"continuation", "new_topic"}:
         turn["conversation_scope"] = state["conversation_scope"]
     ui = dict(live.get("ui") or {})
-    if answer.get("answerable"):
-        # Also pin places the answer names (e.g. recommended destinations); gazetteer only, no network.
-        named = {p["name"] for p in ui.get("points", [])}
-        ui["points"] = [*ui.get("points", []), *[p for p in geo.find_places(answer["text"], limit=6)
-                                                 if p["name"] not in named]][:6]
+    if answer.get("answerable") and not ui.get("points"):
+        # The question named no place (e.g. "where should I go in July?"): pin the places the answer recommends.
+        # Gazetteer only, no network. When the question names a place, only that place is pinned.
+        ui["points"] = geo.find_places(answer["text"], limit=6)
     if ui.get("points"):
         turn["live"] = ui  # Stored with the turn so reruns redraw maps without fetching again.
     # Replace the list once after validation; never replay previous messages as input.

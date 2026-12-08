@@ -96,6 +96,11 @@ def gazetteer_checks():
     # Close spellings resolve offline; short or unrelated words do not.
     assert geo.close_match("Skardo")["name"] == "Skardu" and geo.close_match("Haramoosh")["name"] == "Haramosh"
     assert geo.close_match("Kel") is None and geo.close_match("Kathmandu") is None
+    assert geo.close_match("Testabad Lake") is None  # Not "Attabad Lake": the first letter must match.
+    # Guide places from places.json: points, road heads and no-lookup names.
+    assert geo.locate("Kundol Lake")["name"] == "Kandol Lake" and geo.road_point(geo.point("Kandol Lake"))["name"] == "Utror"
+    assert geo.road_point(geo.point("Rush Lake"))["name"] == "Hopar" and geo.weather_point(geo.point("Laila Peak"))["name"] == "Hushe"
+    assert geo.locate("Sheesha Lake") is None  # Known name without a reliable point: no lookup, no wrong pin.
     with patch("live_data._open", side_effect=fake_open):
         reset()
         assert geo.locate("Hunza")["name"] == "Karimabad" and not CALLS  # Gazetteer: no network.
@@ -126,6 +131,7 @@ def route_checks():
         assert geo.route(geo.point("Gilgit"), geo.point("Gilgit"), "Car") is None
         motorway = deepcopy(ROUTE)
         motorway["features"][0]["properties"]["legs"][0]["steps"][0]["instruction"]["streets"] = ["M-1"]
+        motorway["features"][0]["geometry"]["coordinates"] = [[[73.04, 33.72], [72.36, 34.78]]]  # Ends at Mingora.
         babusar = deepcopy(ROUTE)
         babusar["features"][0]["geometry"]["coordinates"] = [[[73.05, 33.72], [74.043, 35.153], [74.31, 35.92]]]
         deosai = deepcopy(ROUTE)
@@ -336,6 +342,77 @@ def chat_checks():
         result = run_question(graph, "Which treks need a guide?", thread_id=str(uuid4()))
         # No place in the question: nothing fetched; the answer's named place is still pinned (no network).
         assert not CALLS and result["turns"][-1]["live"] == {"points": [geo.point("Karimabad")]}
+        reset()
+        result = run_question(graph, "Tell me about Hunza and Skardu.", thread_id=str(uuid4()))
+        live = result["turns"][-1]["live"]
+        assert live["primary"] == "Karimabad" and [p["name"] for p in live["points"]] == ["Karimabad", "Skardu"]
+        reset()
+        result = run_question(graph, "Tell me about Fairy Meadows.", thread_id=str(uuid4()))
+        assert result["turns"][-1]["live"]["road_head"]["name"] == "Raikot Bridge"  # Pinned with a dashed leg.
+        # A "from X to Y" question gets a road route as a citable live source and a route map.
+        dowarian = deepcopy(ROUTE)
+        dowarian["features"][0]["geometry"]["coordinates"] = [[[73.47, 34.37], [73.95, 34.65], [74.0068, 34.7278]]]
+        with patch("live_data._open", side_effect=lambda request, timeout: deepcopy(dowarian)
+                   if "/v1/routing" in request.full_url else fake_open(request, timeout)):
+            reset()
+            result = run_question(graph, "How do I get to Ratti Gali from Muzaffarabad by bike?", thread_id=str(uuid4()))
+        live = result["turns"][-1]["live"]
+        assert live["route"]["mode"] == "motorcycle" and live["route"]["destination"]["name"] == "Dowarian"
+        assert live["origin"]["name"] == "Muzaffarabad" and live["route_for_model"]
+        assert "Road routing ends at Dowarian" in generations[-1]["live_data"][0]["text"]
+        # An unknown place name gets one lookup inside the guide's region.
+        GEOCODE["Testabad Lake"] = {"results": [{"lat": 36.2, "lon": 74.4, "rank": {"confidence": 0.9}}]}
+        reset()
+        result = run_question(graph, "Tell me about Testabad Lake", thread_id=str(uuid4()))
+        assert result["turns"][-1]["live"]["points"][0]["source"] == "geoapify"
+        assert sum("/v1/geocode/search" in c[0] for c in CALLS) == 1
+
+
+def trail_and_map_checks():
+    trail = deepcopy(ROUTE)
+    trail["features"][0]["geometry"]["coordinates"] = [[[74.0068, 34.7278], [74.03, 34.78], [74.0615, 34.8290]]]
+    trail["features"][0]["properties"]["distance"] = 14000
+    road = deepcopy(ROUTE)
+    road["features"][0]["geometry"]["coordinates"] = [[[73.47, 34.37], [73.95, 34.65], [74.0068, 34.7278]]]
+    with patch("live_data._open", side_effect=lambda request, timeout: (CALLS.append(unquote(request.full_url)),
+               deepcopy(trail if "mode=hike" in request.full_url else road))[1]):
+        reset()
+        ratti = geo.route(geo.point("Muzaffarabad"), geo.point("Ratti Gali"), "Car")
+    leg = ratti["offroad"]
+    assert leg["mapped"] and leg["trail_km"] == 14 and leg["path"][-1] == [74.0615, 34.829]
+    assert "follows a jeep track or trail mapped in OpenStreetMap, about 14 km" in live_context._route_text(ratti, {})
+    with patch("live_data._open", side_effect=lambda request, timeout: deepcopy(road)):  # Trail not mapped.
+        reset()
+        straight = geo.route(geo.point("Muzaffarabad"), geo.point("Ratti Gali"), "Car")["offroad"]
+    assert not straight["mapped"] and straight["path"] == [straight["from"], straight["to"]]
+    import live_ui
+    data = live_ui.map_data({"route": ratti, "points": [geo.point("Muzaffarabad"), geo.point("Ratti Gali")]})
+    assert [p["role"] for p in data["pins"]] == ["origin", "destination", "roadhead"]
+    assert data["offroad"]["mapped"] and data["route"] == ratti["path"]
+    chat = live_ui.map_data({"points": [geo.point("Fairy Meadows")], "road_head": geo.point("Raikot Bridge")})
+    assert [p["role"] for p in chat["pins"]] == ["destination", "roadhead"] and "route" not in chat
+    template = live_ui.MAP_TEMPLATE.read_text(encoding="utf-8")
+    assert "__DATA__" in template and "cooperativeGestures: true" in template and "setTerrain" in template
+    # A destination too far from any road: route to the nearest known town, the rest is the off-road leg.
+    naran = deepcopy(ROUTE)
+    naran["features"][0]["geometry"]["coordinates"] = [[[73.05, 33.72], [73.6486, 34.9053]]]
+    def unroutable(request, timeout):
+        url = unquote(request.full_url)
+        CALLS.append(url)
+        if "mode=hike" in url:
+            return {"features": []}
+        return deepcopy(naran) if "34.9053,73.6486" in url else {"features": []}
+    with patch("live_data._open", side_effect=unroutable):
+        reset()
+        lake = geo.route(geo.point("Islamabad"), geo.point("Saiful Muluk"), "Car")
+    assert lake["destination"]["name"] == "Naran" and lake["offroad"]["destination"] == "Saiful Muluk"
+    assert not lake["offroad"]["mapped"] and 3 < lake["offroad"]["km"] < 8
+    # Summits and high passes take their weather at the road head.
+    geo.PLACE_INFO["Test Peak"] = {"kind": "peak", "elevation": 6000}
+    geo.PLACES["Test Peak"] = (35.0, 75.0, (), "Skardu")
+    assert geo.weather_point(geo.point("Test Peak"))["name"] == "Skardu"
+    assert geo.weather_point(geo.point("Karimabad"))["name"] == "Karimabad"
+    del geo.PLACE_INFO["Test Peak"], geo.PLACES["Test Peak"]
 
 
 def ui_checks():
@@ -351,21 +428,21 @@ def ui_checks():
         app = AppTest.from_file(str(rag.ROOT / "app.py"), default_timeout=30).run()
         app.chat_input[0].set_value("What's the weather in Hunza right now?").run()
         assert not app.exception, app.exception
-        assert len(app.get("deck_gl_json_chart")) == 1
+        assert len(app.get("iframe")) == 1  # The MapLibre map component.
         assert any("Open-Meteo" in c.value for c in app.caption)
         assert any("Live · Open-Meteo weather" in m.value for m in app.markdown)
         clock[0] += 12  # Submission cooldown.
         app.radio(key="app_view").set_value("Plan a Trip").run()
         next(b for b in app.button if b.label == "Create my trip outline").click().run()
         assert not app.exception, app.exception
-        assert len(app.get("deck_gl_json_chart")) == 1 and any(m.label.startswith("Road distance") for m in app.metric)
+        assert len(app.get("iframe")) == 1 and any(m.label.startswith("Road distance") for m in app.metric)
         assert any("Geoapify" in c.value and "OpenStreetMap" in c.value for c in app.caption)
         assert any(e.label.startswith("Stops along the route") for e in app.expander)
 
 
 def main():
     for check in [gazetteer_checks, route_checks, budget_and_cache_checks, weather_checks, trip_context_checks,
-                  planner_checks, chat_checks, ui_checks]:
+                  planner_checks, chat_checks, trail_and_map_checks, ui_checks]:
         check()
         print(f"{check.__name__}: pass")
 
