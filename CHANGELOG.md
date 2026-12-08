@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.4.4 - Planner output limit and regrouped planner prompt
+
+- Raise the planner's output cap from 2,400 to 5,000 tokens (`PLANNER_MAX_OUTPUT_TOKENS`). With DeepSeek,
+  2,400 cut off 8 of 31 planner attempts; 5,000 cut off none of 24.
+- Replace the single-paragraph planner prompt with the same rules grouped into sections, status rules in one
+  place, a trek-duration rule inside the "complete" definition and a rule to keep the guide's qualifiers. Chosen
+  by a live A/B; see [release notes](docs/RELEASE_v1.4.4.md).
+- A chat-prompt qualifier rule was tested and not adopted: no measurable difference.
+
 ## v1.4.0 - Answer feedback, production metrics and audit fixes
 
 - Add thumbs up/down under each chat answer, with an optional fixed reason. Upstash stores a random
