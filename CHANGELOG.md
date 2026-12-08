@@ -16,6 +16,11 @@
   - motorbike routes on motorways are shown with a warning but not used by the model;
   - Babusar is flagged as seasonal;
   - Skardu routes keep to the Gilgit–Skardu road, with the Deosai shortcut shown as an alternative.
+- Route only to the road head for places reached by 4x4 jeep or on foot (Ratti Gali via Dowarian, Fairy Meadows via
+  Raikot Bridge, Haramosh via Sassi). The last leg is shown as off-road and is not routed or timed.
+- Match close spellings to known places offline ("Harmosh" → Haramosh), and skip weather for summit points above
+  5,000 m.
+- Raise the planner output cap from 5,000 to 8,000 tokens (`PLANNER_MAX_OUTPUT_TOKENS`) as headroom for long plans.
 - Cache live responses (SQLite) and cap Geoapify at 2,500 credits/day. See [release notes](docs/RELEASE_v1.5.0.md).
 
 ## v1.4.4 - Planner output limit and regrouped planner prompt
