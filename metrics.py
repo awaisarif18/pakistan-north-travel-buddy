@@ -15,6 +15,7 @@ NAMESPACE = "north-tours:metrics:v1"
 RETENTION_SECONDS = 90 * 24 * 60 * 60
 BUCKETS = (500, 1000, 2000, 5000, 10000, 30000)  # Upper bounds in ms; anything slower counts as "inf".
 OUTCOMES = ("ok", "rate_limited", "failed")
+PROVIDERS = ("coralbricks", "gemini_fallback", "gemini")  # Which model answered each generation call.
 FIELD = re.compile(r"[a-z0-9_:]{1,80}")
 # KEYS: day hash. ARGV: ttl, then field/increment pairs. One request per chat turn.
 INCREMENT = """
@@ -42,11 +43,15 @@ def _latency(fields, name, ms):
     fields[f"ms:{name}:le{bucket}"] += 1
 
 
-def chat_fields(result, timings, outcome, *, not_found_text, omitted_note):
-    """Counts derived from graph state flags and node names only; no text is copied."""
+def chat_fields(result, timings, outcome, *, not_found_text, omitted_note, providers=()):
+    """Counts derived from graph state flags, node names and provider labels only; no text is copied."""
     if outcome not in OUTCOMES:
         raise ValueError("Unknown outcome.")
     fields, timings = Counter({"chat_total": 1, f"outcome:{outcome}": 1}), timings or {}
+    for provider in providers:
+        if provider in PROVIDERS:
+            fields[f"provider:{provider}"] += 1
+    fields["turn_used_fallback"] += "gemini_fallback" in providers
     if result:
         answer = result.get("answer") or {}
         fields["not_found"] += answer.get("text") == not_found_text
@@ -63,10 +68,11 @@ def chat_fields(result, timings, outcome, *, not_found_text, omitted_note):
     return {k: v for k, v in fields.items() if v}
 
 
-def record_chat(result, timings, outcome, *, not_found_text, omitted_note, namespace=NAMESPACE, command=None):
+def record_chat(result, timings, outcome, *, not_found_text, omitted_note, providers=(), namespace=NAMESPACE, command=None):
     """One best-effort write; returns False instead of raising."""
     try:
-        fields = chat_fields(result, timings, outcome, not_found_text=not_found_text, omitted_note=omitted_note)
+        fields = chat_fields(result, timings, outcome, not_found_text=not_found_text, omitted_note=omitted_note,
+                             providers=providers)
         key = day_key(datetime.now(timezone.utc).date(), namespace)
         pairs = [str(item) for field, count in sorted(fields.items()) for item in (field, count)]
         return (command or usage_stats._command)(["EVAL", INCREMENT, "1", key, str(RETENTION_SECONDS), *pairs]) == 1
@@ -78,6 +84,7 @@ def record_chat_async(result, timings, outcome, **kwargs):
     # Never delay the answer on a slow metrics store; the thread touches no Streamlit state. The transport
     # is resolved now, so a thread finishing later still uses the one active when the turn completed.
     kwargs.setdefault("command", usage_stats._command)
+    kwargs["providers"] = tuple(kwargs.get("providers", ()))
     thread = threading.Thread(target=record_chat, args=(result, dict(timings), outcome), kwargs=kwargs, daemon=True)
     thread.start()
     return thread
@@ -119,6 +126,10 @@ def report(rows, feedback_totals):
                      f"(of recommendation passes {rate(counts.get('source_fallback', 0), counts.get('recommend', 0))}) "
                      f"| rewrite {rate(counts.get('rewrite', 0), total)} | rewrite_fallback {rate(counts.get('rewrite_fallback', 0), total)} "
                      f"| omitted {rate(counts.get('omitted', 0), ok)}")
+        coral, fallback, gemini = (counts.get(f"provider:{name}", 0) for name in PROVIDERS)
+        lines.append(f"  generation calls: coralbricks={coral} gemini_fallback={fallback} gemini_only={gemini} "
+                     f"| fallback rate {rate(fallback, coral + fallback)} of Coral Bricks attempts "
+                     f"| chats that needed the fallback {rate(counts.get('turn_used_fallback', 0), total)}")
     nodes = sorted({k.split(":")[1] for k in overall if k.startswith("ms:")})
     lines.append("latency (all days): node | n | mean | p50 | p95")
     for node in nodes:

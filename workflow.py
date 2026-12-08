@@ -23,7 +23,7 @@ import recommendations
 ALPHA_NOTICE = ("Alpha testing: Responses may be incomplete or inaccurate. Verify routes, access, "
                 "prices, and safety information before travelling.")
 OMITTED_NOTE = "Some details could not be supported by the guide and were omitted."
-RUNTIME_VERSION = "1.4.1"  # Must equal app.RUNTIME_VERSION; a mismatch makes a hot update reload modules.
+RUNTIME_VERSION = "1.4.2"  # Must equal app.RUNTIME_VERSION; a mismatch makes a hot update reload modules.
 
 INSTRUCTION = (
     "Answer the travel question concisely using ONLY the supplied PDF excerpts. "
@@ -137,10 +137,15 @@ class FallbackChat:
         self.primary, self.fallback = primary, fallback
 
     def with_structured_output(self, schema, **options):
+        from langchain_core.runnables import RunnableLambda
+
+        def tag(provider):
+            # Content-free provider label for metrics; completed_payload ignores extra keys.
+            return RunnableLambda(lambda response: {**response, "provider": provider} if isinstance(response, dict) else response)
         # OpenAI-compatible APIs name the response schema; Gemini receives the schema unchanged.
-        primary = self.primary.with_structured_output({"title": "structured_response", **schema}, **options)
-        return primary.with_fallbacks([self.fallback.with_structured_output(schema, **options)],
-                                      exceptions_to_handle=coral_unavailable_errors())
+        primary = self.primary.with_structured_output({"title": "structured_response", **schema}, **options) | tag("coralbricks")
+        fallback = self.fallback.with_structured_output(schema, **options) | tag("gemini_fallback")
+        return primary.with_fallbacks([fallback], exceptions_to_handle=coral_unavailable_errors())
 
 
 def coral_unavailable_errors():

@@ -1,5 +1,7 @@
 """Small Gemini boundary hooks; no changes to embeddings or retrieval math."""
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from types import SimpleNamespace
 from threading import RLock
 import json
@@ -22,11 +24,30 @@ def protected_embeddings_client(client):
     return SimpleNamespace(models=SimpleNamespace(embed_content=embed_content))
 
 
+_PROVIDERS = ContextVar("generation_providers", default=None)
+
+
+@contextmanager
+def provider_log(log=None):
+    """Collect which provider answered each generation call in this block (labels only, no content)."""
+    log = [] if log is None else log
+    token = _PROVIDERS.set(log)
+    try:
+        yield log
+    finally:
+        _PROVIDERS.reset(token)
+
+
 def invoke_chat(chain, inputs):
     # UTF-8 byte count plus headroom for our fixed prompts/schema; no countTokens API call.
     token_budget = len(json.dumps(inputs, ensure_ascii=False).encode("utf-8")) + 4096
     with api_call("generation", input_tokens=token_budget):
-        return chain.invoke(inputs)
+        response = chain.invoke(inputs)
+    log = _PROVIDERS.get()
+    if log is not None:
+        # FallbackChat tags its replies; an untagged reply came from the Gemini-only configuration.
+        log.append(response.get("provider", "gemini") if isinstance(response, dict) else "gemini")
+    return response
 
 
 def completed_payload(response):
