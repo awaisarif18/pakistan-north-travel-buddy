@@ -11,7 +11,7 @@ import streamlit as st
 
 import runtime_bootstrap
 
-RUNTIME_VERSION = "1.4.2"  # Must equal workflow.RUNTIME_VERSION.
+RUNTIME_VERSION = "1.4.3"  # Must equal workflow.RUNTIME_VERSION.
 if not hasattr(runtime_bootstrap, "refresh_stale_modules"):
     importlib.reload(runtime_bootstrap)  # A hot update can leave the previous bootstrap cached too.
 from runtime_bootstrap import discard_legacy_conversation, refresh_legacy_runtime, refresh_stale_modules
@@ -163,7 +163,7 @@ def empty_state():
         columns = st.columns(2, gap="small")
         for index, (label, icon, question) in enumerate(EXAMPLES):
             with columns[index % 2]:
-                if st.button(label, icon=f":material/{icon}:", key=f"example_{index}", use_container_width=True):
+                if st.button(label, icon=f":material/{icon}:", key=f"example_{index}", width="stretch"):
                     return question
     st.html('<section class="ask-about"><h2>A few things you can ask</h2><div class="ask-grid">'
             '<div><h3>The way there</h3><p>Roads, transport &amp; fuel stops</p></div>'
@@ -179,7 +179,7 @@ with st.sidebar:
     view = st.radio("Explore", ["Chat", "Plan a Trip"], key="app_view", label_visibility="collapsed")
     if RECOMMENDATIONS_ENABLED:
         st.caption("Destination recommendations are BETA. Verify walking effort, access and suitability before travelling.")
-    if st.button("New conversation", icon=":material/edit_square:", key="clear_chat", use_container_width=True):
+    if st.button("New conversation", icon=":material/edit_square:", key="clear_chat", width="stretch"):
         st.session_state.pop("conversation", None)
         st.session_state.pop("pending_submission", None)
         st.session_state.pending_usage_counts = {
@@ -194,9 +194,9 @@ with st.sidebar:
     with st.expander("About this companion", icon=":material/info:"):
         st.write("Answers come from your Pakistan North Tours guide. Open the source evidence beneath an answer to read the passages behind it.")
         st.caption("Ask follow-up questions about your current destination. Context uses the last four exchanges and resets with a new conversation.")
-        st.link_button("Help Test Future Releases", FEEDBACK_URL, icon=":material/science:", use_container_width=True)
+        st.link_button("Help Test Future Releases", FEEDBACK_URL, icon=":material/science:", width="stretch")
         st.caption("Volunteer through the form. Only opt in and provide an email if you want future testing invitations.")
-    st.link_button("Send Feedback", FEEDBACK_URL, icon=":material/rate_review:", use_container_width=True)
+    st.link_button("Send Feedback", FEEDBACK_URL, icon=":material/rate_review:", width="stretch")
     st.caption("Rate answers with 👍/👎. Use this Google Form for anything else; your chat and trip details are not sent automatically.")
     st.html('<p class="sidebar-note">For thoughtful planning.<br>Always check local conditions before you go.</p>')
 

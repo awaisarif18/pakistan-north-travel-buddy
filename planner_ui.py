@@ -32,7 +32,7 @@ def show_planner(limiter, show_evidence, show_text, stats_panel):
         budget = left.selectbox("Budget preference", BUDGETS, key="trip_budget")
         month = right.selectbox("Travel month, optional", MONTHS, key="trip_month")
         interests = st.multiselect("Travel interests", INTERESTS, default=["Nature", "Sightseeing"], key="trip_interests")
-        submitted = st.form_submit_button("Create my trip outline", icon=":material/route:", use_container_width=True)
+        submitted = st.form_submit_button("Create my trip outline", icon=":material/route:", width="stretch")
     if submitted:
         # One event consumed in this run; stored output, not form values, is replayed on reruns.
         try:

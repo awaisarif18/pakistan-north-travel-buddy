@@ -120,7 +120,9 @@ def prepare_needs(state: TripState):
     return {"queries": [
         f"{p['departure']} to {p['destination']} {p['transport']} route travel time return fuel road safety",
         f"{p['destination']} {' '.join(p['interests'])} attractions accommodation hotels {p['budget']} costs",
-        f"{p['destination']} {p['month']} travel season closures trekking restrictions safety",
+        # An unset month must not put the literal words "Not specified" into the search.
+        f"{p['destination']} {p['month']} travel season closures trekking restrictions safety" if p["month"] != "Not specified"
+        else f"{p['destination']} best travel season months closures trekking restrictions safety",
     ]}
 
 
