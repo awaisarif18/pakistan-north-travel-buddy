@@ -190,7 +190,8 @@ def boundary_checks():
             assert call.kwargs["contents"].startswith("task: search result | query: ")
             assert call.kwargs["config"].output_dimensionality == 3072
             assert call.kwargs["config"].http_options.retry_options.attempts == 1
-    with patch.dict("os.environ", {"GEMINI_API_KEY": "test-placeholder-no-network"}):
+    # Gemini-only configuration (the Coral Bricks fallback chain is covered in verify_feedback_metrics.py).
+    with patch.dict("os.environ", {"GEMINI_API_KEY": "test-placeholder-no-network", "CORALBRICKS_API_KEY": ""}):
         model = chat_model()
         rewriter = chat_model(rewrite=True)
     assert model.max_retries == 1

@@ -27,6 +27,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from rag import NOT_FOUND, TRAVEL_NOTICE, page_label
 from workflow import ALPHA_NOTICE, OMITTED_NOTE, build_workflow, chat_model, needs_rewrite, open_retriever, run_question
+from gemini_protection import provider_log
 from usage_limits import Policy, ProcessLimiter, UsageLimitError, is_rate_limit, new_usage, PROVIDER_BUSY
 
 st.set_page_config(page_title="Pakistan North Tours AI", page_icon="🏔️", layout="wide")
@@ -236,8 +237,8 @@ if example:
     st.session_state.pending_submission = {"id": str(uuid4()), "text": example}
 submission = st.session_state.pop("pending_submission", None)
 if submission:
-    timings = {}
-    measured = {"not_found_text": NOT_FOUND, "omitted_note": OMITTED_NOTE}
+    timings, providers = {}, []
+    measured = {"not_found_text": NOT_FOUND, "omitted_note": OMITTED_NOTE, "providers": providers}
     try:
         budget = {"generation": 1, "embedding": 0 if os.getenv("RETRIEVAL_MODE", "dense") == "bm25" else 1}
         if needs_rewrite({"question": submission["text"], "turns": turns}):
@@ -246,7 +247,7 @@ if submission:
             show_message({"role": "user", "text": submission["text"]}, "pending")
             with st.container(key="chat_assistant_pending"):
                 with st.chat_message("assistant", avatar=":material/landscape:"):
-                    with st.spinner("Searching the guide…"):
+                    with st.spinner("Searching the guide…"), provider_log(providers):
                         result = run_question(workflow, submission["text"], thread_id=thread_id, trace=False,
                                               timings=timings)
         metrics.record_chat_async(result, timings, "ok", **measured)

@@ -131,6 +131,10 @@ def metric_checks():
     for name in ("not_found", "source_fallback", "rewrite", "rewrite_fallback", "recommend", "omitted"):
         assert fields[name] == 1, name
     assert fields["ms:rewrite_question:leinf"] == 1
+    mixed = metrics.chat_fields(ok, {}, "ok", providers=["coralbricks", "gemini_fallback", "unknown"], **MEASURED)
+    assert mixed["provider:coralbricks"] == mixed["provider:gemini_fallback"] == mixed["turn_used_fallback"] == 1
+    assert not any("unknown" in key for key in mixed)
+    assert "turn_used_fallback" not in metrics.chat_fields(ok, {}, "ok", providers=["coralbricks"], **MEASURED)
     failed = metrics.chat_fields(None, {"prepare_question": 2}, "failed", **MEASURED)
     assert failed["outcome:failed"] == 1 and "ms:total:n" not in failed, "Failed turns must not skew total latency"
     store = FakeStore()
@@ -144,6 +148,10 @@ def metric_checks():
         assert rows[day]["chat_total"] == 2 and rows[day]["outcome:rate_limited"] == 1
         text = metrics.report(rows, feedback.read_feedback())
         assert "NOT_FOUND 100.0%" in text and "rewrite_question" in text
+        assert "coralbricks=0 gemini_fallback=0" in text
+        text = metrics.report({"d": {"chat_total": 4, "provider:coralbricks": 6, "provider:gemini_fallback": 2,
+                                     "turn_used_fallback": 1}}, {"up": 0, "down": 0, "reasons": {}})
+        assert "fallback rate 25.0% of Coral Bricks attempts" in text and "needed the fallback 25.0%" in text
     with patch.object(usage_stats, "_command", side_effect=RuntimeError("store down")):
         assert metrics.record_chat(ok, {}, "ok", **MEASURED) is False  # Best effort, never raises.
     assert metrics.percentile({"ms:x:n": 4, "ms:x:le500": 3, "ms:x:leinf": 1}, "x", 0.5) == "<=500 ms"
@@ -168,6 +176,7 @@ def ui_checks():
         while not store.evals(metrics.INCREMENT) and time.time() < deadline:
             time.sleep(0.05)
         assert len(store.evals(metrics.INCREMENT)) == 1, "One metrics write per completed turn"
+        assert "provider:gemini" in store.evals(metrics.INCREMENT)[0], "Gemini-only answers are labelled"
         assert not store.evals(feedback.RECORD)
         app.feedback[0].set_value(0).run()
         assert not app.exception and len(store.evals(feedback.RECORD)) == 1 and app.pills
@@ -261,13 +270,14 @@ def fallback_checks():
         primary = Fake(failure)
         out = workflow.FallbackChat(primary, gemini).with_structured_output(schema, method="json_schema").invoke("q")
         assert out["parsed"]["from"] == "gemini" and primary.calls == gemini.calls == 1, type(failure).__name__
+        assert out["provider"] == "gemini_fallback"
         assert primary.schemas[0]["title"] == "structured_response" and "title" not in gemini.schemas[0]
     # Reachable Coral Bricks: its own answer is used and Gemini is never called, even when the answer is unusable.
     for reply in [envelope("stop", {"answerable": True}), envelope("length", {"answerable": True}),
                   {**envelope("stop", None), "parsing_error": ValueError("bad json")}]:
         gemini = Fake(envelope("STOP", {}))
         out = workflow.FallbackChat(Fake(reply), gemini).with_structured_output(schema).invoke("q")
-        assert gemini.calls == 0 and out is reply
+        assert gemini.calls == 0 and out["raw"] is reply["raw"] and out["provider"] == "coralbricks"
     assert gemini_protection.completed_payload(envelope("stop", {"a": 1})) == {"a": 1}
     for bad in [envelope("length", {"a": 1}), {**envelope("stop", None), "parsing_error": ValueError("bad")}]:
         try:
@@ -295,7 +305,17 @@ def fallback_checks():
         # A real client against a closed local port: connection refused, so the Gemini fallback answers.
         model.fallback = Fake(envelope("STOP", {"answerable": True, "from": "gemini"}))
         out = model.with_structured_output(schema, method="json_schema", include_raw=True).invoke("q")
-        assert out["parsed"]["from"] == "gemini"
+        assert out["parsed"]["from"] == "gemini" and out["provider"] == "gemini_fallback"
+    # invoke_chat records one content-free label per generation call; untagged (Gemini-only) replies count as gemini.
+    from gemini_protection import invoke_chat, provider_log
+    tagged = workflow.FallbackChat(Fake(envelope("stop", {})), Fake(envelope("STOP", {}))).with_structured_output(schema)
+    with provider_log() as labels:
+        invoke_chat(tagged, {"q": 1})
+        invoke_chat(Fake(envelope("STOP", {})).with_structured_output(schema), {"q": 2})
+    assert labels == ["coralbricks", "gemini"]
+    invoke_chat(tagged, {"q": 3})  # Outside a log: nothing is recorded and nothing fails.
+    assert labels == ["coralbricks", "gemini"]
+    with patch.dict(os.environ, {"GEMINI_API_KEY": "test-only", "CORALBRICKS_API_KEY": "test-only"}):
         with patch.dict(sys.modules, {"langchain_openai": None}):
             assert isinstance(workflow.chat_model(), ChatGoogleGenerativeAI), "Missing package must not break answers"
 

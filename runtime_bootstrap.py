@@ -6,7 +6,8 @@ from threading import RLock
 
 _LOCK = RLock()
 # Dependency order: a module is reloaded after the modules it imports names from.
-RELOAD_MODULES = ("rag", "gemini_protection", "usage_stats", "recommendations", "workflow", "planner", "planner_ui")
+RELOAD_MODULES = ("rag", "gemini_protection", "usage_stats", "feedback", "metrics", "recommendations", "workflow",
+                  "planner", "planner_ui")
 
 
 def refresh_stale_modules(version):
