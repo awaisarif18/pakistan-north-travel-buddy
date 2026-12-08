@@ -53,9 +53,20 @@ def map_data(live):
     return data
 
 
-def route_map(live, height=420):
+def route_map(live, height=420, day_pins=()):
     if live.get("route") or live.get("points"):
-        _render(map_data(live), height)
+        data = map_data(live)
+        # Numbered pins for the places the itinerary's days are about (consecutive repeats merged).
+        merged = []
+        for number, place in day_pins:
+            if merged and merged[-1][1]["name"] == place["name"]:
+                merged[-1] = (merged[-1][0] + [number], place)
+            else:
+                merged.append(([number], place))
+        for numbers, place in merged:
+            span = str(numbers[0]) if len(numbers) == 1 else f"{numbers[0]}–{numbers[-1]}"
+            data["pins"].append({**_pin(place, "day", f"Day {span} · {place['name']}"), "number": span})
+        _render(data, height)
 
 
 def location_map(live, height=320):
@@ -94,26 +105,13 @@ def weather_card(w):
             f'not a road or pass report</small></div></div><div class="weather-days">{days}</div></div>')
 
 
-def _stop_lines(places):
-    groups = {}
-    for place in places:
-        where = f"km {place['km']} · " if "km" in place else ""
-        groups.setdefault(place["kind"], []).append(f"{where}{place['name']}")
-    for kind, names in groups.items():
-        st.markdown(f"**{KIND_LABEL.get(kind, 'Other')}:** " + ", ".join(escape(n) for n in names))
-
-
-def plan_live(live, destination):
-    """Route & weather block for a trip plan."""
+def plan_live(live, destination, day_pins=()):
+    """Route, warnings, map (with numbered day pins), weather and listings for a trip plan."""
+    import ui_parts
     route = live.get("route")
     if not (route or live.get("weather") or live.get("places_destination")):
         return
-    st.markdown("#### Route & weather")
     if route:
-        left, right = st.columns(2)
-        road_end = f" to {route['destination']['name']}" if route.get("offroad") else ""
-        left.metric(f"Road distance{road_end}, one way", f"{route['distance_km']} km")
-        right.metric("Driving time, estimated", f"{route['hours']:.1f} h")
         st.caption(f"OpenStreetMap {'motorcycle' if route['mode'] == 'motorcycle' else 'car'} routing estimate "
                    "without stops or traffic; mountain roads are often slower."
                    + (f" Mainly on {', '.join(route['roads'])}." if route["roads"] else ""))
@@ -134,29 +132,28 @@ def plan_live(live, destination):
         if not live.get("route_for_model"):
             st.warning("This road estimate uses a motorway or expressway section. Verify a motorbike-compatible "
                        "road before travelling; the itinerary does not rely on it.", icon=":material/two_wheeler:")
-    route_map(live)
+    route_map(live, day_pins=day_pins)
     weather_card(live.get("weather"))
     if live.get("places_route"):
         with st.expander("Stops along the route · OpenStreetMap listings"):
             st.caption("Names from OpenStreetMap near the route, not verified. Check opening, prices and availability locally.")
-            _stop_lines(live["places_route"])
+            ui_parts.place_cards(live["places_route"], limit=30)
     if live.get("places_destination"):
         with st.expander(f"Near {destination} · OpenStreetMap listings"):
-            _stop_lines(live["places_destination"])
+            ui_parts.place_cards(live["places_destination"], limit=20)
     attribution(live)
 
 
 def chat_live(live, key, *, show_map):
+    """Right-hand column of a chat answer: facts, map, weather, listings, directions, credits."""
+    import ui_parts
     if not live:
         return
+    ui_parts.facts(live)
     if show_map or st.toggle("Show map", key=f"map_toggle_{key}"):
         if live.get("route"):
-            route = live["route"]
             route_map({**live, "points": [p for p in (live.get("origin"), *live.get("points", [])[:1]) if p],
                        "places_destination": []}, height=340)
-            st.caption(f"Road estimate {route['distance_km']} km, about {route['hours']:.1f} h of driving one way"
-                       + (f" to {route['destination']['name']}; dashed: jeep track or trail, not timed."
-                          if route.get("offroad") else "."))
             if not live.get("route_for_model"):
                 st.warning("This road estimate uses a motorway or expressway section. Verify a motorbike-compatible "
                            "road before travelling.", icon=":material/two_wheeler:")
@@ -165,7 +162,8 @@ def chat_live(live, key, *, show_map):
     weather_card(live.get("weather"))
     if live.get("places_destination"):
         with st.expander("Nearby · OpenStreetMap listings"):
-            _stop_lines(live["places_destination"])
+            ui_parts.place_cards(live["places_destination"])
+    ui_parts.directions_button(live, key)
     attribution(live)
 
 

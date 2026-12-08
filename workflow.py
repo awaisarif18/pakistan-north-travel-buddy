@@ -381,10 +381,11 @@ def build_workflow(retriever, chat, rewriter=None, *, checkpointer=None, recomme
     return graph.compile(checkpointer=checkpointer)
 
 
-def run_question(graph, question, *, thread_id=None, trace=False, timings=None):
+def run_question(graph, question, *, thread_id=None, trace=False, timings=None, on_step=None):
     """Trace only explicit development calls; the public frontend uses False.
 
-    Pass a dict as timings to receive milliseconds per completed node (content-free production metrics).
+    Pass a dict as timings to receive milliseconds per completed node (content-free production metrics), and
+    on_step to be called with each completed node's name (progress display).
     """
     project = os.getenv("LANGSMITH_PROJECT", "").strip()
     key = os.getenv("LANGSMITH_API_KEY", "").strip()
@@ -396,8 +397,9 @@ def run_question(graph, question, *, thread_id=None, trace=False, timings=None):
     project_name = None if get_current_run_tree() is not None else project or None
     with tracing_context(enabled=trace, project_name=project_name):
         config = {"configurable": {"thread_id": thread_id}} if thread_id else None
-        if timings is None:
+        if timings is None and on_step is None:
             return graph.invoke({"question": question}, config=config)
+        timings = {} if timings is None else timings
         # Nodes run one at a time, so the gap between consecutive node updates is that node's duration.
         state, mark = None, time.perf_counter()
         for mode, chunk in graph.stream({"question": question}, config=config, stream_mode=["updates", "values"]):
@@ -407,5 +409,7 @@ def run_question(graph, question, *, thread_id=None, trace=False, timings=None):
             now = time.perf_counter()
             for node in chunk:
                 timings[node] = timings.get(node, 0) + round((now - mark) * 1000)
+                if on_step:
+                    on_step(node)
             mark = now
         return state

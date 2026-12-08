@@ -193,10 +193,10 @@ def ui_checks():
         assert price_text in turns[0]["answer"]["text"] and "PDF pages 20-22" in turns[0]["answer"]["text"]
         clock[0] += 12
         app.radio(key="app_view").set_value("Plan a Trip").run()
-        app.text_input(key="trip_departure").set_value(" ")
+        app.multiselect(key="trip_interests").set_value([])  # Invalid: no interests.
         next(b for b in app.button if b.label == "Create my trip outline").click().run()
         assert not calls and limiter.remaining(app.session_state.usage, "trip_plan") == 1
-        app.text_input(key="trip_departure").set_value("Gilgit")
+        app.multiselect(key="trip_interests").set_value(["Nature", "Sightseeing"])
         with patch.dict(os.environ, {"LANGSMITH_TRACING": "true"}), patch("langsmith.run_trees.RunTree.post") as upload:
             next(b for b in app.button if b.label == "Create my trip outline").click().run()
             upload.assert_not_called()

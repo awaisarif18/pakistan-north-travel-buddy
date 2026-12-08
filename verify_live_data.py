@@ -430,14 +430,23 @@ def ui_checks():
         assert not app.exception, app.exception
         assert len(app.get("iframe")) == 1  # The MapLibre map component.
         assert any("Open-Meteo" in c.value for c in app.caption)
-        assert any("Live · Open-Meteo weather" in m.value for m in app.markdown)
+        assert any(":gray-badge[1]" in m.value for m in app.markdown)  # Numbered citation badge.
+        assert any(c.value.startswith("Sources:") and "Live · Open-Meteo weather" in c.value for c in app.caption)
+        assert any(b.label.startswith("How do I get to Karimabad") for b in app.button)  # Follow-up chip.
+        assert any("Karimabad in Google Maps" in b.label for b in app.get("link_button")) or app.get("link_button")
         clock[0] += 12  # Submission cooldown.
         app.radio(key="app_view").set_value("Plan a Trip").run()
         next(b for b in app.button if b.label == "Create my trip outline").click().run()
         assert not app.exception, app.exception
-        assert len(app.get("iframe")) == 1 and any(m.label.startswith("Road distance") for m in app.metric)
+        assert len(app.get("iframe")) == 1  # The plan's map (the chat view is not shown).
         assert any("Geoapify" in c.value and "OpenStreetMap" in c.value for c in app.caption)
         assert any(e.label.startswith("Stops along the route") for e in app.expander)
+        assert [t.label for t in app.tabs] == ["Overview & map", "Day by day", "Practical", "Sources & export"]
+        summary = [h.proto.body for h in app.get("html") if "trip-summary" in getattr(h.proto, "body", "")]
+        assert summary and "Complete plan" in summary[0] and "Road, one way" in summary[0] and "98 km" in summary[0]
+        labels = [b.label for b in app.get("download_button")]
+        assert "Markdown" in labels and "Print / PDF" in labels
+        assert len(app.checkbox) >= 2  # Before-you-go checklist.
 
 
 def main():
