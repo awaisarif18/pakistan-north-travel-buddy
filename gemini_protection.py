@@ -32,7 +32,8 @@ def invoke_chat(chain, inputs):
 def completed_payload(response):
     """Never accept a parsed fragment from a token-limited structured response."""
     raw = response.get("raw")
-    if raw is None or str(raw.response_metadata.get("finish_reason", "")) != "STOP":
+    # Gemini reports "STOP"; OpenAI-compatible providers report "stop" ("length" means truncated).
+    if raw is None or str(raw.response_metadata.get("finish_reason", "")).upper() != "STOP":
         raise ValueError("The response was incomplete. No partial itinerary or answer was accepted.")
     if response.get("parsing_error") is not None or not isinstance(response.get("parsed"), dict):
         raise ValueError("The response could not be validated. No partial output was accepted.")

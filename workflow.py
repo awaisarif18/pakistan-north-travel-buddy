@@ -23,6 +23,7 @@ import recommendations
 ALPHA_NOTICE = ("Alpha testing: Responses may be incomplete or inaccurate. Verify routes, access, "
                 "prices, and safety information before travelling.")
 OMITTED_NOTE = "Some details could not be supported by the guide and were omitted."
+RUNTIME_VERSION = "1.4.1"  # Must equal app.RUNTIME_VERSION; a mismatch makes a hot update reload modules.
 
 INSTRUCTION = (
     "Answer the travel question concisely using ONLY the supplied PDF excerpts. "
@@ -113,19 +114,57 @@ def open_retriever(k=5, mode="dense", *, chat_evidence=False):
     return store.as_retriever(search_type="similarity", search_kwargs={"k": min(k, collection.count())})
 
 
-def chat_model(*, rewrite=False, planning=False):
+def gemini_chat_model(*, max_tokens):
     key = os.getenv("GEMINI_API_KEY", "").strip()
     if not key or key == "your-gemini-api-key":
         raise ValueError("Set GEMINI_API_KEY in .env or Streamlit Secrets.")
-    # One configured text model for rewriting, answers, and future planning.
     model = rag.CHAT_MODEL
     options = {"thinking_budget": 0} if model.startswith("gemini-2.5-flash") else {}
     if model != "gemini-3.5-flash-lite":
         options["temperature"] = 0.2
-    return ChatGoogleGenerativeAI(
-        model=model, api_key=key, vertexai=False,
-        max_tokens=300 if rewrite else 2400 if planning else 1800, timeout=60, max_retries=1, **options,
-    )
+    return ChatGoogleGenerativeAI(model=model, api_key=key, vertexai=False, max_tokens=max_tokens,
+                                  timeout=60, max_retries=1, **options)
+
+
+class FallbackChat:
+    """Coral Bricks first; Gemini only when Coral Bricks is unreachable, overloaded or times out.
+
+    A reply Coral Bricks did return (even malformed or cut off) is not retried on Gemini: the existing
+    completed_payload/citation checks handle it, so one question never costs two full answers.
+    """
+
+    def __init__(self, primary, fallback):
+        self.primary, self.fallback = primary, fallback
+
+    def with_structured_output(self, schema, **options):
+        # OpenAI-compatible APIs name the response schema; Gemini receives the schema unchanged.
+        primary = self.primary.with_structured_output({"title": "structured_response", **schema}, **options)
+        return primary.with_fallbacks([self.fallback.with_structured_output(schema, **options)],
+                                      exceptions_to_handle=coral_unavailable_errors())
+
+
+def coral_unavailable_errors():
+    import openai
+    # Connection failures and timeouts (APITimeoutError is an APIConnectionError), 5xx and 429 capacity errors.
+    return (openai.APIConnectionError, openai.InternalServerError, openai.RateLimitError, TimeoutError, ConnectionError)
+
+
+def chat_model(*, rewrite=False, planning=False):
+    """One configured text model for rewriting, answers, recommendations and planning."""
+    max_tokens = 300 if rewrite else 2400 if planning else 1800
+    gemini = gemini_chat_model(max_tokens=max_tokens)
+    key = os.getenv("CORALBRICKS_API_KEY", "").strip()
+    if not key:
+        return gemini  # No Coral Bricks key: Gemini only, exactly as before.
+    try:
+        from langchain_openai import ChatOpenAI
+    except ImportError:
+        return gemini  # Dependency not installed yet (e.g. mid-deploy): keep answering with Gemini.
+    coral = ChatOpenAI(model=os.getenv("CORALBRICKS_CHAT_MODEL", "deepseek-v4.1-flash-fast").strip(), api_key=key,
+                       base_url=os.getenv("CORALBRICKS_BASE_URL", "https://inference.coralbricks.ai/v1").strip(),
+                       max_tokens=max_tokens, temperature=0.2, timeout=float(os.getenv("CORALBRICKS_TIMEOUT_SECONDS", "30")),
+                       max_retries=0)
+    return FallbackChat(coral, gemini)
 
 
 def answer_schema(source_ids):

@@ -1,6 +1,7 @@
 """Run with: streamlit run app.py. Presentation only; RAG runs in workflow.py."""
 
 from html import escape
+import importlib
 from pathlib import Path
 import os
 import re
@@ -8,10 +9,15 @@ from uuid import uuid4
 
 import streamlit as st
 
-from runtime_bootstrap import discard_legacy_conversation, refresh_legacy_runtime, refresh_v1_3_modules
+import runtime_bootstrap
+
+RUNTIME_VERSION = "1.4.1"  # Must equal workflow.RUNTIME_VERSION.
+if not hasattr(runtime_bootstrap, "refresh_stale_modules"):
+    importlib.reload(runtime_bootstrap)  # A hot update can leave the previous bootstrap cached too.
+from runtime_bootstrap import discard_legacy_conversation, refresh_legacy_runtime, refresh_stale_modules
 
 refresh_legacy_runtime(st.cache_resource.clear)
-V1_3_MODULES_REFRESHED = refresh_v1_3_modules()
+MODULES_REFRESHED = refresh_stale_modules(RUNTIME_VERSION)
 
 import feedback
 import metrics
@@ -59,10 +65,12 @@ def shared_limiter():
     return ProcessLimiter(Policy.from_env())
 
 
-if V1_3_MODULES_REFRESHED:
-    # Rebuild clients and the profile catalog from the reloaded modules; the shared limiter keeps its quotas.
+if MODULES_REFRESHED:
+    # Rebuild clients, planner and profile catalog from the reloaded modules; the shared limiter keeps its quotas.
+    import planner_ui
     resources.clear()
     destination_catalog.clear()
+    planner_ui.planner_resources.clear()
 
 
 def queue_question():

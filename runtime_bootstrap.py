@@ -6,19 +6,19 @@ from threading import RLock
 
 _LOCK = RLock()
 # Dependency order: a module is reloaded after the modules it imports names from.
-V1_4_MODULES = ("rag", "usage_stats", "recommendations", "workflow", "planner", "planner_ui")
+RELOAD_MODULES = ("rag", "gemini_protection", "usage_stats", "recommendations", "workflow", "planner", "planner_ui")
 
 
-def refresh_v1_3_modules():
-    """Reload v1.3 modules once when the process still has them cached; quotas are not touched.
+def refresh_stale_modules(version):
+    """Reload cached modules once when workflow.RUNTIME_VERSION differs from the app's; quotas are not touched.
 
-    Returns True when the caller should drop cached retrievers, models and the destination catalog.
+    Returns True when the caller should drop cached retrievers, models, planner and destination catalog.
     """
     with _LOCK:
         workflow = sys.modules.get("workflow")
-        if workflow is None or hasattr(workflow, "OMITTED_NOTE"):
+        if workflow is None or getattr(workflow, "RUNTIME_VERSION", None) == version:
             return False  # Fresh process or already current: normal reruns change nothing.
-        for name in V1_4_MODULES:
+        for name in RELOAD_MODULES:
             module = sys.modules.get(name)
             if module is not None:
                 importlib.reload(module)
