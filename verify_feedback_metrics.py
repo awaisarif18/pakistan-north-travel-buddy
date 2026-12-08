@@ -207,21 +207,24 @@ def hot_update_checks():
     code = """import importlib, sys
 import workflow, rag, usage_limits, gemini_protection, runtime_bootstrap
 # Synthetic v1.4 process: older workflow marker, Gemini-only completion check, older bootstrap API.
-workflow.RUNTIME_VERSION = '1.4.0'
+workflow.RUNTIME_VERSION = '1.4.1'  # Running v1.4.1 process: no provider_log yet.
 gemini_protection.completed_payload = lambda response: 'old'
+del gemini_protection.provider_log
 del runtime_bootstrap.refresh_stale_modules
 limiter = usage_limits._CURRENT_LIMITER
 if not hasattr(runtime_bootstrap, 'refresh_stale_modules'):  # Same guard as app.py.
     importlib.reload(runtime_bootstrap)
 from runtime_bootstrap import refresh_stale_modules
-assert refresh_stale_modules('1.4.1') is True
-assert workflow.RUNTIME_VERSION == '1.4.1' and gemini_protection.completed_payload is not None
+assert refresh_stale_modules('1.4.2') is True
+assert workflow.RUNTIME_VERSION == '1.4.2' and callable(gemini_protection.provider_log)
+import metrics, inspect
+assert 'providers' in inspect.signature(metrics.record_chat).parameters
 from langchain_core.messages import AIMessage
 ok = {'raw': AIMessage(content='', response_metadata={'finish_reason': 'stop'}), 'parsed': {}, 'parsing_error': None}
 assert gemini_protection.completed_payload(ok) == {}
 import planner
 assert planner.completed_payload is gemini_protection.completed_payload, 'planner kept the stale import'
-assert refresh_stale_modules('1.4.1') is False and usage_limits._CURRENT_LIMITER is limiter
+assert refresh_stale_modules('1.4.2') is False and usage_limits._CURRENT_LIMITER is limiter
 """
     done = subprocess.run([sys.executable, "-B", "-c", code], cwd=rag.ROOT, capture_output=True, text=True,
                           env={**os.environ, "LANGSMITH_TRACING": "false"})
