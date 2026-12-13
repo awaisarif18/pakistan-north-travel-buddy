@@ -6,6 +6,7 @@ from uuid import uuid4
 
 import streamlit as st
 
+import field_notes
 import geo
 import live_ui
 import ui_parts
@@ -24,7 +25,8 @@ DEFAULTS = {"trip_departure": "Gilgit", "trip_destination": "Hunza", "trip_days"
 
 @st.cache_resource
 def planner_resources():
-    return build_planner(open_retriever(mode=RETRIEVAL_MODE), chat_model(planning=True))
+    guide = open_retriever(mode=RETRIEVAL_MODE)
+    return build_planner(field_notes.wrap(guide, limit=field_notes.PLANNER_LIMIT), chat_model(planning=True))
 
 
 def place_options():

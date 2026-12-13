@@ -1,0 +1,98 @@
+{
+ "slug": "kini-chiish",
+ "place": "Kini Chiish (Black Mountain)",
+ "kind": "trek",
+ "aliases": [
+  "Kini Chiish",
+  "Kini Chish",
+  "Kinichiish",
+  "Kinichish",
+  "Black Mountain"
+ ],
+ "areas": [
+  "Central Hunza",
+  "Hunza"
+ ],
+ "region": "1 Hunza–Nagar–Gojal",
+ "fields": {
+  "elevation": {
+   "trust": "traveller",
+   "facts": [
+    {
+     "value": "11,680 ft above sea level (Part 1 description)",
+     "quote": "11,680 ft above sea level overlooking world’s",
+     "source_type": "video",
+     "published": "2020-06",
+     "year": "2020"
+    },
+    {
+     "value": "12,403 ft above sea level (Part 2 description)",
+     "quote": "12,403 ft above sea level overlooking world’s",
+     "source_type": "video",
+     "published": "2020-07",
+     "year": "2020"
+    }
+   ]
+  },
+  "access": {
+   "trust": "traveller",
+   "facts": [
+    {
+     "value": "Reached by trekking, in Nasirabad, Hunza",
+     "quote": "This is Part 2 of the Trekking to ‘Kini Chiīsh’",
+     "source_type": "video",
+     "published": "2020-07",
+     "year": "2020"
+    }
+   ]
+  },
+  "trek_duration": {
+   "trust": "traveller",
+   "facts": [
+    {
+     "value": "6 hour trek",
+     "quote": "A place worthy of a 6 hour trek. What a place,",
+     "source_type": "video",
+     "published": "2020-06",
+     "year": "2020"
+    }
+   ]
+  },
+  "highlights": {
+   "trust": "traveller",
+   "facts": [
+    {
+     "value": "View of Rakaposhi, described as the world’s 27th highest mountain",
+     "quote": "27th highest, #Rakaposhi mountain whilst",
+     "source_type": "video",
+     "published": "2020-06",
+     "year": "2020"
+    },
+    {
+     "value": "Clear air and lush grasslands",
+     "quote": "breathing the clearest air of the lush grasslands",
+     "source_type": "video",
+     "published": "2020-06",
+     "year": "2020"
+    }
+   ]
+  }
+ },
+ "relations": [
+  {
+   "type": "visible_from",
+   "target": "Rakaposhi",
+   "detail": "Rakaposhi is overlooked from the grasslands",
+   "quote": "27th highest, #Rakaposhi mountain whilst"
+  }
+ ],
+ "conflicts": [
+  {
+   "field": "elevation",
+   "values": [
+    "11,680 ft (Part 1 description)",
+    "12,403 ft (Part 2 description)"
+   ]
+  }
+ ]
+}

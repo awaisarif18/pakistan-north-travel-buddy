@@ -1,0 +1,190 @@
+{
+ "slug": "rainbow-bridge",
+ "place": "Rainbow Bridge",
+ "kind": "sight",
+ "aliases": [
+  "Rainbow Bridge",
+  "Rainbow Adventure Bridge",
+  "Rainbow Suspension Bridge"
+ ],
+ "areas": [
+  "Gojal (Upper Hunza)",
+  "Hunza"
+ ],
+ "region": "1 Hunza–Nagar–Gojal",
+ "fields": {
+  "access": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "At the northern end of Upper Passu Valley in Gojal, Hunza",
+     "quote": "Positioned at the northern end of Upper Passu Valley in Gojal, Hunza",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Rainbow Bridge was the northernmost point of a day trip from the south along the Karakoram Highway",
+     "quote": "The Rainbow Bridge marked the northernmost point of our day trip.",
+     "source_type": "blog",
+     "published": "2026-05",
+     "year": "2026"
+    }
+   ]
+  },
+  "distance_time": {
+   "trust": "single",
+   "facts": [
+    {
+     "value": "From the Rainbow Bridge the China border is about two more hours north on the Karakoram Highway",
+     "quote": "But if one were to keep heading north along the Karakoram Highway for about two more hours, they’d reach the border with China.",
+     "source_type": "blog",
+     "published": "2026-05",
+     "year": "2026"
+    }
+   ]
+  },
+  "season": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Visit in spring, summer or autumn",
+     "quote": "plan your visit during spring, summer, or autumn",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "cost": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Ticket to cross the bridge: Rs. 200 (year not given)",
+     "quote": "The ticket for crossing the bridge is Rs. 200",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Ticket from PKR 100 (listing at the Passu Cones Hotel, includes tea and a guide)",
+     "quote": "PKR100",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "safety": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Source claims the cables and planks make the crossing safe",
+     "quote": "the bridge ensures a safe yet thrilling passage over the Hunza River",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "highlights": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Views of the Passu Cones from around the bridge",
+     "quote": "The area around the Rainbow Bridge, in fact, provides one of the very best and most direct views of the Passu Cones.",
+     "source_type": "blog",
+     "published": "2026-05",
+     "year": "2026"
+    },
+    {
+     "value": "Part of the Batura Glacier can be seen from here",
+     "quote": "It’s also around here that one can view part of the Batura Glacier.",
+     "source_type": "blog",
+     "published": "2026-05",
+     "year": "2026"
+    },
+    {
+     "value": "Hunza River below and snow-capped Karakoram peaks around",
+     "quote": "the sparkling Hunza River flows beneath, while the surrounding snow-capped peaks of the Karakoram Range form a dramatic panorama",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "The bridge is simply named for being painted in rainbow colours",
+     "quote": "simply named as such for having been painted in rainbow colors",
+     "source_type": "blog",
+     "published": "2026-05",
+     "year": "2026"
+    },
+    {
+     "value": "Length stated as approximately 260 feet (unreliable page, see conflicts)",
+     "quote": "Stretching approximately 260 feet in length",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "guide_operator": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "The ticket listing includes a guide to cross the bridge",
+     "quote": "guide to cross the bridge",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  }
+ },
+ "relations": [
+  {
+   "type": "part_of",
+   "target": "Gojal (Upper Hunza)",
+   "detail": "Upper Passu Valley",
+   "quote": "Positioned at the northern end of Upper Passu Valley in Gojal, Hunza"
+  },
+  {
+   "type": "near",
+   "target": "Passu Cones",
+   "detail": "best views of the cones are around the bridge",
+   "quote": "provides one of the very best and most direct views of the Passu Cones"
+  },
+  {
+   "type": "near",
+   "target": "Batura Glacier",
+   "detail": "part of the glacier is visible around here",
+   "quote": "It’s also around here that one can view part of the Batura Glacier."
+  },
+  {
+   "type": "near",
+   "target": "Hussaini Bridge",
+   "detail": "larger bridge visited on the same day trip",
+   "quote": "The bridge appears a lot smaller than the Hussaini Bridge"
+  },
+  {
+   "type": "near",
+   "target": "Passu Glacier",
+   "detail": "Passu village sits near the glacier tongue, just south of Batura",
+   "quote": "Passu is located near the tongue of the Passu Glacier and just south of the Batura Glacier"
+  },
+  {
+   "type": "near",
+   "target": "Borith Lake",
+   "detail": "saline lake below Hussaini village, Passu area",
+   "quote": "Borith Lake, a saline lake, located at 2,600 m above sea level, lies below the Hussaini village."
+  }
+ ],
+ "conflicts": [
+  {
+   "field": "cost",
+   "values": [
+    "Rs. 200 (destinationpakistanguide.com)",
+    "from PKR 100 (wetrip.pk)"
+   ]
+  }
+ ]
+}

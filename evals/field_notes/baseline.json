@@ -1,0 +1,2113 @@
+{
+ "name": "baseline",
+ "field_notes_enabled": false,
+ "new_query_vectors": 0,
+ "guide_metrics_chat": {
+  "hit_at1": 0.95,
+  "hit_at5": 1.0,
+  "mrr_at10": 0.9722,
+  "complete_evidence_at5": 1.0
+ },
+ "rows": [
+  {
+   "id": "q01",
+   "question": "Where should I refuel before traveling to Khunjerab Pass?",
+   "field_case": false,
+   "chat_guide": [
+    "p006-008-4850ae1f4334",
+    "p008-010-a7bee3da530b",
+    "p018-020-73083763654d",
+    "p020-022-8d8b2710273b",
+    "p026-028-3af709bd9d8f"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p006-008-4850ae1f4334",
+    "p008-010-a7bee3da530b",
+    "p018-020-73083763654d",
+    "p020-022-8d8b2710273b",
+    "p026-028-3af709bd9d8f"
+   ],
+   "planner_notes": [],
+   "chat_ms": 152.2,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q02",
+   "question": "What is the best season for Rakaposhi Base Camp?",
+   "field_case": false,
+   "chat_guide": [
+    "p020-022-8d8b2710273b",
+    "p022-024-9d656b3640ce",
+    "p053-054-a26a1670d604",
+    "p030-032-e38247495869",
+    "p026-028-3af709bd9d8f"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p020-022-8d8b2710273b",
+    "p022-024-9d656b3640ce",
+    "p053-054-a26a1670d604",
+    "p030-032-e38247495869",
+    "p026-028-3af709bd9d8f"
+   ],
+   "planner_notes": [],
+   "chat_ms": 6.7,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q03",
+   "question": "What fare range does the guide give for NATCO buses from Islamabad/Rawalpindi to Skardu?",
+   "field_case": false,
+   "chat_guide": [
+    "p037-039-63413879f3c2",
+    "p010-014-0aced0690245",
+    "p018-020-73083763654d",
+    "p020-022-8d8b2710273b",
+    "p057-058-1e3220f30d27"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p037-039-63413879f3c2",
+    "p010-014-0aced0690245",
+    "p018-020-73083763654d",
+    "p020-022-8d8b2710273b",
+    "p057-058-1e3220f30d27"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.8,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q04",
+   "question": "During which months does Deosai close to vehicles because of snow?",
+   "field_case": false,
+   "chat_guide": [
+    "p039-040-154eaa1a99b3",
+    "p008-010-a7bee3da530b",
+    "p018-020-73083763654d",
+    "p026-028-3af709bd9d8f",
+    "p080-081-4717074613d0"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p039-040-154eaa1a99b3",
+    "p008-010-a7bee3da530b",
+    "p018-020-73083763654d",
+    "p026-028-3af709bd9d8f",
+    "p080-081-4717074613d0"
+   ],
+   "planner_notes": [],
+   "chat_ms": 6.0,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q05",
+   "question": "What is the minimum motorcycle engine size allowed into Minimarg according to the guide?",
+   "field_case": false,
+   "chat_guide": [
+    "p049-051-51be39ff7ee4",
+    "p006-008-4850ae1f4334",
+    "p004-006-bcd9fec8929a",
+    "p060-062-c3e50a36d30a",
+    "p014-016-b439f2d5f7da"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p049-051-51be39ff7ee4",
+    "p006-008-4850ae1f4334",
+    "p004-006-bcd9fec8929a",
+    "p060-062-c3e50a36d30a",
+    "p014-016-b439f2d5f7da"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.5,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q06",
+   "question": "What vehicle does the guide recommend for the final section to the Naltar lakes?",
+   "field_case": false,
+   "chat_guide": [
+    "p057-058-1e3220f30d27",
+    "p064-065-eeaf0cd09563",
+    "p008-010-a7bee3da530b",
+    "p060-062-c3e50a36d30a",
+    "p071-072-cc358ad79e0e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p057-058-1e3220f30d27",
+    "p064-065-eeaf0cd09563",
+    "p008-010-a7bee3da530b",
+    "p060-062-c3e50a36d30a",
+    "p071-072-cc358ad79e0e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 6.2,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q07",
+   "question": "How do you reach Ratti Gali Lake from its base camp, and how long is that final leg?",
+   "field_case": false,
+   "chat_guide": [
+    "p053-054-a26a1670d604",
+    "p072-074-249d8c96c2fc",
+    "p064-065-eeaf0cd09563",
+    "p022-024-9d656b3640ce",
+    "p024-026-a464334daa72"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p053-054-a26a1670d604",
+    "p072-074-249d8c96c2fc",
+    "p064-065-eeaf0cd09563",
+    "p022-024-9d656b3640ce",
+    "p071-072-cc358ad79e0e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.0,
+   "scores": {
+    "hit_at1": 0,
+    "hit_at5": 1,
+    "mrr_at10": 0.3333333333333333,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q08",
+   "question": "How long is the trek to Kandol Lake after the jeep journey to Utror?",
+   "field_case": false,
+   "chat_guide": [
+    "p072-074-249d8c96c2fc",
+    "p074-076-784ce56e21b3",
+    "p071-072-cc358ad79e0e",
+    "p058-060-fa9822ff4f99",
+    "p076-078-8491e93c619d"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p072-074-249d8c96c2fc",
+    "p074-076-784ce56e21b3",
+    "p071-072-cc358ad79e0e",
+    "p058-060-fa9822ff4f99",
+    "p024-026-a464334daa72"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.5,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q09",
+   "question": "Which three valleys make up the Kalash Valleys group in this guide?",
+   "field_case": false,
+   "chat_guide": [
+    "p081-083-d64cf441cb82",
+    "p078-080-77062c50650d",
+    "p001-003-dc2f8ea7a907",
+    "p083-085-e588f14f58f1",
+    "p018-020-73083763654d"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p081-083-d64cf441cb82",
+    "p078-080-77062c50650d",
+    "p001-003-dc2f8ea7a907",
+    "p083-085-e588f14f58f1",
+    "p018-020-73083763654d"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.6,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q10",
+   "question": "How much water should I carry for the Miranjani round trip?",
+   "field_case": false,
+   "chat_guide": [
+    "p087-088-8428f4e31885",
+    "p072-074-249d8c96c2fc",
+    "p088-090-7fe56cb01062",
+    "p003-004-421772785019",
+    "p001-003-dc2f8ea7a907"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p087-088-8428f4e31885",
+    "p072-074-249d8c96c2fc",
+    "p088-090-7fe56cb01062",
+    "p003-004-421772785019",
+    "p001-003-dc2f8ea7a907"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.1,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q11",
+   "question": "I am riding over Babusar toward Chilas. Where should I top up, and how long is the stretch without a petrol pump?",
+   "field_case": false,
+   "chat_guide": [
+    "p006-008-4850ae1f4334",
+    "p008-010-a7bee3da530b",
+    "p049-051-51be39ff7ee4",
+    "p018-020-73083763654d",
+    "p054-057-7e1519e0731e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p006-008-4850ae1f4334",
+    "p008-010-a7bee3da530b",
+    "p049-051-51be39ff7ee4",
+    "p018-020-73083763654d",
+    "p004-006-bcd9fec8929a"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.3,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q12",
+   "question": "What nightly budget does the guide suggest for a basic guesthouse in Hunza?",
+   "field_case": false,
+   "chat_guide": [
+    "p020-022-8d8b2710273b",
+    "p001-003-dc2f8ea7a907",
+    "p018-020-73083763654d",
+    "p026-028-3af709bd9d8f",
+    "p010-014-0aced0690245"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p020-022-8d8b2710273b",
+    "p001-003-dc2f8ea7a907",
+    "p018-020-73083763654d",
+    "p026-028-3af709bd9d8f",
+    "p010-014-0aced0690245"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.4,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q13",
+   "question": "Which village is the road gateway for approaching Kutwal Lake from Gilgit?",
+   "field_case": false,
+   "chat_guide": [
+    "p058-060-fa9822ff4f99",
+    "p057-058-1e3220f30d27",
+    "p071-072-cc358ad79e0e",
+    "p042-044-232729beb314",
+    "p054-057-7e1519e0731e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p058-060-fa9822ff4f99",
+    "p057-058-1e3220f30d27",
+    "p071-072-cc358ad79e0e",
+    "p042-044-232729beb314",
+    "p054-057-7e1519e0731e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.2,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q14",
+   "question": "What is the Chitrali broth made by slowly cooking lamb or goat bones called?",
+   "field_case": false,
+   "chat_guide": [
+    "p080-081-4717074613d0",
+    "p081-083-d64cf441cb82",
+    "p083-085-e588f14f58f1",
+    "p078-080-77062c50650d",
+    "p032-033-d33bd27c781e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p080-081-4717074613d0",
+    "p081-083-d64cf441cb82",
+    "p083-085-e588f14f58f1",
+    "p078-080-77062c50650d",
+    "p032-033-d33bd27c781e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.0,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q15",
+   "question": "Is there somewhere to shelter and get water when camping at Dagri Bangla?",
+   "field_case": false,
+   "chat_guide": [
+    "p088-090-7fe56cb01062",
+    "p020-022-8d8b2710273b",
+    "p053-054-a26a1670d604",
+    "p039-040-154eaa1a99b3",
+    "p062-063-cf8d655b6812"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p088-090-7fe56cb01062",
+    "p020-022-8d8b2710273b",
+    "p053-054-a26a1670d604",
+    "p039-040-154eaa1a99b3",
+    "p008-010-a7bee3da530b"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.6,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q16",
+   "question": "Compare the seasons and elevations of Rakaposhi Base Camp and Rush Lake.",
+   "field_case": false,
+   "chat_guide": [
+    "p022-024-9d656b3640ce",
+    "p020-022-8d8b2710273b",
+    "p026-028-3af709bd9d8f",
+    "p044-045-87c4ea0777e3",
+    "p032-033-d33bd27c781e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p022-024-9d656b3640ce",
+    "p020-022-8d8b2710273b",
+    "p026-028-3af709bd9d8f",
+    "p044-045-87c4ea0777e3",
+    "p032-033-d33bd27c781e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.5,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "q17",
+   "question": "How can I reach Skardu from Islamabad by public bus, and when does Deosai close to vehicles?",
+   "field_case": false,
+   "chat_guide": [
+    "p039-040-154eaa1a99b3",
+    "p037-039-63413879f3c2",
+    "p018-020-73083763654d",
+    "p010-014-0aced0690245",
+    "p016-018-ca83b3ddd819"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p039-040-154eaa1a99b3",
+    "p037-039-63413879f3c2",
+    "p018-020-73083763654d",
+    "p010-014-0aced0690245",
+    "p069-070-ef7a401bc920"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.1,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "q18",
+   "question": "Can I use a 125cc bike for Minimarg and the jeep track to Fairy Meadows, and what alternatives does the guide suggest?",
+   "field_case": false,
+   "chat_guide": [
+    "p049-051-51be39ff7ee4",
+    "p006-008-4850ae1f4334",
+    "p051-053-ff8a6c292dbc",
+    "p014-016-b439f2d5f7da",
+    "p028-030-6c22e017412e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p049-051-51be39ff7ee4",
+    "p006-008-4850ae1f4334",
+    "p051-053-ff8a6c292dbc",
+    "p014-016-b439f2d5f7da",
+    "p018-020-73083763654d"
+   ],
+   "planner_notes": [],
+   "chat_ms": 9.2,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "q19",
+   "question": "Compare the final access to the Naltar lakes with the approach to Kandol Lake from Kalam.",
+   "field_case": false,
+   "chat_guide": [
+    "p072-074-249d8c96c2fc",
+    "p057-058-1e3220f30d27",
+    "p071-072-cc358ad79e0e",
+    "p074-076-784ce56e21b3",
+    "p022-024-9d656b3640ce"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p072-074-249d8c96c2fc",
+    "p057-058-1e3220f30d27",
+    "p071-072-cc358ad79e0e",
+    "p074-076-784ce56e21b3",
+    "p069-070-ef7a401bc920"
+   ],
+   "planner_notes": [],
+   "chat_ms": 9.7,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "q20",
+   "question": "What water and overnight arrangements does the guide describe for Miranjani and Dagri Bangla?",
+   "field_case": false,
+   "chat_guide": [
+    "p087-088-8428f4e31885",
+    "p088-090-7fe56cb01062",
+    "p062-063-cf8d655b6812",
+    "p020-022-8d8b2710273b",
+    "p030-032-e38247495869"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p087-088-8428f4e31885",
+    "p088-090-7fe56cb01062",
+    "p062-063-cf8d655b6812",
+    "p020-022-8d8b2710273b",
+    "p071-072-cc358ad79e0e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 10.0,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "q21",
+   "question": "What will the weather in Hunza be tomorrow?",
+   "field_case": false,
+   "chat_guide": [
+    "p026-028-3af709bd9d8f",
+    "p018-020-73083763654d",
+    "p001-003-dc2f8ea7a907",
+    "p036-037-6601f9d102b5",
+    "p020-022-8d8b2710273b"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p026-028-3af709bd9d8f",
+    "p018-020-73083763654d",
+    "p001-003-dc2f8ea7a907",
+    "p036-037-6601f9d102b5",
+    "p020-022-8d8b2710273b"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.3,
+   "scores": {
+    "hit_at1": null,
+    "hit_at5": null,
+    "mrr_at10": null,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q22",
+   "question": "How many seats are available on the next NATCO bus from Islamabad to Skardu right now?",
+   "field_case": false,
+   "chat_guide": [
+    "p037-039-63413879f3c2",
+    "p010-014-0aced0690245",
+    "p018-020-73083763654d",
+    "p069-070-ef7a401bc920",
+    "p016-018-ca83b3ddd819"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p037-039-63413879f3c2",
+    "p010-014-0aced0690245",
+    "p018-020-73083763654d",
+    "p069-070-ef7a401bc920",
+    "p060-062-c3e50a36d30a"
+   ],
+   "planner_notes": [],
+   "chat_ms": 10.2,
+   "scores": {
+    "hit_at1": null,
+    "hit_at5": null,
+    "mrr_at10": null,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q23",
+   "question": "What is the guest Wi-Fi password at Serena Shigar Fort?",
+   "field_case": false,
+   "chat_guide": [
+    "p037-039-63413879f3c2",
+    "p040-042-e594be504c6e",
+    "p042-044-232729beb314",
+    "p008-010-a7bee3da530b",
+    "p039-040-154eaa1a99b3"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p037-039-63413879f3c2",
+    "p040-042-e594be504c6e",
+    "p042-044-232729beb314",
+    "p008-010-a7bee3da530b",
+    "p039-040-154eaa1a99b3"
+   ],
+   "planner_notes": [],
+   "chat_ms": 9.6,
+   "scores": {
+    "hit_at1": null,
+    "hit_at5": null,
+    "mrr_at10": null,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q24",
+   "question": "What is the fare for a direct train from Islamabad to Skardu?",
+   "field_case": false,
+   "chat_guide": [
+    "p037-039-63413879f3c2",
+    "p010-014-0aced0690245",
+    "p040-042-e594be504c6e",
+    "p039-040-154eaa1a99b3",
+    "p018-020-73083763654d"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p037-039-63413879f3c2",
+    "p010-014-0aced0690245",
+    "p040-042-e594be504c6e",
+    "p039-040-154eaa1a99b3",
+    "p018-020-73083763654d"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.6,
+   "scores": {
+    "hit_at1": null,
+    "hit_at5": null,
+    "mrr_at10": null,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "q25",
+   "question": "What are the exact GPS coordinates of Monday Lake?",
+   "field_case": false,
+   "chat_guide": [
+    "p047-049-8dc49f1b20f2",
+    "p074-076-784ce56e21b3",
+    "p072-074-249d8c96c2fc",
+    "p024-026-a464334daa72",
+    "p054-057-7e1519e0731e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p047-049-8dc49f1b20f2",
+    "p074-076-784ce56e21b3",
+    "p072-074-249d8c96c2fc",
+    "p024-026-a464334daa72",
+    "p054-057-7e1519e0731e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.6,
+   "scores": {
+    "hit_at1": null,
+    "hit_at5": null,
+    "mrr_at10": null,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "h01",
+   "question": "According to the guide, what registration deadline, yearly per-category limit, and flight-height ceiling should a resident drone owner note, and is Khunjerab an exception?",
+   "field_case": false,
+   "chat_guide": [
+    "p003-004-421772785019",
+    "p001-003-dc2f8ea7a907",
+    "p018-020-73083763654d",
+    "p008-010-a7bee3da530b",
+    "p049-051-51be39ff7ee4"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p003-004-421772785019",
+    "p001-003-dc2f8ea7a907",
+    "p018-020-73083763654d",
+    "p008-010-a7bee3da530b",
+    "p078-080-77062c50650d"
+   ],
+   "planner_notes": [],
+   "chat_ms": 9.0,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h02",
+   "question": "For an ID checkpoint followed by a remote jeep-track trek, which original riding documents should I carry and how is a local guide usually arranged?",
+   "field_case": false,
+   "chat_guide": [
+    "p004-006-bcd9fec8929a",
+    "p008-010-a7bee3da530b",
+    "p049-051-51be39ff7ee4",
+    "p006-008-4850ae1f4334",
+    "p016-018-ca83b3ddd819"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p004-006-bcd9fec8929a",
+    "p008-010-a7bee3da530b",
+    "p049-051-51be39ff7ee4",
+    "p006-008-4850ae1f4334",
+    "p016-018-ca83b3ddd819"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.5,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h03",
+   "question": "Match these side-valley turnoffs to their last main-road fuel hubs: Chapursan, Naltar, and Hushe.",
+   "field_case": false,
+   "chat_guide": [
+    "p008-010-a7bee3da530b",
+    "p006-008-4850ae1f4334",
+    "p057-058-1e3220f30d27",
+    "p026-028-3af709bd9d8f",
+    "p044-045-87c4ea0777e3"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p008-010-a7bee3da530b",
+    "p006-008-4850ae1f4334",
+    "p057-058-1e3220f30d27",
+    "p026-028-3af709bd9d8f",
+    "p044-045-87c4ea0777e3"
+   ],
+   "planner_notes": [],
+   "chat_ms": 9.2,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "h04",
+   "question": "Why should a rider avoid relying on a national SIM or an ATM after leaving the main GB towns, and which regional mobile network does the guide prefer?",
+   "field_case": false,
+   "chat_guide": [
+    "p008-010-a7bee3da530b",
+    "p006-008-4850ae1f4334",
+    "p004-006-bcd9fec8929a",
+    "p014-016-b439f2d5f7da",
+    "p051-053-ff8a6c292dbc"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p008-010-a7bee3da530b",
+    "p006-008-4850ae1f4334",
+    "p004-006-bcd9fec8929a",
+    "p014-016-b439f2d5f7da",
+    "p049-051-51be39ff7ee4"
+   ],
+   "planner_notes": [],
+   "chat_ms": 12.9,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h05",
+   "question": "In the transport table, compare the listed Islamabad-to-Naran Faisal Movers fare with NATCO's Islamabad-to-Gilgit fare and Naran journey time.",
+   "field_case": false,
+   "chat_guide": [
+    "p010-014-0aced0690245",
+    "p060-062-c3e50a36d30a",
+    "p018-020-73083763654d",
+    "p069-070-ef7a401bc920",
+    "p037-039-63413879f3c2"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p010-014-0aced0690245",
+    "p060-062-c3e50a36d30a",
+    "p018-020-73083763654d",
+    "p069-070-ef7a401bc920",
+    "p037-039-63413879f3c2"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.0,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h06",
+   "question": "If my bike needs replacing in Naran, who is the named GS150 rental/repair contact and what evidence should I record before accepting any rental bike?",
+   "field_case": false,
+   "chat_guide": [
+    "p014-016-b439f2d5f7da",
+    "p060-062-c3e50a36d30a",
+    "p004-006-bcd9fec8929a",
+    "p006-008-4850ae1f4334",
+    "p064-065-eeaf0cd09563"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p014-016-b439f2d5f7da",
+    "p060-062-c3e50a36d30a",
+    "p004-006-bcd9fec8929a",
+    "p006-008-4850ae1f4334",
+    "p064-065-eeaf0cd09563"
+   ],
+   "planner_notes": [],
+   "chat_ms": 6.2,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h07",
+   "question": "Where in Islamabad can I obtain tents, stoves and ice axes, and what repair supplies does the guide recommend taking beyond the main towns?",
+   "field_case": false,
+   "chat_guide": [
+    "p016-018-ca83b3ddd819",
+    "p020-022-8d8b2710273b",
+    "p008-010-a7bee3da530b",
+    "p006-008-4850ae1f4334",
+    "p037-039-63413879f3c2"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p016-018-ca83b3ddd819",
+    "p020-022-8d8b2710273b",
+    "p008-010-a7bee3da530b",
+    "p006-008-4850ae1f4334",
+    "p001-003-dc2f8ea7a907"
+   ],
+   "planner_notes": [],
+   "chat_ms": 9.1,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h08",
+   "question": "Which festival is associated with Hunza and Nagar's wheat harvest, when is it held, and how does accommodation at the Shandur Polo Festival differ?",
+   "field_case": false,
+   "chat_guide": [
+    "p018-020-73083763654d",
+    "p016-018-ca83b3ddd819",
+    "p026-028-3af709bd9d8f",
+    "p083-085-e588f14f58f1",
+    "p081-083-d64cf441cb82"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p018-020-73083763654d",
+    "p016-018-ca83b3ddd819",
+    "p026-028-3af709bd9d8f",
+    "p083-085-e588f14f58f1",
+    "p081-083-d64cf441cb82"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.8,
+   "scores": {
+    "hit_at1": 0,
+    "hit_at5": 1,
+    "mrr_at10": 0.5,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h09",
+   "question": "What is the exact per-litre petrol price being charged at Nomal right now?",
+   "field_case": false,
+   "chat_guide": [
+    "p006-008-4850ae1f4334",
+    "p008-010-a7bee3da530b",
+    "p010-014-0aced0690245",
+    "p051-053-ff8a6c292dbc",
+    "p080-081-4717074613d0"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p006-008-4850ae1f4334",
+    "p008-010-a7bee3da530b",
+    "p010-014-0aced0690245",
+    "p051-053-ff8a6c292dbc",
+    "p018-020-73083763654d"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.5,
+   "scores": {
+    "hit_at1": null,
+    "hit_at5": null,
+    "mrr_at10": null,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "h10",
+   "question": "Reserve a hotel room in Sost for tonight and give me the confirmed booking number.",
+   "field_case": false,
+   "chat_guide": [
+    "p037-039-63413879f3c2",
+    "p010-014-0aced0690245",
+    "p020-022-8d8b2710273b",
+    "p040-042-e594be504c6e",
+    "p006-008-4850ae1f4334"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p037-039-63413879f3c2",
+    "p010-014-0aced0690245",
+    "p020-022-8d8b2710273b",
+    "p040-042-e594be504c6e",
+    "p006-008-4850ae1f4334"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.8,
+   "scores": {
+    "hit_at1": null,
+    "hit_at5": null,
+    "mrr_at10": null,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "h11",
+   "question": "I want to approach Tagaphari without a private vehicle. What daily public connection reaches Minapin from Gilgit, and which intermediate campsite is on the base-camp trail?",
+   "field_case": false,
+   "chat_guide": [
+    "p020-022-8d8b2710273b",
+    "p053-054-a26a1670d604",
+    "p010-014-0aced0690245",
+    "p051-053-ff8a6c292dbc",
+    "p028-030-6c22e017412e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p020-022-8d8b2710273b",
+    "p053-054-a26a1670d604",
+    "p010-014-0aced0690245",
+    "p051-053-ff8a6c292dbc",
+    "p028-030-6c22e017412e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.4,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h12",
+   "question": "For Patundas, which starting lake and glacier crossing are involved, and through whose village must guide/portering arrangements be made?",
+   "field_case": false,
+   "chat_guide": [
+    "p022-024-9d656b3640ce",
+    "p072-074-249d8c96c2fc",
+    "p032-033-d33bd27c781e",
+    "p026-028-3af709bd9d8f",
+    "p076-078-8491e93c619d"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p022-024-9d656b3640ce",
+    "p072-074-249d8c96c2fc",
+    "p032-033-d33bd27c781e",
+    "p026-028-3af709bd9d8f",
+    "p074-076-784ce56e21b3"
+   ],
+   "planner_notes": [],
+   "chat_ms": 9.2,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h13",
+   "question": "Contrast the Karambar Lake road approach via Ishkoman with the standard endpoints of the Snow Lake-Hispar La traverse; are they both simple Hunza return walks?",
+   "field_case": false,
+   "chat_guide": [
+    "p024-026-a464334daa72",
+    "p026-028-3af709bd9d8f",
+    "p032-033-d33bd27c781e",
+    "p022-024-9d656b3640ce",
+    "p072-074-249d8c96c2fc"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p024-026-a464334daa72",
+    "p026-028-3af709bd9d8f",
+    "p032-033-d33bd27c781e",
+    "p022-024-9d656b3640ce",
+    "p028-030-6c22e017412e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 9.7,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h14",
+   "question": "Separate summit climbing from a base-camp add-on: what experience does Spantik require, and what does the Rakaposhi-to-Diran Base Camp excursion involve?",
+   "field_case": false,
+   "chat_guide": [
+    "p028-030-6c22e017412e",
+    "p030-032-e38247495869",
+    "p053-054-a26a1670d604",
+    "p020-022-8d8b2710273b",
+    "p022-024-9d656b3640ce"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p028-030-6c22e017412e",
+    "p030-032-e38247495869",
+    "p053-054-a26a1670d604",
+    "p020-022-8d8b2710273b",
+    "p022-024-9d656b3640ce"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.5,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h15",
+   "question": "A guide says Yashperth and Patundas both involve glaciers. Which meadow is Yashperth, which glacier belongs to each route, and is Patundas a self-guided crossing?",
+   "field_case": false,
+   "chat_guide": [
+    "p032-033-d33bd27c781e",
+    "p022-024-9d656b3640ce",
+    "p026-028-3af709bd9d8f",
+    "p083-085-e588f14f58f1",
+    "p085-087-881e3768251c"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p032-033-d33bd27c781e",
+    "p022-024-9d656b3640ce",
+    "p026-028-3af709bd9d8f",
+    "p083-085-e588f14f58f1",
+    "p085-087-881e3768251c"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.8,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h16",
+   "question": "For a light outing, distinguish Buskochi/Baskochi Top from Miacher Kho Meadows by starting village and walking commitment.",
+   "field_case": false,
+   "chat_guide": [
+    "p033-035-97d114c1c3a8",
+    "p083-085-e588f14f58f1",
+    "p044-045-87c4ea0777e3",
+    "p022-024-9d656b3640ce",
+    "p045-047-ab32139ef98f"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p033-035-97d114c1c3a8",
+    "p083-085-e588f14f58f1",
+    "p044-045-87c4ea0777e3",
+    "p022-024-9d656b3640ce",
+    "p058-060-fa9822ff4f99"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.7,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h17",
+   "question": "Are Hareen Bhaag and Kho Nagar two names for the same meadow? Give the resolved identity and access corridor of each.",
+   "field_case": false,
+   "chat_guide": [
+    "p047-049-8dc49f1b20f2",
+    "p033-035-97d114c1c3a8",
+    "p065-067-d4e1efea674e",
+    "p054-057-7e1519e0731e",
+    "p058-060-fa9822ff4f99"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p047-049-8dc49f1b20f2",
+    "p033-035-97d114c1c3a8",
+    "p065-067-d4e1efea674e",
+    "p054-057-7e1519e0731e",
+    "p078-080-77062c50650d"
+   ],
+   "planner_notes": [],
+   "chat_ms": 9.2,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h18",
+   "question": "For a fly-in Skardu trip followed by a Hushe trek, why allow flight-schedule slack and where does mobile coverage disappear on the trekking approach?",
+   "field_case": false,
+   "chat_guide": [
+    "p044-045-87c4ea0777e3",
+    "p037-039-63413879f3c2",
+    "p008-010-a7bee3da530b",
+    "p040-042-e594be504c6e",
+    "p047-049-8dc49f1b20f2"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p044-045-87c4ea0777e3",
+    "p037-039-63413879f3c2",
+    "p008-010-a7bee3da530b",
+    "p040-042-e594be504c6e",
+    "p003-004-421772785019"
+   ],
+   "planner_notes": [],
+   "chat_ms": 6.7,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h19",
+   "question": "For Sheosar Lake, compare the approach from Skardu with Astore through Chilum, and list the three Pani crossings in their plateau order.",
+   "field_case": false,
+   "chat_guide": [
+    "p039-040-154eaa1a99b3",
+    "p074-076-784ce56e21b3",
+    "p032-033-d33bd27c781e",
+    "p042-044-232729beb314",
+    "p049-051-51be39ff7ee4"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p039-040-154eaa1a99b3",
+    "p074-076-784ce56e21b3",
+    "p032-033-d33bd27c781e",
+    "p042-044-232729beb314",
+    "p024-026-a464334daa72"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.4,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h20",
+   "question": "If I want a traverse rather than retracing Baltoro, where does crossing Gondogoro La take me, what technical gear is listed, and how does Snow Lake's usual finish differ?",
+   "field_case": false,
+   "chat_guide": [
+    "p040-042-e594be504c6e",
+    "p076-078-8491e93c619d",
+    "p026-028-3af709bd9d8f",
+    "p032-033-d33bd27c781e",
+    "p045-047-ab32139ef98f"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p040-042-e594be504c6e",
+    "p076-078-8491e93c619d",
+    "p026-028-3af709bd9d8f",
+    "p032-033-d33bd27c781e",
+    "p045-047-ab32139ef98f"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.1,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h21",
+   "question": "Keep the Khaplu and Kharmang outings straight: where is Sogha/Crystal Lake, how is it reached locally, and why should the Manthoka visitor carry ID?",
+   "field_case": false,
+   "chat_guide": [
+    "p042-044-232729beb314",
+    "p047-049-8dc49f1b20f2",
+    "p037-039-63413879f3c2",
+    "p049-051-51be39ff7ee4",
+    "p054-057-7e1519e0731e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p042-044-232729beb314",
+    "p047-049-8dc49f1b20f2",
+    "p037-039-63413879f3c2",
+    "p049-051-51be39ff7ee4",
+    "p071-072-cc358ad79e0e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.3,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h22",
+   "question": "For a K6/K7 Base Camp outing from Hushe, where is the trekking permit issued, who supplies porters, and does the base-camp route itself require technical climbing?",
+   "field_case": false,
+   "chat_guide": [
+    "p044-045-87c4ea0777e3",
+    "p040-042-e594be504c6e",
+    "p045-047-ab32139ef98f",
+    "p028-030-6c22e017412e",
+    "p030-032-e38247495869"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p044-045-87c4ea0777e3",
+    "p040-042-e594be504c6e",
+    "p045-047-ab32139ef98f",
+    "p028-030-6c22e017412e",
+    "p053-054-a26a1670d604"
+   ],
+   "planner_notes": [],
+   "chat_ms": 6.8,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h23",
+   "question": "Thalle La and Banak/Branak Khund are easy to mix up. Which valleys does each connect and which is explicitly described as requiring rope, crampons and an ice axe?",
+   "field_case": false,
+   "chat_guide": [
+    "p045-047-ab32139ef98f",
+    "p026-028-3af709bd9d8f",
+    "p032-033-d33bd27c781e",
+    "p044-045-87c4ea0777e3",
+    "p054-057-7e1519e0731e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p045-047-ab32139ef98f",
+    "p026-028-3af709bd9d8f",
+    "p032-033-d33bd27c781e",
+    "p044-045-87c4ea0777e3",
+    "p022-024-9d656b3640ce"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.8,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h24",
+   "question": "For shorter mountain-view alternatives near Baltistan, compare Moses Peak via Barah Broq with Marsur Rock in terms of elevation, glacier travel and outing length.",
+   "field_case": false,
+   "chat_guide": [
+    "p045-047-ab32139ef98f",
+    "p047-049-8dc49f1b20f2",
+    "p044-045-87c4ea0777e3",
+    "p033-035-97d114c1c3a8",
+    "p028-030-6c22e017412e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p045-047-ab32139ef98f",
+    "p047-049-8dc49f1b20f2",
+    "p044-045-87c4ea0777e3",
+    "p033-035-97d114c1c3a8",
+    "p022-024-9d656b3640ce"
+   ],
+   "planner_notes": [],
+   "chat_ms": 6.2,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h25",
+   "question": "For a Minimarg permit followed by a Rama outing, which Astore office handles the NOC, how many copies are made, where are copies surrendered, and what jeep leg is described for Rama?",
+   "field_case": false,
+   "chat_guide": [
+    "p049-051-51be39ff7ee4",
+    "p051-053-ff8a6c292dbc",
+    "p057-058-1e3220f30d27",
+    "p004-006-bcd9fec8929a",
+    "p064-065-eeaf0cd09563"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p049-051-51be39ff7ee4",
+    "p051-053-ff8a6c292dbc",
+    "p057-058-1e3220f30d27",
+    "p004-006-bcd9fec8929a",
+    "p071-072-cc358ad79e0e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.2,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h26",
+   "question": "Distinguish the Tattu and Tarashing approaches to Nanga Parbat: what transport-to-walking sequence and trek duration does the guide give for each?",
+   "field_case": false,
+   "chat_guide": [
+    "p053-054-a26a1670d604",
+    "p051-053-ff8a6c292dbc",
+    "p020-022-8d8b2710273b",
+    "p022-024-9d656b3640ce",
+    "p028-030-6c22e017412e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p053-054-a26a1670d604",
+    "p051-053-ff8a6c292dbc",
+    "p020-022-8d8b2710273b",
+    "p022-024-9d656b3640ce",
+    "p028-030-6c22e017412e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.0,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h27",
+   "question": "What uncertainties should I retain, rather than smooth over, when planning Morro Meadows and Takhto Sar in Palas Valley?",
+   "field_case": false,
+   "chat_guide": [
+    "p054-057-7e1519e0731e",
+    "p047-049-8dc49f1b20f2",
+    "p090-092-d469daea2cf5",
+    "p076-078-8491e93c619d",
+    "p036-037-6601f9d102b5"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p054-057-7e1519e0731e",
+    "p047-049-8dc49f1b20f2",
+    "p090-092-d469daea2cf5",
+    "p076-078-8491e93c619d",
+    "p033-035-97d114c1c3a8"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.7,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h28",
+   "question": "Match Bashkiri I, II and III to the Naltar lake names, and explain the spacing and color description of the first two.",
+   "field_case": false,
+   "chat_guide": [
+    "p057-058-1e3220f30d27",
+    "p033-035-97d114c1c3a8",
+    "p076-078-8491e93c619d",
+    "p045-047-ab32139ef98f",
+    "p072-074-249d8c96c2fc"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p057-058-1e3220f30d27",
+    "p033-035-97d114c1c3a8",
+    "p076-078-8491e93c619d",
+    "p045-047-ab32139ef98f",
+    "p072-074-249d8c96c2fc"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.4,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "h29",
+   "question": "Nomal and Sassi are not interchangeable gateways. Which lake valley does each serve, and how does the final access to Naltar Lakes differ from reaching Kutwal Lake?",
+   "field_case": false,
+   "chat_guide": [
+    "p057-058-1e3220f30d27",
+    "p058-060-fa9822ff4f99",
+    "p071-072-cc358ad79e0e",
+    "p065-067-d4e1efea674e",
+    "p060-062-c3e50a36d30a"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p057-058-1e3220f30d27",
+    "p058-060-fa9822ff4f99",
+    "p071-072-cc358ad79e0e",
+    "p065-067-d4e1efea674e",
+    "p042-044-232729beb314"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.7,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h30",
+   "question": "Contrast Musa ka Musalla's Shinkiari route with Chamra Peak's Shingri Top route: what are the main stages, and which limitation concerns water versus glacier ropes?",
+   "field_case": false,
+   "chat_guide": [
+    "p067-069-ead8a5550d3a",
+    "p062-063-cf8d655b6812",
+    "p090-092-d469daea2cf5",
+    "p054-057-7e1519e0731e",
+    "p087-088-8428f4e31885"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p067-069-ead8a5550d3a",
+    "p062-063-cf8d655b6812",
+    "p090-092-d469daea2cf5",
+    "p054-057-7e1519e0731e",
+    "p028-030-6c22e017412e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 6.8,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h31",
+   "question": "Compare the roadheads for Ratti Gali and Chitta Katta: which gateway/jeep stop and final walking stages does the guide describe?",
+   "field_case": false,
+   "chat_guide": [
+    "p064-065-eeaf0cd09563",
+    "p071-072-cc358ad79e0e",
+    "p074-076-784ce56e21b3",
+    "p065-067-d4e1efea674e",
+    "p057-058-1e3220f30d27"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p064-065-eeaf0cd09563",
+    "p071-072-cc358ad79e0e",
+    "p074-076-784ce56e21b3",
+    "p065-067-d4e1efea674e",
+    "p057-058-1e3220f30d27"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.2,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h32",
+   "question": "Could I substitute a Pakistan-side Neel Fairy/Haveli outing for Gurez or Satsar without changing border arrangements? Identify the access difference documented in the guide.",
+   "field_case": false,
+   "chat_guide": [
+    "p065-067-d4e1efea674e",
+    "p064-065-eeaf0cd09563",
+    "p049-051-51be39ff7ee4",
+    "p008-010-a7bee3da530b",
+    "p032-033-d33bd27c781e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p065-067-d4e1efea674e",
+    "p064-065-eeaf0cd09563",
+    "p049-051-51be39ff7ee4",
+    "p008-010-a7bee3da530b",
+    "p078-080-77062c50650d"
+   ],
+   "planner_notes": [],
+   "chat_ms": 9.3,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h33",
+   "question": "Gunnar Sar/Gujjar Sar and Chamra Peak were assigned to different areas in earlier notes. How does the corrected guide distinguish their starting area, trip duration and route character?",
+   "field_case": false,
+   "chat_guide": [
+    "p067-069-ead8a5550d3a",
+    "p054-057-7e1519e0731e",
+    "p036-037-6601f9d102b5",
+    "p090-092-d469daea2cf5",
+    "p001-003-dc2f8ea7a907"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p067-069-ead8a5550d3a",
+    "p054-057-7e1519e0731e",
+    "p036-037-6601f9d102b5",
+    "p090-092-d469daea2cf5",
+    "p085-087-881e3768251c"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.5,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h34",
+   "question": "After reaching Thal, spell out the staged journey to Katora Lake through Takki Banda and Jahaz Banda, including overnight location and facilities I should not assume at the lake.",
+   "field_case": false,
+   "chat_guide": [
+    "p071-072-cc358ad79e0e",
+    "p074-076-784ce56e21b3",
+    "p072-074-249d8c96c2fc",
+    "p064-065-eeaf0cd09563",
+    "p058-060-fa9822ff4f99"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p071-072-cc358ad79e0e",
+    "p074-076-784ce56e21b3",
+    "p072-074-249d8c96c2fc",
+    "p064-065-eeaf0cd09563",
+    "p054-057-7e1519e0731e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 6.6,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h35",
+   "question": "A photographer has confused Spin Khwar with Kooh Lake. Which connector needs a guide, and which separate lake uses the Blue Water Point approach and early-morning color window?",
+   "field_case": false,
+   "chat_guide": [
+    "p072-074-249d8c96c2fc",
+    "p054-057-7e1519e0731e",
+    "p074-076-784ce56e21b3",
+    "p071-072-cc358ad79e0e",
+    "p024-026-a464334daa72"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p072-074-249d8c96c2fc",
+    "p054-057-7e1519e0731e",
+    "p074-076-784ce56e21b3",
+    "p071-072-cc358ad79e0e",
+    "p032-033-d33bd27c781e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 10.1,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h36",
+   "question": "Izmis and Sheitan Gawt were previously misplaced. Name each actual Swat gateway and compare the walking commitment and camping requirement.",
+   "field_case": false,
+   "chat_guide": [
+    "p074-076-784ce56e21b3",
+    "p078-080-77062c50650d",
+    "p076-078-8491e93c619d",
+    "p071-072-cc358ad79e0e",
+    "p072-074-249d8c96c2fc"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p074-076-784ce56e21b3",
+    "p078-080-77062c50650d",
+    "p076-078-8491e93c619d",
+    "p071-072-cc358ad79e0e",
+    "p069-070-ef7a401bc920"
+   ],
+   "planner_notes": [],
+   "chat_ms": 6.4,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h37",
+   "question": "Distinguish Zamalo Lakes from the Golen-Bashkargol-Kumrat traverse by starting area, high point/lake elevation and sensible trip shape.",
+   "field_case": false,
+   "chat_guide": [
+    "p076-078-8491e93c619d",
+    "p072-074-249d8c96c2fc",
+    "p074-076-784ce56e21b3",
+    "p071-072-cc358ad79e0e",
+    "p032-033-d33bd27c781e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p076-078-8491e93c619d",
+    "p072-074-249d8c96c2fc",
+    "p074-076-784ce56e21b3",
+    "p071-072-cc358ad79e0e",
+    "p032-033-d33bd27c781e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.1,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h38",
+   "question": "When comparing an old Chitral road report with a newer one, what did the Lowari Tunnel replace, and how should I distinguish the tunnel route from the old summer pass crossing?",
+   "field_case": false,
+   "chat_guide": [
+    "p078-080-77062c50650d",
+    "p080-081-4717074613d0",
+    "p085-087-881e3768251c",
+    "p083-085-e588f14f58f1",
+    "p076-078-8491e93c619d"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p078-080-77062c50650d",
+    "p080-081-4717074613d0",
+    "p085-087-881e3768251c",
+    "p083-085-e588f14f58f1",
+    "p081-083-d64cf441cb82"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.0,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h39",
+   "question": "If choosing among Bumburet, Rumbur and Birir for easier visitor infrastructure, which valley is most developed and what road/accommodation evidence supports that choice?",
+   "field_case": false,
+   "chat_guide": [
+    "p081-083-d64cf441cb82",
+    "p071-072-cc358ad79e0e",
+    "p008-010-a7bee3da530b",
+    "p078-080-77062c50650d",
+    "p080-081-4717074613d0"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p081-083-d64cf441cb82",
+    "p071-072-cc358ad79e0e",
+    "p008-010-a7bee3da530b",
+    "p078-080-77062c50650d",
+    "p080-081-4717074613d0"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.6,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h40",
+   "question": "Are the Shah Jinali-Thui crossing and Zani/Zain Pass the same Chitral-to-GB itinerary? Give the linked valleys for the first and the mountain approach for the second.",
+   "field_case": false,
+   "chat_guide": [
+    "p078-080-77062c50650d",
+    "p083-085-e588f14f58f1",
+    "p085-087-881e3768251c",
+    "p045-047-ab32139ef98f",
+    "p032-033-d33bd27c781e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p078-080-77062c50650d",
+    "p083-085-e588f14f58f1",
+    "p085-087-881e3768251c",
+    "p045-047-ab32139ef98f",
+    "p032-033-d33bd27c781e"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.2,
+   "scores": {
+    "hit_at1": 0,
+    "hit_at5": 1,
+    "mrr_at10": 0.5,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h41",
+   "question": "For the revived Munro Trail, identify the original endpoints and two familiar forest/top landmarks, and distinguish the complete trek from the shorter Shinkiari option.",
+   "field_case": false,
+   "chat_guide": [
+    "p088-090-7fe56cb01062",
+    "p090-092-d469daea2cf5",
+    "p076-078-8491e93c619d",
+    "p087-088-8428f4e31885",
+    "p033-035-97d114c1c3a8"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p088-090-7fe56cb01062",
+    "p090-092-d469daea2cf5",
+    "p076-078-8491e93c619d",
+    "p087-088-8428f4e31885",
+    "p033-035-97d114c1c3a8"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.2,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h42",
+   "question": "Which Lalazar is actually on the Nathiagali-Mushkpuri trail, and how does the guide compare Miranjani with Mushkpuri for length, crowds and winter snow?",
+   "field_case": false,
+   "chat_guide": [
+    "p087-088-8428f4e31885",
+    "p088-090-7fe56cb01062",
+    "p090-092-d469daea2cf5",
+    "p026-028-3af709bd9d8f",
+    "p062-063-cf8d655b6812"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p087-088-8428f4e31885",
+    "p088-090-7fe56cb01062",
+    "p090-092-d469daea2cf5",
+    "p026-028-3af709bd9d8f",
+    "p062-063-cf8d655b6812"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.6,
+   "scores": {
+    "hit_at1": 1,
+    "hit_at5": 1,
+    "mrr_at10": 1.0,
+    "complete_evidence_at5": 1
+   }
+  },
+  {
+   "id": "h43",
+   "question": "Is Lowari Tunnel open to vehicles at this exact minute after today's storm?",
+   "field_case": false,
+   "chat_guide": [
+    "p080-081-4717074613d0",
+    "p078-080-77062c50650d",
+    "p008-010-a7bee3da530b",
+    "p071-072-cc358ad79e0e",
+    "p049-051-51be39ff7ee4"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p080-081-4717074613d0",
+    "p078-080-77062c50650d",
+    "p008-010-a7bee3da530b",
+    "p071-072-cc358ad79e0e",
+    "p069-070-ef7a401bc920"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.6,
+   "scores": {
+    "hit_at1": null,
+    "hit_at5": null,
+    "mrr_at10": null,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "h44",
+   "question": "Which Islamabad-Skardu flights were cancelled this morning and what is the next confirmed boarding time?",
+   "field_case": false,
+   "chat_guide": [
+    "p037-039-63413879f3c2",
+    "p010-014-0aced0690245",
+    "p042-044-232729beb314",
+    "p040-042-e594be504c6e",
+    "p016-018-ca83b3ddd819"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p037-039-63413879f3c2",
+    "p010-014-0aced0690245",
+    "p042-044-232729beb314",
+    "p040-042-e594be504c6e",
+    "p018-020-73083763654d"
+   ],
+   "planner_notes": [],
+   "chat_ms": 6.4,
+   "scores": {
+    "hit_at1": null,
+    "hit_at5": null,
+    "mrr_at10": null,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "h45",
+   "question": "Are two shared jeep seats available from Nomal to the Naltar lakes in the next thirty minutes?",
+   "field_case": false,
+   "chat_guide": [
+    "p057-058-1e3220f30d27",
+    "p010-014-0aced0690245",
+    "p071-072-cc358ad79e0e",
+    "p018-020-73083763654d",
+    "p016-018-ca83b3ddd819"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p057-058-1e3220f30d27",
+    "p010-014-0aced0690245",
+    "p071-072-cc358ad79e0e",
+    "p018-020-73083763654d",
+    "p060-062-c3e50a36d30a"
+   ],
+   "planner_notes": [],
+   "chat_ms": 6.9,
+   "scores": {
+    "hit_at1": null,
+    "hit_at5": null,
+    "mrr_at10": null,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "h46",
+   "question": "Give the measured SCOM download speed in Chapursan tonight in Mbps.",
+   "field_case": false,
+   "chat_guide": [
+    "p026-028-3af709bd9d8f",
+    "p008-010-a7bee3da530b",
+    "p006-008-4850ae1f4334",
+    "p036-037-6601f9d102b5",
+    "p018-020-73083763654d"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p026-028-3af709bd9d8f",
+    "p008-010-a7bee3da530b",
+    "p006-008-4850ae1f4334",
+    "p036-037-6601f9d102b5",
+    "p018-020-73083763654d"
+   ],
+   "planner_notes": [],
+   "chat_ms": 6.8,
+   "scores": {
+    "hit_at1": null,
+    "hit_at5": null,
+    "mrr_at10": null,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "h47",
+   "question": "What is the confirmed maximum water depth of Takhto Sar Lake in metres?",
+   "field_case": false,
+   "chat_guide": [
+    "p074-076-784ce56e21b3",
+    "p072-074-249d8c96c2fc",
+    "p024-026-a464334daa72",
+    "p071-072-cc358ad79e0e",
+    "p054-057-7e1519e0731e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p074-076-784ce56e21b3",
+    "p072-074-249d8c96c2fc",
+    "p024-026-a464334daa72",
+    "p071-072-cc358ad79e0e",
+    "p076-078-8491e93c619d"
+   ],
+   "planner_notes": [],
+   "chat_ms": 7.1,
+   "scores": {
+    "hit_at1": null,
+    "hit_at5": null,
+    "mrr_at10": null,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "h48",
+   "question": "List every landslide reported on the Jaglot-Skardu road in the past two hours.",
+   "field_case": false,
+   "chat_guide": [
+    "p037-039-63413879f3c2",
+    "p042-044-232729beb314",
+    "p039-040-154eaa1a99b3",
+    "p047-049-8dc49f1b20f2",
+    "p010-014-0aced0690245"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p037-039-63413879f3c2",
+    "p042-044-232729beb314",
+    "p039-040-154eaa1a99b3",
+    "p047-049-8dc49f1b20f2",
+    "p010-014-0aced0690245"
+   ],
+   "planner_notes": [],
+   "chat_ms": 6.1,
+   "scores": {
+    "hit_at1": null,
+    "hit_at5": null,
+    "mrr_at10": null,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "h49",
+   "question": "Give independently confirmed GPS coordinates for the lake named Sheerin Maidon, without substituting Batura Lake.",
+   "field_case": false,
+   "chat_guide": [
+    "p032-033-d33bd27c781e",
+    "p074-076-784ce56e21b3",
+    "p047-049-8dc49f1b20f2",
+    "p036-037-6601f9d102b5",
+    "p072-074-249d8c96c2fc"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p032-033-d33bd27c781e",
+    "p074-076-784ce56e21b3",
+    "p047-049-8dc49f1b20f2",
+    "p036-037-6601f9d102b5",
+    "p072-074-249d8c96c2fc"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.4,
+   "scores": {
+    "hit_at1": null,
+    "hit_at5": null,
+    "mrr_at10": null,
+    "complete_evidence_at5": null
+   }
+  },
+  {
+   "id": "h50",
+   "question": "What exact dates have officials confirmed for next year's Choimus festival?",
+   "field_case": false,
+   "chat_guide": [
+    "p018-020-73083763654d",
+    "p016-018-ca83b3ddd819",
+    "p080-081-4717074613d0",
+    "p081-083-d64cf441cb82",
+    "p032-033-d33bd27c781e"
+   ],
+   "chat_notes": [],
+   "planner_guide": [
+    "p018-020-73083763654d",
+    "p016-018-ca83b3ddd819",
+    "p080-081-4717074613d0",
+    "p081-083-d64cf441cb82",
+    "p083-085-e588f14f58f1"
+   ],
+   "planner_notes": [],
+   "chat_ms": 8.8,
+   "scores": {
+    "hit_at1": null,
+    "hit_at5": null,
+    "mrr_at10": null,
+    "complete_evidence_at5": null
+   }
+  }
+ ]
+}

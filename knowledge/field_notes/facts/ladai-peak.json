@@ -1,0 +1,306 @@
+{
+ "slug": "ladai-peak",
+ "place": "Ladai Peak",
+ "kind": "trek",
+ "aliases": [
+  "Ladai Peak",
+  "Ladi Peak",
+  "Laddi Peak"
+ ],
+ "areas": [
+  "Allai and Battagram"
+ ],
+ "region": "9 Hazara–Allai–Battagram",
+ "fields": {
+  "elevation": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "13,500 feet (Ladai peak, Allai area)",
+     "quote": "A team of mountaineers from across the country have conquered the 13,500 feet Ladai peak in Allai area",
+     "source_type": "news",
+     "published": "2019-01",
+     "year": "2019"
+    },
+    {
+     "value": "4300m max altitude (Ladi Peak)",
+     "quote": "Max Altitude: 4300m",
+     "source_type": "operator",
+     "published": "2024-10",
+     "year": "2024"
+    }
+   ]
+  },
+  "access": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Operator trip: jeeps from Allaei Valley (Karak) to Galei Meadow, then trek to a high camp and the summit",
+     "quote": "Shift into Jeeps for Galei Meadow.",
+     "source_type": "operator",
+     "published": "2024-10",
+     "year": "2024"
+    },
+    {
+     "value": "Ascent journey started from high mountains in Shinkiari",
+     "quote": "started out the journey from high mountains in Shinkiari and scaled Ladai peak within five days",
+     "source_type": "news",
+     "published": "2019-01",
+     "year": "2019"
+    },
+    {
+     "value": "To Galai Meadows: from Thakot a rugged off-road track through Allai Valley, via Biari and Rashang",
+     "quote": "From Thakot, a rugged off-road track winds through the Allai Valley, passing through villages like Biari and Rashang.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "distance_time": {
+   "trust": "single",
+   "facts": [
+    {
+     "value": "Battagram city to Allai Valley about 2 to 3 hours depending on road conditions",
+     "quote": "The journey takes about 2 to 3 hours, depending on road conditions.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Trek from the road head to Galai Meadows typically 2 to 3 hours",
+     "quote": "The trek to Galai Meadows typically takes 2 to 3 hours, depending on the route and pace.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "road_vehicle": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Jeeps used from Karak Bazar side to the meadow on the operator trip",
+     "quote": "Shift into Jeep For Karak Bazar",
+     "source_type": "operator",
+     "published": "2024-10",
+     "year": "2024"
+    },
+    {
+     "value": "Allai road is metalled only for a short distance",
+     "quote": "unfortunately the road is metalled only up to a short distance.",
+     "source_type": "news",
+     "published": "2015-10",
+     "year": "2015"
+    },
+    {
+     "value": "Pick-up vans and horses reach Galai Maidan over uneven paths",
+     "quote": "travelled by pick-up vans and horses to reach the picturesque Galai Maidan area of Allai tehsil.",
+     "source_type": "news",
+     "published": "2019-07",
+     "year": "2019"
+    }
+   ]
+  },
+  "season": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Operator trip ran 23rd to 27th Oct 2024; daytime normal, cold at night",
+     "quote": "Date: 23rd to 27th Oct 2024",
+     "source_type": "operator",
+     "published": "2024-10",
+     "year": "2024"
+    },
+    {
+     "value": "Galai Meadows ideal May to September; winter visits not recommended (meadow, not the peak)",
+     "quote": "The ideal time to visit Galai Meadows is between May and September",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "trek_duration": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "4 days and 3 nights (operator trip)",
+     "quote": "Duration: 4 Days and 3 Nights",
+     "source_type": "operator",
+     "published": "2024-10",
+     "year": "2024"
+    },
+    {
+     "value": "Peak scaled within five days from Shinkiari",
+     "quote": "started out the journey from high mountains in Shinkiari and scaled Ladai peak within five days",
+     "source_type": "news",
+     "published": "2019-01",
+     "year": "2019"
+    }
+   ]
+  },
+  "difficulty": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Trek level: Difficult",
+     "quote": "Trek Level: Difficult",
+     "source_type": "operator",
+     "published": "2024-10",
+     "year": "2024"
+    }
+   ]
+  },
+  "accommodation": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Camping at Gallaei Meadow and a high camp",
+     "quote": "Establish Campsite and Dinner Overnight Stay at Campsite",
+     "source_type": "operator",
+     "published": "2024-10",
+     "year": "2024"
+    }
+   ]
+  },
+  "cost": {
+   "trust": "single",
+   "facts": [
+    {
+     "value": "Rs 35,000 per person from Islamabad on triple sharing camps",
+     "quote": "Rs 35,000 per person from Islamabad on triple Sharing Camps",
+     "source_type": "operator",
+     "published": "2024-10",
+     "year": "2024"
+    },
+    {
+     "value": "300 USD for foreigners",
+     "quote": "For Foreigners. 300 USD",
+     "source_type": "operator",
+     "published": "2024-10",
+     "year": "2024"
+    }
+   ]
+  },
+  "safety": {
+   "trust": "stale",
+   "facts": [
+    {
+     "value": "Paths to Galai Maidan are uneven with pointed stones; people put their lives at risk",
+     "quote": "people put their lives at risk while passing through uneven paths with pointed stones",
+     "source_type": "news",
+     "published": "2019-07",
+     "year": "2019"
+    }
+   ]
+  },
+  "highlights": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Peak sits behind Gallaei Meadows",
+     "quote": "Situated in back of beautiful Gallaei Meadows",
+     "source_type": "operator",
+     "published": "2024-10",
+     "year": "2024"
+    },
+    {
+     "value": "Summit day includes sightseeing and photography",
+     "quote": "Sightseeing and photography",
+     "source_type": "operator",
+     "published": "2024-10",
+     "year": "2024"
+    },
+    {
+     "value": "A tourist called Galai Maidan more beautiful than Kumrat, Kalam, Kaghan and Naran",
+     "quote": "the area was more beautiful than Kumrat, Kalam, Kaghan, Naran and other scenic spots",
+     "source_type": "news",
+     "published": "2019-07",
+     "year": "2019"
+    }
+   ]
+  },
+  "guide_operator": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Operator trip led by a professional team (guide-led)",
+     "quote": "Group will be led by the most professional and experienced Team of TourRanger.",
+     "source_type": "operator",
+     "published": "2024-10",
+     "year": "2024"
+    },
+    {
+     "value": "Local guides available in Thakot and Allai (for Galai Meadows)",
+     "quote": "Local guides are available in Thakot and Allai",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  }
+ },
+ "relations": [
+  {
+   "type": "part_of",
+   "target": "Allai Valley",
+   "detail": "Battagram district",
+   "quote": "the panorama of Allai in district Battagram"
+  },
+  {
+   "type": "near",
+   "target": "Gallaei Meadows (Galai Maidan)",
+   "detail": "peak lies behind the meadows",
+   "quote": "Situated in back of beautiful Gallaei Meadows"
+  },
+  {
+   "type": "road_head",
+   "target": "Gallaei Meadow",
+   "detail": "jeeps stop here; camp, then trek to high camp",
+   "quote": "Shift into Jeeps for Galei Meadow."
+  },
+  {
+   "type": "reached_via",
+   "target": "Karak Bazar",
+   "detail": "jeep leg to and from the meadow",
+   "quote": "Shift into Jeep For Karak Bazar"
+  },
+  {
+   "type": "reached_via",
+   "target": "Thakot Bazaar",
+   "detail": "on the way to Galai Meadows from Battagram city",
+   "quote": "travelers head toward Thakot Bazaar, a small town along the Karakoram Highway"
+  },
+  {
+   "type": "trek_stop",
+   "target": "High Camp",
+   "detail": "overnight before summit push",
+   "quote": "Arrival at High Camp 3:00 PM"
+  }
+ ],
+ "conflicts": [
+  {
+   "field": "elevation",
+   "values": [
+    "13,500 feet (The News, 2019)",
+    "4300m (TourRangers, 2024)"
+   ]
+  },
+  {
+   "field": "trek_duration",
+   "values": [
+    "five days from Shinkiari (2019 team)",
+    "4 days / 3 nights from Islamabad with jeeps to Gallaei (TourRangers)"
+   ]
+  },
+  {
+   "field": "access",
+   "values": [
+    "Start from Shinkiari (2019 team)",
+    "Jeeps via Karak Bazar to Gallaei Meadow (TourRangers)",
+    "Via Thakot and rugged off-road track (Galai Meadows, dedestination.com)"
+   ]
+  }
+ ]
+}

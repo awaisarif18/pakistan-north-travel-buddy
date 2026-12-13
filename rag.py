@@ -173,6 +173,8 @@ def retrieve(collection, client, question, top_k=5):
 def page_label(metadata):
     if metadata.get("live_label"):
         return metadata["live_label"]  # Live weather/route/listing sources carry their own label.
+    if metadata.get("field_label"):
+        return metadata["field_label"]  # "Field notes · Rush Peak": verified notes kept beside the PDF.
     start, end = metadata["page_start"], metadata["page_end"]
     return f"PDF page {start}" if start == end else f"PDF pages {start}-{end}"
 

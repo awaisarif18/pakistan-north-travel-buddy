@@ -1,0 +1,281 @@
+{
+ "slug": "rush-peak",
+ "place": "Rush Peak",
+ "kind": "trek",
+ "aliases": [
+  "Rush Peak"
+ ],
+ "areas": [
+  "Nagar"
+ ],
+ "region": "1 Hunza–Nagar–Gojal",
+ "fields": {
+  "access": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "via Hoper Glacier (Bualtar) and Barpu Glacier",
+     "quote": "The peak can be accessed via Hoper Glacier (Bualtar Glacier) and Barpu Glacier.",
+     "source_type": "wiki_osm",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "operator itinerary: drive to Hopper village then trek to Bericho Kor",
+     "quote": "Day 04: Drive to Hopper village and Trek to Bericho Kor (3,300 m)",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "road_vehicle": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "mountain track to the roadhead at Hopar",
+     "quote": "a mountain track leading to the roadhead at Hopar where we stay in a simple lodge on the outskirts of the village",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "season": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "summer",
+     "quote": "Summers are ideal for the Rush Lake & Rush Peak Trek.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "elevation": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "5,098 m (16,726 ft)",
+     "quote": "5,098 m (16,726 ft)",
+     "source_type": "wiki_osm",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "5,098 m",
+     "quote": "This non-technical 5,098m view point offers one of best mountain panoramas in the Karakoram.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "approx. 5,098 m (optional hike)",
+     "quote": "Optional hike to Rush Peak (approximately 5,098 meters).",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "over 5,200 m (overview text of same operator that gives 5,098 m in day plan)",
+     "quote": "over 5,200 meters",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "trek_duration": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "14-day itinerary (Islamabad round trip) with Hopar start on day 4 and Rush Lake on day 6",
+     "quote": "Rush Lake & Rush Peak Trek - K2 View Point (14 days)",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "16 nights / two-week itinerary",
+     "quote": "16 Nights",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "difficulty": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "T2, non-technical glacier crossings",
+     "quote": "Tough trekking with non-technical glacier crossings.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "day to Chidin Harai steep, over 6 hours",
+     "quote": "Today's walk is over 6 hours long. The entire walk is incredibly steep and challenging.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "accommodation": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "tents on trek; simple lodge at Hopar",
+     "quote": "8 nights' full board accommodation in tents on a twin-sharing basis",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "cost": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "US$ 1,820 per person (14-day package, year not stated)",
+     "quote": "US$ 1,820",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "from USD 1,380 per person (9-day Rush Lake package)",
+     "quote": "Starting from USD 1,380 /person.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "permits": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Gilgit-Baltistan permit fee USD 150, excluded from package price",
+     "quote": "Mandatory government fees: Gilgit-Baltistan Permit Fee (USD 150)",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "safety": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "altitude experience over 4,000 m recommended",
+     "quote": "Experience of trekking at altitudes over 4,000m is recommended, but not essential.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "operator carries a satellite phone for emergencies",
+     "quote": "Satellite phone for emergencies only",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "highlights": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Rakaposhi, Diran, Ultar visible; K2 and Broad Peak on clear days",
+     "quote": "Hunza's high peaks, including Rakaposhi, Diran and Ultar are visible close by.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "guide_operator": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "licensed guide is a government requirement",
+     "quote": "Licensed professional guide (government requirement)",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  }
+ },
+ "relations": [
+  {
+   "type": "part_of",
+   "target": "Nagar District",
+   "detail": "peak is in Nagar",
+   "quote": "It is located in Nagar District of Gilgit-Baltistan, Pakistan."
+  },
+  {
+   "type": "road_head",
+   "target": "Hopar",
+   "detail": "roadhead for the trek",
+   "quote": "a mountain track leading to the roadhead at Hopar where we stay in a simple lodge on the outskirts of the village"
+  },
+  {
+   "type": "trek_stop",
+   "target": "Bericho Kor (3,300 m)",
+   "detail": "first camp from Hopar",
+   "quote": "Day 04: Drive to Hopper village and Trek to Bericho Kor (3,300 m)"
+  },
+  {
+   "type": "trek_stop",
+   "target": "Chidin Harai (4,440 m)",
+   "detail": "camp below Rush Lake",
+   "quote": "Day 05: Trek to Chidin Harai (4,440 m)"
+  },
+  {
+   "type": "trek_stop",
+   "target": "Rush Lake (4,694 m)",
+   "detail": "lake at the base of the peak",
+   "quote": "one of the world's highest alpine lakes"
+  },
+  {
+   "type": "trek_stop",
+   "target": "Hamdar (3,300 m)",
+   "detail": "return stage on the operator itinerary",
+   "quote": "Day 09: Trek to Hamdar (3,300 m)"
+  },
+  {
+   "type": "near",
+   "target": "Rush Lake",
+   "detail": "15 km north of Miar Peak; same routes as the peak",
+   "quote": "located about 15 km (9 mi) north of Miar Peak."
+  },
+  {
+   "type": "visible_from",
+   "target": "Spantik, Malubiting, Miar Peak, Phuparash Peak, Ultar Sar",
+   "detail": "views on the Rush Lake trek",
+   "quote": "picturesque views of Spantik, Malubiting, Miar Peak, Phuparash Peak, and Ultar Sar."
+  }
+ ],
+ "conflicts": [
+  {
+   "field": "elevation",
+   "values": [
+    "5,098 m (Wikipedia, peakvisor, Jagged Globe, TourHQ, Apricot day plan)",
+    "over 5,200 m (Apricot overview)"
+   ]
+  },
+  {
+   "field": "trek_duration",
+   "values": [
+    "14 days (Apricot)",
+    "16 nights (Jagged Globe)",
+    "9 days (TourHQ)"
+   ]
+  }
+ ]
+}
