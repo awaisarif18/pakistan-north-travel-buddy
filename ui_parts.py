@@ -187,8 +187,9 @@ def plan_summary(plan):
         metrics.append(("Driving, est.", f"{route['hours']:.1f} h"))
     elevations = [geo.PLACE_INFO.get(place["name"], {}).get("elevation") for place in [*day_places(plan), *live.get("points", [])] if place]
     elevations.append((live.get("weather") or {}).get("elevation"))  # The destination's height from the weather model.
+    elevations += [geo.PASS_ELEVATION.get(name) for name in (route or {}).get("seasonal_passes", [])]  # Passes on the road.
     if any(elevations):
-        metrics.append(("Highest point", f"{max(e for e in elevations if e):,} m"))
+        metrics.append(("Highest point", f"{round(max(e for e in elevations if e)):,} m"))
     weather = live.get("weather") or {}
     if weather.get("kind") == "forecast":
         metrics.append(("Weather now", f"{round(weather['current']['temp']) + 0}°C"))
@@ -214,7 +215,14 @@ def timeline(plan, order, show_text):
         if place:
             chips.append(f"📍 {place['name']}")
         if route and kind == "Travel day" and index in (0, len(days) - 1):
-            chips.append(f"≈ {route['distance_km']} km · {route['hours']:.1f} h driving (estimate)")
+            # The route is the whole one-way drive: only a day that covers all of it gets the full figure.
+            neighbour = days[1] if index == 0 and len(days) > 1 else days[index - 1] if index else None
+            split = neighbour is not None and day_kind(neighbour)[1] == "Travel day"  # Drive spread over two days.
+            whole = not split and bool(place) and place["name"] in {
+                route["destination"]["name"], route["origin"]["name"],
+                (plan.get("preferences") or {}).get("destination"), (plan.get("preferences") or {}).get("departure")}
+            chips.append(f"≈ {route['distance_km']} km · {route['hours']:.1f} h driving (estimate)" if whole
+                         else f"part of the ≈ {route['distance_km']} km one-way drive")
         if start:
             day_date = start + timedelta(days=index)
             chips.append(day_date.strftime("%a %d %b"))

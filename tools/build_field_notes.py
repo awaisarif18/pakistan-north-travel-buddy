@@ -251,6 +251,9 @@ def build_chunks():
     for meta, paragraphs in passages:
         title = paragraphs[0].lstrip("# ").strip()
         header = f"Field notes: {title}, {meta['area']} ({', '.join(meta['areas'][1:]) or meta['region'].split(' ', 1)[1]})."
+        correction = REGISTRY["places"][meta["slug"]].get("correction")
+        if correction:  # Owner-confirmed fix to the PDF: stated first, in every chunk of the place.
+            header = header.replace("Field notes:", "Field notes (correction):", 1) + f" Correction to the guide: {correction}"
         for n, text in enumerate(chunk_text(header, paragraphs[1:]), 1):
             chunks.append(make_chunk(text, place=meta["place"], slug=meta["slug"], area=meta["area"],
                                      area_id=REGISTRY["places"][meta["slug"]]["area"], region=meta["region"],

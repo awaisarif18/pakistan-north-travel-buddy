@@ -1,48 +1,286 @@
 {
- "note": "Curated names for field notes. Aliases decide when a question names a place, so keep them specific: no town names for a viewpoint, no labels. Areas form a tree (parent); a question naming an area reaches every place below it.",
+ "note": "Curated names for field notes. Aliases decide when a question names a place, so keep them specific: no town names for a viewpoint, no labels. Areas form a tree (parent); a question naming an area reaches every place below it. A place with \"correction\" replaces what the PDF says about it: its chunks start with \"Field notes (correction)\" and the prompts let them override the PDF on that point.",
  "areas": {
-  "hunza": {"name": "Hunza", "region": "1 Hunza–Nagar–Gojal", "parent": null, "aliases": ["Hunza", "Hunza Valley"]},
-  "central-hunza": {"name": "Central Hunza", "region": "1 Hunza–Nagar–Gojal", "parent": "hunza",
-                    "aliases": ["Karimabad", "Aliabad", "Altit", "Nasirabad", "Ganish", "Central Hunza"]},
-  "gojal": {"name": "Gojal (Upper Hunza)", "region": "1 Hunza–Nagar–Gojal", "parent": "hunza",
-            "aliases": ["Gojal", "Upper Hunza", "Passu", "Pasu", "Hussaini", "Gulmit", "Sost", "Borith"]},
-  "nagar": {"name": "Nagar", "region": "1 Hunza–Nagar–Gojal", "parent": null,
-            "aliases": ["Nagar", "Nagar Valley", "Hopar", "Hoper", "Rush Lake", "Barpu", "Miar Glacier"]},
-  "gilgit": {"name": "Gilgit and the KKH junction", "region": "4 Gilgit–Naltar–Kohistan", "parent": null,
-             "aliases": ["Gilgit", "Jaglot", "Juglot", "Jaglote"]},
-  "skardu": {"name": "Skardu", "region": "2 Skardu–Baltistan", "parent": null,
-             "aliases": ["Skardu", "Hussainabad", "Satpara", "Kharpocho"]},
-  "ghanche": {"name": "Khaplu and Ghanche", "region": "2 Skardu–Baltistan", "parent": null,
-              "aliases": ["Khaplu", "Ghanche", "Thagas", "Machulo", "Haldi"]},
-  "kaghan": {"name": "Kaghan and Naran", "region": "5 Kaghan–Naran–Kashmir", "parent": null,
-             "aliases": ["Kaghan", "Kaghan Valley", "Naran", "Babusar", "Babusar Top", "Lulusar", "Besal", "Jalkhad", "Batakundi", "Supat Valley", "Suppat Valley"]},
-  "allai": {"name": "Allai and Battagram", "region": "9 Hazara–Allai–Battagram", "parent": null,
-            "aliases": ["Allai", "Allai Valley", "Battagram", "Gallaei", "Galai", "Thakot"]},
-  "swat": {"name": "Swat", "region": "6 Swat–Kalam–Kumrat–Dir", "parent": null, "aliases": ["Swat", "Swat Valley"]},
-  "upper-swat": {"name": "Kalam and Upper Swat", "region": "6 Swat–Kalam–Kumrat–Dir", "parent": "swat",
-                 "aliases": ["Kalam", "Upper Swat", "Swat Kohistan", "Ushu", "Utror", "Matiltan", "Palogah", "Mahodand", "Jabba"]}
+  "hunza": {
+   "name": "Hunza",
+   "region": "1 Hunza–Nagar–Gojal",
+   "parent": null,
+   "aliases": [
+    "Hunza",
+    "Hunza Valley"
+   ]
+  },
+  "central-hunza": {
+   "name": "Central Hunza",
+   "region": "1 Hunza–Nagar–Gojal",
+   "parent": "hunza",
+   "aliases": [
+    "Karimabad",
+    "Aliabad",
+    "Altit",
+    "Nasirabad",
+    "Ganish",
+    "Central Hunza"
+   ]
+  },
+  "gojal": {
+   "name": "Gojal (Upper Hunza)",
+   "region": "1 Hunza–Nagar–Gojal",
+   "parent": "hunza",
+   "aliases": [
+    "Gojal",
+    "Upper Hunza",
+    "Passu",
+    "Pasu",
+    "Hussaini",
+    "Gulmit",
+    "Sost",
+    "Borith"
+   ]
+  },
+  "nagar": {
+   "name": "Nagar",
+   "region": "1 Hunza–Nagar–Gojal",
+   "parent": null,
+   "aliases": [
+    "Nagar",
+    "Nagar Valley",
+    "Hopar",
+    "Hoper",
+    "Rush Lake",
+    "Barpu",
+    "Miar Glacier"
+   ]
+  },
+  "gilgit": {
+   "name": "Gilgit and the KKH junction",
+   "region": "4 Gilgit–Naltar–Kohistan",
+   "parent": null,
+   "aliases": [
+    "Gilgit",
+    "Jaglot",
+    "Juglot",
+    "Jaglote"
+   ]
+  },
+  "skardu": {
+   "name": "Skardu",
+   "region": "2 Skardu–Baltistan",
+   "parent": null,
+   "aliases": [
+    "Skardu",
+    "Hussainabad",
+    "Satpara",
+    "Kharpocho"
+   ]
+  },
+  "ghanche": {
+   "name": "Khaplu and Ghanche",
+   "region": "2 Skardu–Baltistan",
+   "parent": null,
+   "aliases": [
+    "Khaplu",
+    "Ghanche",
+    "Thagas",
+    "Machulo",
+    "Haldi"
+   ]
+  },
+  "kaghan": {
+   "name": "Kaghan and Naran",
+   "region": "5 Kaghan–Naran–Kashmir",
+   "parent": null,
+   "aliases": [
+    "Kaghan",
+    "Kaghan Valley",
+    "Naran",
+    "Babusar",
+    "Babusar Top",
+    "Lulusar",
+    "Besal",
+    "Jalkhad",
+    "Batakundi",
+    "Supat Valley",
+    "Suppat Valley"
+   ]
+  },
+  "allai": {
+   "name": "Allai and Battagram",
+   "region": "9 Hazara–Allai–Battagram",
+   "parent": null,
+   "aliases": [
+    "Allai",
+    "Allai Valley",
+    "Battagram",
+    "Gallaei",
+    "Galai",
+    "Thakot"
+   ]
+  },
+  "swat": {
+   "name": "Swat",
+   "region": "6 Swat–Kalam–Kumrat–Dir",
+   "parent": null,
+   "aliases": [
+    "Swat",
+    "Swat Valley"
+   ]
+  },
+  "upper-swat": {
+   "name": "Kalam and Upper Swat",
+   "region": "6 Swat–Kalam–Kumrat–Dir",
+   "parent": "swat",
+   "aliases": [
+    "Kalam",
+    "Upper Swat",
+    "Swat Kohistan",
+    "Ushu",
+    "Utror",
+    "Matiltan",
+    "Palogah",
+    "Mahodand",
+    "Jabba",
+    "Mankial",
+    "Mankyal",
+    "Mankial Valley"
+   ]
+  }
  },
  "places": {
-  "rainbow-bridge": {"name": "Rainbow Bridge", "kind": "sight", "area": "gojal",
-                     "aliases": ["Rainbow Bridge", "Rainbow Adventure Bridge", "Rainbow Suspension Bridge"]},
-  "kini-chiish": {"name": "Kini Chiish (Black Mountain)", "kind": "trek", "area": "central-hunza",
-                  "aliases": ["Kini Chiish", "Kini Chish", "Kinichiish", "Kinichish", "Black Mountain"]},
-  "rush-peak": {"name": "Rush Peak", "kind": "trek", "area": "nagar", "aliases": ["Rush Peak"]},
-  "three-junction-point": {"name": "Three Junction Point", "kind": "sight", "area": "gilgit",
-                           "aliases": ["Three Junction Point", "3 Junction Point", "Junction Point", "junction of three mountain ranges", "junction of the three mountain ranges", "three mountain ranges meet"]},
-  "marsour-rock": {"name": "Marsour Rock", "kind": "trek", "area": "skardu",
-                   "aliases": ["Marsour Rock", "Marsoor Rock", "Masroor Rock", "Masrur Rock", "Marsur Rock", "Mansoor Rock", "Mansur Rock"]},
-  "thagas-track": {"name": "Thagas Track (Death Track)", "kind": "trek", "area": "ghanche",
-                   "aliases": ["Thagas Track", "Thagas Death Track", "Death Track", "Sarfa Lam", "Sarfa-Lam"]},
-  "maheen-lake": {"name": "Maheen Lake", "kind": "trek", "area": "kaghan",
-                  "aliases": ["Maheen Lake", "Mahin Lake", "Maheen Jheel"]},
-  "gittidas-meadows": {"name": "Gittidas Meadows", "kind": "trek", "area": "kaghan",
-                       "aliases": ["Gittidas", "Gitidas", "Gattidas", "Gitti Das"]},
-  "ladai-peak": {"name": "Ladai Peak", "kind": "trek", "area": "allai",
-                 "aliases": ["Ladai Peak", "Ladi Peak", "Laddi Peak"]},
-  "beshai-meadow": {"name": "Beshai Meadow", "kind": "trek", "area": "upper-swat",
-                    "aliases": ["Beshai", "Beeshai", "Bashai Meadow"]},
-  "zamalo-lake": {"name": "Zamalo Lake", "kind": "trek", "area": "upper-swat",
-                  "aliases": ["Zamalo Lake", "Zamalo", "Zomalu", "Jabba Zomalu", "Jabba Lake", "Jaba Lake"]}
+  "rainbow-bridge": {
+   "name": "Rainbow Bridge",
+   "kind": "sight",
+   "area": "gojal",
+   "aliases": [
+    "Rainbow Bridge",
+    "Rainbow Adventure Bridge",
+    "Rainbow Suspension Bridge"
+   ]
+  },
+  "kini-chiish": {
+   "name": "Kini Chiish (Black Mountain)",
+   "kind": "trek",
+   "area": "central-hunza",
+   "aliases": [
+    "Kini Chiish",
+    "Kini Chish",
+    "Kinichiish",
+    "Kinichish",
+    "Black Mountain"
+   ]
+  },
+  "rush-peak": {
+   "name": "Rush Peak",
+   "kind": "trek",
+   "area": "nagar",
+   "aliases": [
+    "Rush Peak"
+   ]
+  },
+  "three-junction-point": {
+   "name": "Three Junction Point",
+   "kind": "sight",
+   "area": "gilgit",
+   "aliases": [
+    "Three Junction Point",
+    "3 Junction Point",
+    "Junction Point",
+    "junction of three mountain ranges",
+    "junction of the three mountain ranges",
+    "three mountain ranges meet"
+   ]
+  },
+  "marsour-rock": {
+   "name": "Marsour Rock",
+   "kind": "trek",
+   "area": "skardu",
+   "aliases": [
+    "Marsour Rock",
+    "Marsoor Rock",
+    "Masroor Rock",
+    "Masrur Rock",
+    "Marsur Rock",
+    "Mansoor Rock",
+    "Mansur Rock"
+   ]
+  },
+  "thagas-track": {
+   "name": "Thagas Track (Death Track)",
+   "kind": "trek",
+   "area": "ghanche",
+   "aliases": [
+    "Thagas Track",
+    "Thagas Death Track",
+    "Death Track",
+    "Sarfa Lam",
+    "Sarfa-Lam"
+   ]
+  },
+  "maheen-lake": {
+   "name": "Maheen Lake",
+   "kind": "trek",
+   "area": "kaghan",
+   "aliases": [
+    "Maheen Lake",
+    "Mahin Lake",
+    "Maheen Jheel"
+   ]
+  },
+  "gittidas-meadows": {
+   "name": "Gittidas Meadows",
+   "kind": "trek",
+   "area": "kaghan",
+   "aliases": [
+    "Gittidas",
+    "Gitidas",
+    "Gattidas",
+    "Gitti Das"
+   ]
+  },
+  "ladai-peak": {
+   "name": "Ladai Peak",
+   "kind": "trek",
+   "area": "allai",
+   "aliases": [
+    "Ladai Peak",
+    "Ladi Peak",
+    "Laddi Peak"
+   ]
+  },
+  "beshai-meadow": {
+   "name": "Beshai Meadow",
+   "kind": "trek",
+   "area": "upper-swat",
+   "aliases": [
+    "Beshai",
+    "Beeshai",
+    "Bashai Meadow"
+   ]
+  },
+  "zamalo-lake": {
+   "name": "Zamalo Lake",
+   "kind": "trek",
+   "area": "upper-swat",
+   "aliases": [
+    "Zamalo Lake",
+    "Zamalo",
+    "Zomalu",
+    "Jabba Zomalu",
+    "Jabba Lake",
+    "Jaba Lake"
+   ]
+  },
+  "chukail-banda": {
+   "name": "Chukail Banda",
+   "kind": "trek",
+   "area": "upper-swat",
+   "aliases": [
+    "Chukail Banda",
+    "Chukail Meadows",
+    "Chokel Banda",
+    "Chukail"
+   ],
+   "correction": "Chukail Banda is in Mankial Valley, Swat (Bahrain to Mankial, then jeep to Kamar Khwa and a trek), not in Lower Swat near Gabin Jabba by the Matta and Lalkoo route the PDF describes. Confirmed by the project owner."
+  }
  }
 }

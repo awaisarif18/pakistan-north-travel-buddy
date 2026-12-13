@@ -208,7 +208,7 @@ def hot_update_checks():
     code = """import importlib, sys
 import workflow, rag, usage_limits, gemini_protection, runtime_bootstrap
 # Synthetic v1.4 process: older workflow marker, Gemini-only completion check, older bootstrap API.
-workflow.RUNTIME_VERSION = '1.5.1'  # Running v1.5.1 process: no field notes.
+workflow.RUNTIME_VERSION = '1.6.0'  # Running v1.6.0 process: no winter routing or correction notes.
 gemini_protection.completed_payload = lambda response: 'old'
 del workflow.PLANNER_MAX_TOKENS
 del runtime_bootstrap.refresh_stale_modules
@@ -216,12 +216,12 @@ limiter = usage_limits._CURRENT_LIMITER
 if not hasattr(runtime_bootstrap, 'refresh_stale_modules'):  # Same guard as app.py.
     importlib.reload(runtime_bootstrap)
 from runtime_bootstrap import refresh_stale_modules
-assert refresh_stale_modules('1.6.0') is True
-assert workflow.RUNTIME_VERSION == '1.6.0' and workflow.PLANNER_MAX_TOKENS == 8000
+assert refresh_stale_modules('1.6.1') is True
+assert workflow.RUNTIME_VERSION == '1.6.1' and workflow.PLANNER_MAX_TOKENS == 8000
 assert hasattr(workflow, 'live_context') and 'live_data' in runtime_bootstrap.RELOAD_MODULES
 assert runtime_bootstrap.RELOAD_MODULES.index('field_notes') < runtime_bootstrap.RELOAD_MODULES.index('workflow')
 import geo
-assert hasattr(geo, 'nearest_towns') and len(geo.PLACES) > 100
+assert hasattr(geo, 'nearest_towns') and hasattr(geo, 'trip_month') and len(geo.PLACES) > 140
 import rag
 assert not hasattr(rag, 'generate_answer')
 import metrics, inspect
@@ -231,7 +231,7 @@ ok = {'raw': AIMessage(content='', response_metadata={'finish_reason': 'stop'}),
 assert gemini_protection.completed_payload(ok) == {}
 import planner
 assert planner.completed_payload is gemini_protection.completed_payload, 'planner kept the stale import'
-assert refresh_stale_modules('1.6.0') is False and usage_limits._CURRENT_LIMITER is limiter
+assert refresh_stale_modules('1.6.1') is False and usage_limits._CURRENT_LIMITER is limiter
 """
     done = subprocess.run([sys.executable, "-B", "-c", code], cwd=rag.ROOT, capture_output=True, text=True,
                           env={**os.environ, "LANGSMITH_TRACING": "false"})

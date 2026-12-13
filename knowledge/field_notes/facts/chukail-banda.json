@@ -1,0 +1,191 @@
+{
+ "slug": "chukail-banda",
+ "place": "Chukail Banda",
+ "kind": "trek",
+ "aliases": [
+  "Chukail Banda",
+  "Chukail Meadows",
+  "Chokel Banda",
+  "Chukail"
+ ],
+ "areas": [
+  "Kalam and Upper Swat",
+  "Swat"
+ ],
+ "region": "6 Swat–Kalam–Kumrat–Dir",
+ "fields": {
+  "access": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Jeep ride to Kamar Khwa then 2 to 4 hour trek through deodar forest",
+     "quote": "A jeep ride to Kamar Khwa and a 2 to 4 hour trek through deodar forest opens onto wide green pastures",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Hire a local guide from Mankial village",
+     "quote": "Hire a local guide from Mankial village.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "distance_time": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Bahrain is 60 km north of Mingora",
+     "quote": "60 km north of Mingora at an elevation of 1432 metres on the right bank of the Swat river.",
+     "source_type": "wiki_osm",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Drive Bahrain to Mankyal no more than half an hour",
+     "quote": "The drive to Mankyal is smooth and takes no more than half an hour on normal days.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "road_vehicle": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "4x4 jeep needed for track to Kamar Khwa",
+     "quote": "4x4 jeep needed for the track to Kamar Khwa.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Tour Rangers recommends modified 4x4 on the 8 km Mankial-Kamar Khwa track",
+     "quote": "specially modified 4-wheel-drive vehicles",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "season": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Late May to September",
+     "quote": "Late May to September when snow has melted and meadows are green.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "elevation": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "around 3,000 metres",
+     "quote": "sits at around 3,000 metres in the Mankial Valley north of Madyan",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "10,500 ft",
+     "quote": "10,500 ft (≈ 3,000 m)",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "trek_duration": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "3-4 hour hike (Apricot, from Seri)",
+     "quote": "a moderate 3-4 hour hike through the pine forest",
+     "source_type": "operator",
+     "published": "2026-12",
+     "year": "2026"
+    },
+    {
+     "value": "2 to 4 hours from Kamar Khwa",
+     "quote": "a 2 to 4 hour trek through deodar forest",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "accommodation": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Carry camping gear or arrange homestay in Mankial",
+     "quote": "Carry camping gear or arrange a homestay in Mankial.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "safety": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Jeep track dangerously winding over old wooden bridges",
+     "quote": "dangerously winding over old wooden bridges",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "highlights": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Markhor habitat, wildflowers in June, views of Mankial range",
+     "quote": "with Markhor habitat, wildflowers in June, and panoramic views of the Mankial range",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "guide_operator": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Local guide from Kamar Khwa recommended",
+     "quote": "Engaging a local guide from Kamar Khwa comes highly recommended.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  }
+ },
+ "relations": [
+  {
+   "type": "reached_via",
+   "target": "Bahrain",
+   "detail": "Bahrain, Swat is the base town before Mankial.",
+   "quote": "60 km north of Mingora at an elevation of 1432 metres on the right bank of the Swat river."
+  }
+ ],
+ "conflicts": [
+  {
+   "field": "elevation",
+   "values": [
+    "around 3,000 metres (Discover Swat)",
+    "10,500 ft (Tour Rangers)",
+    "roughly 10,700 ft (Pakistan Tours, summary)"
+   ]
+  }
+ ]
+}

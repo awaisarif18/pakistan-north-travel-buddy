@@ -30,6 +30,9 @@ CHAT_LIMIT = 2
 PLANNER_LIMIT = 3
 # Cosine distances, set on the dev questions in evals/field_notes/questions.json (see docs/FIELD_NOTES.md).
 AREA_MAX_DISTANCE = 0.29  # dev: area positives 0.23-0.28; closest unrelated guide questions 0.295-0.31
+# The planner names the trip's destination itself, so every note under that area qualifies (ranked by closeness);
+# chat keeps the strict area limit above.
+PLANNER_AREA_MAX_DISTANCE = 1.0
 SIMILAR_MAX_DISTANCE = 0.24  # dev: unnamed positive 0.231; closest unnamed negative 0.30
 GENERIC = {"lake", "valley", "meadow", "meadows", "pass", "peak", "glacier", "top", "base", "camp", "fort", "bridge",
            "track", "trek", "rock", "point", "the", "mountain"}
@@ -134,7 +137,7 @@ def cached_vector(question):
     return json.loads(row[0]) if row else None
 
 
-def select(question, limit):
+def select(question, limit, area_max=None):
     """Field-notes documents for a question, best first, with the reason each was chosen."""
     store = _store()
     if store is None or limit < 1:
@@ -152,7 +155,7 @@ def select(question, limit):
         d = float(distances[i]) if distances is not None else None
         if meta["kind"] != "area" and meta["slug"] in places:
             why, rank = "named", 0
-        elif meta.get("area_id") in scope and d is not None and d <= AREA_MAX_DISTANCE:
+        elif meta.get("area_id") in scope and d is not None and d <= (AREA_MAX_DISTANCE if area_max is None else area_max):
             why, rank = "area", 1
         elif d is not None and d <= SIMILAR_MAX_DISTANCE:
             why, rank = "similar", 2
@@ -167,7 +170,7 @@ def select(question, limit):
             for _, d, i, why in best]
 
 
-def wrap(retriever, *, limit):
+def wrap(retriever, *, limit, area_max=None):
     """The guide retriever unchanged, followed by up to `limit` field notes."""
     def invoke(query):
         documents = retriever.invoke(query)
@@ -175,7 +178,7 @@ def wrap(retriever, *, limit):
             return documents
         try:
             seen = {d.id for d in documents}
-            return documents + [d for d in select(query, limit) if d.id not in seen]
+            return documents + [d for d in select(query, limit, area_max) if d.id not in seen]
         except Exception:  # noqa: BLE001 - field notes must never break guide answers
             log.warning("Field notes skipped after an error.", exc_info=True)
             return documents

@@ -26,7 +26,8 @@ DEFAULTS = {"trip_departure": "Gilgit", "trip_destination": "Hunza", "trip_days"
 @st.cache_resource
 def planner_resources():
     guide = open_retriever(mode=RETRIEVAL_MODE)
-    return build_planner(field_notes.wrap(guide, limit=field_notes.PLANNER_LIMIT), chat_model(planning=True))
+    notes = field_notes.wrap(guide, limit=field_notes.PLANNER_LIMIT, area_max=field_notes.PLANNER_AREA_MAX_DISTANCE)
+    return build_planner(notes, chat_model(planning=True))
 
 
 def place_options():

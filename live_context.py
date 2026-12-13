@@ -89,7 +89,7 @@ def trip_context(p):
         origin, destination = _result(origin_job), _result(destination_job)
         if not destination:
             return {}  # Outside the guide's region: no live data, so it cannot make a trip look supported.
-        route_job = _run(pool, geo.route, origin, destination, p["transport"]) if origin else None
+        route_job = _run(pool, geo.route, origin, destination, p["transport"], month=p.get("month")) if origin else None
         weather_job = _run(pool, weather.for_month, geo.weather_point(destination), p["month"])
         route, forecast = _result(route_job), _result(weather_job)
         # A motorbike estimate that uses a motorway is shown with a warning but never given to the model.
@@ -159,7 +159,9 @@ def chat_context(question, retrieval_query):
         if destination:
             places = [destination, *[p for p in places if p["name"] != destination["name"]]]
             if origin and origin["name"] != destination["name"]:
-                route = _result_of(geo.route, origin, destination, request["transport"])
+                month_named = MONTH.search(question)
+                route = _result_of(geo.route, origin, destination, request["transport"],
+                                   month=month_named.group(1).title() if month_named else None)
     if not places:
         name = _main_name(question)
         found = geo.locate(name, region=geo.NORTH) if name else None
@@ -192,9 +194,9 @@ def chat_context(question, retrieval_query):
     return {"items": items, "sources": sources, "ui": ui}
 
 
-def _result_of(function, *args):
+def _result_of(function, *args, **kwargs):
     try:
-        return function(*args)
+        return function(*args, **kwargs)
     except Exception:
         return None
 

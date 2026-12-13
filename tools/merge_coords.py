@@ -22,6 +22,10 @@ KINDS = (("lake", "lake"), ("jheel", "lake"), ("pass", "pass"), (" la", "pass"),
 
 NOT_ALIASES = {"Haveli", "Lalazar Park, Nathiagali"}  # Districts or descriptions, not names of the place.
 HOLD = {"Buskochi Top"}
+# Road heads from the research or guide, only where the head is a known gazetteer place (routes stop there and the
+# trail is drawn beyond); and guide heights where the terrain model reads a summit low.
+ROAD_HEADS = {"Rush Peak": "Hopar", "Concordia and K2 Base Camp": "Askole", "Broad Peak": "Askole", "Gondogoro La": "Hushe", "Thagas Track": "Khaplu", "Mushkpuri": "Dunga Gali", "Dagri Bangla": "Nathia Gali", "Turgil Meadows": "Naltar", "Sheesha Lake": "Naltar", "Chamra Peak": "Naran", "Tiger Peak": "Naran", "Beshai Meadow": "Kalam", "Andrab Lake": "Kalam"}
+ELEVATIONS = {"Rush Peak": 5098}
 # Other spellings used in the guide or the owner's list (they leave no_lookup and reach the same pin).
 SPELLINGS = {"Hiran Bhaag Meadows": ["Hareen Bhaag Meadows", "Hiraan Bhaag Meadows"], "Palogha": ["Paloga"],
              "Gujjar Sar Pass": ["Gujjar Sar"], "Neel Fairy Lake": ["Neel Fairy Meadows"], "Siran Valley": ["Siran"],
@@ -61,13 +65,14 @@ def main():
             skipped.append(r["place"])
             continue
         existing = places.get(r["place"]) or places.get(name)
-        elevation = r.get("stated_elevation") or (round(p["dem"]) if p.get("dem") is not None else None)
+        elevation = ELEVATIONS.get(name) or r.get("stated_elevation") or (round(p["dem"]) if p.get("dem") is not None else None)
         try:
             elevation = round(float(str(elevation).replace(",", ""))) if elevation is not None else None
         except ValueError:
             elevation = None
         entry = {"lat": round(p["lat"], 5), "lon": round(p["lon"], 5), "elevation": elevation,
-                 "kind": kind(r["place"], r["kind"]), "aliases": extra + SPELLINGS.get(name, []), "road_head": None, "pages": [],
+                 "kind": kind(r["place"], r["kind"]), "aliases": extra + SPELLINGS.get(name, []),
+                 "road_head": ROAD_HEADS.get(name), "pages": [],
                  "source": {"owner": "owner (Google Maps)", "reviewed": "places.json"}.get(p["source"], p["source"])
                  + f"; {r['why']}"}
         if existing:

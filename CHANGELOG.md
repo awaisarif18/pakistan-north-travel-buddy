@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.6.1 - Fixes from the live v1.6 test
+
+- Maps: day pins and other markers are drawn at their real coordinates. A `position: relative` on the marker style
+  stacked each marker below the previous one, so pins drifted when the map moved (e.g. Hunza day stops near Srinagar).
+- Seasonal routing: from November to April the main route takes the year-round Karakoram Highway via Besham, and the
+  Babusar road is shown as the grey seasonal alternative (May-October keeps the owner's Babusar choice). The trip's
+  month is used, or the current month when none is chosen.
+- Trip outline: "Highest point" includes the seasonal pass the route crosses and is rounded; a travel day shows the
+  full one-way distance only when it covers the whole drive, otherwise "part of the ... one-way drive".
+- Peaks: weather comes from the road head, or the nearest town when no road head is known, never the summit. New pins
+  get their road heads (Rush Peak - Hopar, Concordia/K2 - Askole, Gondogoro La - Hushe, Thagas Track - Khaplu and
+  others), and Rush Peak's height is the guide's 5,098 m.
+- Field notes: owner-confirmed corrections override the PDF. Chukail Banda is added as a correction (Mankial Valley,
+  not Lower Swat near Gabin Jabba); its chunks start with "Field notes (correction)" and both prompts let it replace
+  the PDF on that point. Other field notes still defer to the PDF.
+- Trip plans use field notes for the chosen destination: every note under the named area qualifies for the planner's
+  3 field-note slots (chat keeps its strict limit). Guide rankings are unchanged on all 75 eval questions.
+- Planner: a plan is complete only if the traveller is back at the departure city by the last day; otherwise the stay
+  is shortened or the plan is partial.
+
 ## v1.6.0 - Field notes: verified knowledge beside the guide
 
 - Add field notes for 11 places the guide covers thinly or not at all (Rush Peak, Rainbow Bridge, Thagas Track,

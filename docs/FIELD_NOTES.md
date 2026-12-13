@@ -67,3 +67,14 @@ Limits:
 - The held-out question that described Rush Peak without naming it passed at 0.288, just under the 0.29 limit.
   Re-check the thresholds after the full research run, when there are more chunks.
 - Area chunks are built only where two or more places share an area.
+
+## v1.6.1 changes
+
+- **Corrections.** A registry place with `"correction"` (an owner-confirmed fix to the PDF) gets chunks that start with
+  "Field notes (correction): ... Correction to the guide: ...". The chat and planner prompts let such notes replace
+  the PDF on that point; ordinary field notes still defer to the PDF. First case: Chukail Banda (Mankial Valley).
+- **Planner scope.** The planner's searches always name the trip's destination, so every note under that area qualifies
+  for its 3 slots (`PLANNER_AREA_MAX_DISTANCE`), ranked by closeness. Chat keeps `AREA_MAX_DISTANCE = 0.29`.
+- **Regression (after_v161).** Guide rankings identical on all 75 questions; chat adds notes to the same 3 guide
+  questions as v1.6.0; field-notes recall 25/25 in chat and planner (with 2 Chukail Banda questions); 0 of 11 chat
+  negatives get a note (4 get planner notes, by design, because they name an area).

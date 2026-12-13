@@ -78,13 +78,13 @@ def wrapper():
              Document(id="p002", page_content="guide two", metadata={"source": "pdf", "page_start": 2, "page_end": 2})]
     retriever = RunnableLambda(lambda q: list(guide))
     note = Document(id="fn-x", page_content="Field notes: X", metadata={"source": "field_notes", "slug": "x"})
-    with patch.object(fn, "select", lambda q, limit: [note]):
+    with patch.object(fn, "select", lambda q, limit, area_max=None: [note]):
         out = fn.wrap(retriever, limit=2).invoke("q")
         assert [d.id for d in out] == ["p001", "p002", "fn-x"], "guide first and unchanged, notes after"
         with patch.dict(os.environ, {"FIELD_NOTES": "off"}):
             assert [d.id for d in fn.wrap(retriever, limit=2).invoke("q")] == ["p001", "p002"]
 
-    def broken(q, limit):
+    def broken(q, limit, area_max=None):
         raise RuntimeError("store unreadable")
     with patch.object(fn, "select", broken):
         assert [d.id for d in fn.wrap(retriever, limit=2).invoke("q")] == ["p001", "p002"], "failure = guide only"
@@ -157,6 +157,10 @@ def data_consistency():
     chunks = json.loads((ROOT / "data/field_notes/chunks.json").read_text(encoding="utf-8"))
     assert {c["metadata"]["slug"] for c in chunks if c["metadata"]["kind"] != "area"} == set(passages)
     assert all("http" not in c["text"] and "www." not in c["text"] for c in chunks), "no web citations in the app"
+    for slug, place in registry["places"].items():  # A confirmed correction heads every chunk of its place.
+        if place.get("correction"):
+            mine = [c for c in chunks if c["metadata"]["slug"] == slug]
+            assert mine and all(c["text"].startswith("Field notes (correction):") for c in mine), slug
     store = fn._store()
     assert store is not None and sorted(store["ids"]) == sorted(c["id"] for c in chunks), "index differs from chunks"
 

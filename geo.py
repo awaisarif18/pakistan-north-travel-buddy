@@ -100,10 +100,25 @@ _load_places()
 # Seasonal passes: a route within the radius (km) is flagged so the plan checks the guide's season.
 SEASONAL_PASSES = {"Babusar Pass": (35.1530, 74.0430, 6), "Shandur Pass": (36.0744, 72.5179, 6),
                    "Deosai Plains": (35.0300, 75.4000, 15), "Khunjerab Pass": (36.8500, 75.4280, 6)}
+# Highest road point of each seasonal crossing (m), so a trip's "highest point" includes the pass it crosses.
+PASS_ELEVATION = {"Babusar Pass": 4173, "Shandur Pass": 3738, "Deosai Plains": 4114, "Khunjerab Pass": 4693}
 # Main road for a seasonal crossing that should not carry the main route: Dambudas (Rondu) keeps Skardu
 # routes on the Gilgit-Skardu road instead of Deosai. Babusar stays on the main route (owner's choice) and is
 # only flagged as seasonal.
 YEAR_ROUND_VIA = {"Deosai Plains": "Dambudas"}
+# Babusar carries the main route only in its open season (the guide: a May-October option). In the other months
+# the year-round road through Besham and the Karakoram Highway is the main route and Babusar the grey alternative.
+WINTER_VIA = {"Babusar Pass": "Besham"}
+BABUSAR_OPEN_MONTHS = {"May", "June", "July", "August", "September", "October"}
+
+
+def trip_month(month=None):
+    """The trip's month name, or the current month in Pakistan when none was chosen."""
+    if month and month != "Not specified":
+        return month
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("Asia/Karachi")).strftime("%B")
 PAKISTAN = (23.5, 37.2, 60.8, 77.9)  # lat min, lat max, lon min, lon max
 NORTH = (33.4, 37.2, 71.0, 77.9)  # The guide's region, including Galliyat, Neelum and Chitral.
 MOTORWAY = re.compile(r"\bM-?\d{1,2}\b|\bmotorway\b|\bexpressway\b", re.IGNORECASE)
@@ -243,11 +258,12 @@ def _request_route(points, mode, exclude):
             "seasonal_passes": passes, "motorway": any(MOTORWAY.search(name) for name in roads)}
 
 
-def route(origin, destination, transport):
+def route(origin, destination, transport, *, month=None):
     """Road route between two located points; motorbike uses Geoapify's motorcycle profile, all else drive.
 
     When the shortest road crosses Deosai, the route through the Gilgit-Skardu road becomes the main route and
-    the Deosai shortcut is kept alongside, clearly labelled. Babusar is flagged as seasonal, not avoided.
+    the Deosai shortcut is kept alongside, clearly labelled. Babusar is the main route only from May to October;
+    in other months (month = trip month, else the current month) the Karakoram Highway route via Besham is.
     """
     a, b = road_point(origin), road_point(destination)
     if km((a["lat"], a["lon"]), (b["lat"], b["lon"])) < 2:
@@ -266,8 +282,10 @@ def route(origin, destination, transport):
                 break
     if not shortest:
         return None
-    vias = [YEAR_ROUND_VIA[name] for name in shortest["seasonal_passes"]
-            if name in YEAR_ROUND_VIA and YEAR_ROUND_VIA[name] not in exclude]
+    avoid = dict(YEAR_ROUND_VIA)
+    if trip_month(month) not in BABUSAR_OPEN_MONTHS:
+        avoid.update(WINTER_VIA)
+    vias = [avoid[name] for name in shortest["seasonal_passes"] if name in avoid and avoid[name] not in exclude]
     main, seasonal = shortest, None
     if vias:
         vias = sorted(dict.fromkeys(vias), key=lambda name: _position(shortest["path"], PLACES[name]))
@@ -306,7 +324,10 @@ def weather_point(place):
     info = PLACE_INFO.get(place["name"], {})
     if (info.get("elevation") or 0) > 4500 or info.get("kind") == "peak":
         head = road_point(place)
-        return head if head is not place else place
+        if head is not place:
+            return head
+        towns = nearest_towns(place, limit=1, within_km=40)  # No road head known: the nearest town, not the summit.
+        return point(towns[0]) if towns else place
     return place
 
 

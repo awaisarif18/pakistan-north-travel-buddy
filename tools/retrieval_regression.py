@@ -45,7 +45,8 @@ def retrievers():
     except ImportError:
         return chat, planner, False
     return (field_notes.wrap(chat, limit=field_notes.CHAT_LIMIT),
-            field_notes.wrap(planner, limit=field_notes.PLANNER_LIMIT), field_notes.available())
+            field_notes.wrap(planner, limit=field_notes.PLANNER_LIMIT, area_max=field_notes.PLANNER_AREA_MAX_DISTANCE),
+            field_notes.available())
 
 
 def split(docs):
@@ -108,13 +109,17 @@ def compare(base_name, name):
     hits = [r for r in positives if set(r["expect"]) & {n["place"] for n in r["chat_notes"]}]
     plan_hits = [r for r in positives if set(r["expect"]) & {n["place"] for n in r["planner_notes"]}]
     negatives = [r for r in field if not r["expect"]]
-    intrusions = [r for r in negatives if r["chat_notes"] or r["planner_notes"]]
+    # Chat must stay strict. The planner is allowed every note under an area the question names (a trip names its
+    # destination), so planner notes on negatives are reported, not failed.
+    intrusions = [r for r in negatives if r["chat_notes"]]
+    planner_extra = [r for r in negatives if r["planner_notes"]]
     recall = len(hits) / len(positives) if positives else None
     summary = {"guide_rankings_identical": not failures, "guide_questions_with_field_notes": len(report),
                "guide_metrics_base": base["guide_metrics_chat"], "guide_metrics_new": new["guide_metrics_chat"],
                "field_positive_recall_chat": recall,
                "field_positive_recall_planner": len(plan_hits) / len(positives) if positives else None,
-               "field_negative_intrusions": len(intrusions), "field_negatives": len(negatives)}
+               "field_negative_intrusions": len(intrusions), "field_negatives": len(negatives),
+               "planner_notes_on_negatives": len(planner_extra)}
     print(json.dumps(summary, indent=1))
     for line in report:
         print("NOTE", line)

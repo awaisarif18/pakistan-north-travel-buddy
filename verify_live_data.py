@@ -450,9 +450,37 @@ def ui_checks():
         assert len(app.checkbox) >= 2  # Before-you-go checklist.
 
 
+def v161_checks():
+    """Babusar only in season, peak weather off the summit, and live-map markers left to MapLibre's positioning."""
+    import geo
+    from unittest.mock import patch
+    calls = []
+
+    def fake(points, mode, exclude):
+        calls.append([pt.get("name") for pt in points])
+        via_besham = any(pt.get("name") == "Besham" for pt in points)
+        end = points[-1]
+        return {"path": [[points[0]["lon"], points[0]["lat"]], [end["lon"], end["lat"]]],
+                "distance_km": 700 if via_besham else 650,
+                "hours": 14.0 if via_besham else 11.0, "roads": [], "towns": [],
+                "seasonal_passes": [] if via_besham else ["Babusar Pass"], "motorway": False}
+    with patch.object(geo, "_request_route", fake):
+        winter = geo.route(geo.point("Islamabad"), geo.point("Karimabad"), "Car", month="December")
+        assert winter["seasonal_passes"] == [] and winter["distance_km"] == 700, "winter main route avoids Babusar"
+        assert winter["seasonal_alternative"]["seasonal_passes"] == ["Babusar Pass"], "Babusar kept as the grey line"
+        summer = geo.route(geo.point("Islamabad"), geo.point("Karimabad"), "Car", month="July")
+        assert summer["seasonal_passes"] == ["Babusar Pass"] and "seasonal_alternative" not in summer
+    assert geo.trip_month("July") == "July" and geo.trip_month("Not specified") in __import__("calendar").month_name
+    assert geo.weather_point(geo.point("Rush Peak"))["name"] == "Hopar", "peak weather comes from its road head"
+    assert geo.PASS_ELEVATION["Babusar Pass"] > 4000
+    html = (Path(__file__).with_name("live_map.html")).read_text(encoding="utf-8")
+    pin_rule = next(line for line in html.splitlines() if line.strip().startswith(".pin {"))
+    assert "position" not in pin_rule, "markers must keep MapLibre's absolute position"
+
+
 def main():
     for check in [gazetteer_checks, route_checks, budget_and_cache_checks, weather_checks, trip_context_checks,
-                  planner_checks, chat_checks, trail_and_map_checks, ui_checks]:
+                  planner_checks, chat_checks, trail_and_map_checks, ui_checks, v161_checks]:
         check()
         print(f"{check.__name__}: pass")
 

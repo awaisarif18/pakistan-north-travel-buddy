@@ -1381,7 +1381,7 @@
    "elevation": 3262,
    "kind": "meadow",
    "aliases": [],
-   "road_head": null,
+   "road_head": "Kalam",
    "pages": [],
    "source": "owner (Google Maps); owner point"
   },
@@ -1432,10 +1432,10 @@
   "Rush Peak": {
    "lat": 36.17064,
    "lon": 74.88975,
-   "elevation": 4762,
+   "elevation": 5098,
    "kind": "peak",
    "aliases": [],
-   "road_head": null,
+   "road_head": "Hopar",
    "pages": [],
    "source": "research; research and wikipedia agree"
   },
@@ -1445,7 +1445,7 @@
    "elevation": 3115,
    "kind": "place",
    "aliases": [],
-   "road_head": null,
+   "road_head": "Khaplu",
    "pages": [],
    "source": "owner (Google Maps); owner point"
   },
@@ -1455,7 +1455,7 @@
    "elevation": 7937,
    "kind": "peak",
    "aliases": [],
-   "road_head": null,
+   "road_head": "Askole",
    "pages": [],
    "source": "wikipedia; wikipedia and geoapify agree"
   },
@@ -1547,7 +1547,7 @@
    "elevation": 3343,
    "kind": "lake",
    "aliases": [],
-   "road_head": null,
+   "road_head": "Kalam",
    "pages": [],
    "source": "research; research and geoapify agree"
   },
@@ -1567,7 +1567,7 @@
    "elevation": 4500,
    "kind": "peak",
    "aliases": [],
-   "road_head": null,
+   "road_head": "Naran",
    "pages": [],
    "source": "owner (Google Maps); owner point"
   },
@@ -1589,7 +1589,7 @@
    "elevation": 4593,
    "kind": "peak",
    "aliases": [],
-   "road_head": null,
+   "road_head": "Naran",
    "pages": [],
    "source": "research; research point; terrain 4347 m vs stated 4593.0 m"
   },
@@ -1599,7 +1599,7 @@
    "elevation": 2800,
    "kind": "place",
    "aliases": [],
-   "road_head": null,
+   "road_head": "Dunga Gali",
    "pages": [],
    "source": "owner (Google Maps); accepted: terrain 2,790 m matches the ~2,800 m summit; the research point was rounded to the arc-minute"
   },
@@ -1723,7 +1723,7 @@
    "elevation": 4620,
    "kind": "pass",
    "aliases": [],
-   "road_head": null,
+   "road_head": "Askole",
    "pages": [],
    "source": "research; research point; terrain 4588 m vs stated 4620.0 m"
   },
@@ -1806,7 +1806,7 @@
    "elevation": 2794,
    "kind": "place",
    "aliases": [],
-   "road_head": null,
+   "road_head": "Nathia Gali",
    "pages": [],
    "source": "owner (Google Maps); owner point"
   },
@@ -1836,7 +1836,7 @@
    "elevation": 3224,
    "kind": "lake",
    "aliases": [],
-   "road_head": null,
+   "road_head": "Naltar",
    "pages": [],
    "source": "owner (Google Maps); owner point"
   },
@@ -1846,7 +1846,7 @@
    "elevation": 3632,
    "kind": "meadow",
    "aliases": [],
-   "road_head": null,
+   "road_head": "Naltar",
    "pages": [],
    "source": "owner (Google Maps); owner point"
   },
@@ -1878,7 +1878,7 @@
    "elevation": 5585,
    "kind": "pass",
    "aliases": [],
-   "road_head": null,
+   "road_head": "Hushe",
    "pages": [],
    "source": "research; research and geoapify agree"
   }
