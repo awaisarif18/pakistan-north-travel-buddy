@@ -1,0 +1,198 @@
+{
+ "slug": "maheen-lake",
+ "place": "Maheen Lake",
+ "kind": "trek",
+ "aliases": [
+  "Maheen Lake",
+  "Mahin Lake",
+  "Maheen Jheel"
+ ],
+ "areas": [
+  "Kaghan and Naran"
+ ],
+ "region": "5 Kaghan–Naran–Kashmir",
+ "fields": {
+  "access": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Easiest access from Naran side, starting at Sahoch village across the Kunhar River from the Naran-Babusar road",
+     "quote": "So the easy access to Supat valley and Maheen lake is from Naran side.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Reach Maheen Village by local 4x4 jeep from Naran, then trek to lakes",
+     "quote": "reaches Maheen Village by local 4x4 jeep from Naran",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "distance_time": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "5 hours Naran to Suppat Valley",
+     "quote": "It would take 5 hours from Naran to Suppat Valley.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Supat valley about 110 km from Dassu (Kohistan HQ)",
+     "quote": "Approximately 110km from Dassu, the valley is a historic crossroad between Central and South Asia.",
+     "source_type": "news",
+     "published": "2012-08",
+     "year": "2012"
+    }
+   ]
+  },
+  "road_vehicle": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "4x4 jeep from Naran to Maheen Village",
+     "quote": "reaches Maheen Village by local 4x4 jeep from Naran",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "season": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "June to September",
+     "quote": "June – September",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "trek_duration": {
+   "trust": "single",
+   "facts": [
+    {
+     "value": "6-7 hours walking per day; about 12-14 km route",
+     "quote": "On average you'll trek 6–7 hours a day with regular stops",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "difficulty": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "easy-to-moderate",
+     "quote": "graded easy-to-moderate and beginner-friendly",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "accommodation": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Camping at Maheen Village in tents",
+     "quote": "Waterproof Tents on twin/triple Sharing.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "cost": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Rs 32,500 per person (4-day package; year unknown)",
+     "quote": "RS-32,500",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Rs 27,000 per person (down from Rs 30,000; year unknown)",
+     "quote": "Rs 27,000",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "highlights": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Two alpine lakes plus Maheen Village",
+     "quote": "taking in two alpine lakes — Maheen Lake and Fish Lake — plus the charming Maheen Village.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "guide_operator": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Guides included in operator packages",
+     "quote": "Trips are led by experienced TourRangers guides, with professional photography, porters, a cook and full kitchen kit",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  }
+ },
+ "relations": [
+  {
+   "type": "part_of",
+   "target": "Supat (Suppat) Valley",
+   "detail": "lake belongs to Supat valley",
+   "quote": "Sapat Valley lies between Upper Kaghan Valley and Jalkot Valley along the Indus Kohistan."
+  },
+  {
+   "type": "reached_via",
+   "target": "Naran",
+   "detail": "jeep start town",
+   "quote": "reaches Maheen Village by local 4x4 jeep from Naran"
+  },
+  {
+   "type": "reached_via",
+   "target": "Sahoch village",
+   "detail": "start of route across Kunhar River from Naran-Babusar road",
+   "quote": "So the easy access to Supat valley and Maheen lake is from Naran side."
+  },
+  {
+   "type": "road_head",
+   "target": "Maheen Village",
+   "detail": "jeep ends here, camp and trek start",
+   "quote": "reaches Maheen Village by local 4x4 jeep from Naran"
+  },
+  {
+   "type": "near",
+   "target": "Fish Lake",
+   "detail": "second lake on same trek",
+   "quote": "taking in two alpine lakes — Maheen Lake and Fish Lake — plus the charming Maheen Village."
+  }
+ ],
+ "conflicts": [
+  {
+   "field": "cost",
+   "values": [
+    "Rs 32,500 (K2 Climbers)",
+    "Rs 27,000 (TourRangers)"
+   ]
+  }
+ ]
+}

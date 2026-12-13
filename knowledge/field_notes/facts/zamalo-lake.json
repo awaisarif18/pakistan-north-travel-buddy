@@ -1,0 +1,127 @@
+{
+ "slug": "zamalo-lake",
+ "place": "Zamalo Lake",
+ "kind": "trek",
+ "aliases": [
+  "Zamalo Lake",
+  "Zamalo",
+  "Zomalu",
+  "Jabba Zomalu",
+  "Jabba Lake",
+  "Jaba Lake"
+ ],
+ "areas": [
+  "Kalam and Upper Swat",
+  "Swat"
+ ],
+ "region": "6 Swat–Kalam–Kumrat–Dir",
+ "fields": {
+  "elevation": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "about 14,000 ft (~4,270 m)",
+     "quote": "Elevation of lake is about 14,000 feet above sea level.",
+     "source_type": "wiki_osm",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "14,000 ft",
+     "quote": "It is 14,000 feet lake and taken in October 2016.",
+     "source_type": "blog",
+     "published": "2018-09",
+     "year": "2018"
+    }
+   ]
+  },
+  "access": {
+   "trust": "stale",
+   "facts": [
+    {
+     "value": "Trek starts at Palogah; to the right in the jungle after small settlements; stay at Jabba Banda, then go up to the lake",
+     "quote": "the right in the jungle trek starts towards lakes after crossing few small settlements.",
+     "source_type": "blog",
+     "published": "2018-09",
+     "year": "2018"
+    }
+   ]
+  },
+  "distance_time": {
+   "trust": "stale",
+   "facts": [
+    {
+     "value": "Palogah is about 6 km before Matiltan",
+     "quote": "Palogah comes ahead of matiltan in almost 6kms.",
+     "source_type": "blog",
+     "published": "2018-09",
+     "year": "2018"
+    }
+   ]
+  },
+  "season": {
+   "trust": "stale",
+   "facts": [
+    {
+     "value": "June, July until end of September",
+     "quote": "Best season for it is: June, July, till the end of Sept.",
+     "source_type": "blog",
+     "published": "2018-09",
+     "year": "2018"
+    }
+   ]
+  },
+  "trek_duration": {
+   "trust": "stale",
+   "facts": [
+    {
+     "value": "3 days to cover the lakes and return to Palogah; lake reached on day 2",
+     "quote": "there are only 3 days required to cover lakes and come back Palogah too.",
+     "source_type": "blog",
+     "published": "2018-09",
+     "year": "2018"
+    }
+   ]
+  },
+  "highlights": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Glacial alpine lake; 8-9 lakes in the area",
+     "quote": "there are actually 8-9 lakes up there.",
+     "source_type": "blog",
+     "published": "2018-09",
+     "year": "2018"
+    },
+    {
+     "value": "Alpine glacial lake in Ushu valley",
+     "quote": "is an alpine glacial lake located in the Ushu valley of Swat Kohistan region in northern Pakistan.",
+     "source_type": "wiki_osm",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  }
+ },
+ "relations": [
+  {
+   "type": "part_of",
+   "target": "Swat Kohistan",
+   "detail": "Wikipedia region",
+   "quote": "is an alpine glacial lake located in the Ushu valley of Swat Kohistan region in northern Pakistan."
+  },
+  {
+   "type": "reached_via",
+   "target": "Matiltan / Palogah",
+   "detail": "trailhead 6 km before Matiltan",
+   "quote": "Palogah comes ahead of matiltan in almost 6kms."
+  },
+  {
+   "type": "near",
+   "target": "Mahodand Lake, Kundol Lake, Daral Lake",
+   "detail": "only a 'See also' list in Wikipedia, not proven nearby",
+   "quote": "Mahodand Lake"
+  }
+ ],
+ "conflicts": []
+}

@@ -1,0 +1,347 @@
+{
+ "slug": "gittidas-meadows",
+ "place": "Gittidas Meadows",
+ "kind": "trek",
+ "aliases": [
+  "Gittidas",
+  "Gitidas",
+  "Gattidas",
+  "Gitti Das"
+ ],
+ "areas": [
+  "Kaghan and Naran"
+ ],
+ "region": "5 Kaghan–Naran–Kashmir",
+ "fields": {
+  "elevation": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "3,678 m",
+     "quote": "Gittidas meadows sit at 3,678 m on the Naran to Babusar road, past Lulusar Lake.",
+     "source_type": "blog",
+     "published": "2026-09",
+     "year": "2026"
+    },
+    {
+     "value": "3,678 meters (12,067 ft)",
+     "quote": "It is located at an altitude of 3,678 meters (12,067 ft) above sea level",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "3,678 metres (12,067 ft)",
+     "quote": "a meadow at an elevation of 3,678 metres (12,067 ft) in the upper part prior to Babusar Top",
+     "source_type": "wiki_osm",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "around 3,600 metres",
+     "quote": "At an elevation of around 3,600 metres, Gittidas offers a rugged landscape",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "access": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Driving from Naran: Batakundi, Burawai, Jalkhad (about 39 km from Naran), Besal, then Lulusar Lake at about 50 km",
+     "quote": "Driving up from Naran you pass Batakundi, Burawai, Jalkhad (about 39 km from Naran) and Besal, then Lulusar Lake at about 50 km.",
+     "source_type": "blog",
+     "published": "2026-09",
+     "year": "2026"
+    },
+    {
+     "value": "Besal is commonly used as the starting point for the trek",
+     "quote": "Besal is commonly used as the starting point for the trek",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Jeep hired to reach Gattidas via Naran road, then a jeep track to the Dharamsar and Sambaksar lakes",
+     "quote": "hired a jeep to take us to gattidas via Naran Road",
+     "source_type": "forum",
+     "published": "2017-07",
+     "year": "2017"
+    }
+   ]
+  },
+  "distance_time": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Between Lulusar Lake (about 50 km from Naran) and Babusar Top (about 66 km)",
+     "quote": "It lies between Lulusar Lake, about 50 km from Naran, and Babusar Top, about 66 km.",
+     "source_type": "blog",
+     "published": "2026-09",
+     "year": "2026"
+    },
+    {
+     "value": "An hour and a half to two hours with stops from Naran",
+     "quote": "Allow an hour and a half to two hours with stops.",
+     "source_type": "blog",
+     "published": "2026-09",
+     "year": "2026"
+    },
+    {
+     "value": "Naran to Babusar Top via Gittidas approximately 75 km, 2 to 2.5 hours",
+     "quote": "The drive is approximately 75 km and takes 2 to 2.5 hours depending on stops.",
+     "source_type": "operator",
+     "published": "2026",
+     "year": "2026"
+    }
+   ]
+  },
+  "road_vehicle": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Reachable only when the Babusar road is open",
+     "quote": "You can only reach it when the Babusar road is open",
+     "source_type": "blog",
+     "published": "2026-09",
+     "year": "2026"
+    },
+    {
+     "value": "Hire a jeep from Naran bazaar",
+     "quote": "Hire a jeep from Naran bazaar, or ask your hotel front desk to arrange a driver.",
+     "source_type": "operator",
+     "published": "2026",
+     "year": "2026"
+    }
+   ]
+  },
+  "season": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "July and August best; road reliably open, grass green, herders present",
+     "quote": "July and August, when the Babusar road is reliably open, the grass is green and the herders are there.",
+     "source_type": "blog",
+     "published": "2026-09",
+     "year": "2026"
+    },
+    {
+     "value": "Road usually shut by snow from about November to May",
+     "quote": "The road is usually shut by snow from about November to May.",
+     "source_type": "blog",
+     "published": "2026-09",
+     "year": "2026"
+    },
+    {
+     "value": "Babusar pass usually closes in mid-October",
+     "quote": "The pass usually closes in mid-October as the first heavy snows begin to settle.",
+     "source_type": "operator",
+     "published": "2026",
+     "year": "2026"
+    },
+    {
+     "value": "Access may become difficult during winter because of snow",
+     "quote": "Access may become difficult during winter because of snow and severe weather.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "difficulty": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Trek described as challenging, through steep mountain passes",
+     "quote": "The trek to the alpine Meadows is a challenging one, with travelers passing through steep mountain passes",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "accommodation": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "No hotel at Gittidas",
+     "quote": "There is nothing built at Gittidas to rely on: no fuel, no proper shops, no hotel.",
+     "source_type": "blog",
+     "published": "2026-09",
+     "year": "2026"
+    },
+    {
+     "value": "Herders camp here in summer (tents)",
+     "quote": "In summer Gujar herders camp here with their livestock",
+     "source_type": "blog",
+     "published": "2026-09",
+     "year": "2026"
+    }
+   ]
+  },
+  "fuel_supplies": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "No fuel, no proper shops; a tea stall may be open by the road in high season",
+     "quote": "A tea stall may be open by the road in high season.",
+     "source_type": "blog",
+     "published": "2026-09",
+     "year": "2026"
+    },
+    {
+     "value": "Fill up and eat in Naran; carry water and snacks",
+     "quote": "Fill up and eat in Naran, and carry water and snacks.",
+     "source_type": "blog",
+     "published": "2026-09",
+     "year": "2026"
+    }
+   ]
+  },
+  "safety": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Altitude: if bad headache, nausea or dizziness, drive back down",
+     "quote": "if anyone gets a bad headache, nausea or dizziness, drive back down",
+     "source_type": "blog",
+     "published": "2026-09",
+     "year": "2026"
+    },
+    {
+     "value": "Avoid trekking alone; follow local advice",
+     "quote": "Travellers should avoid trekking alone and should follow local advice regarding weather, route conditions and safety.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "highlights": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Meadows with herds and snow peaks behind",
+     "quote": "photographs of the meadows with the herds and the snow peaks behind",
+     "source_type": "blog",
+     "published": "2026-09",
+     "year": "2026"
+    },
+    {
+     "value": "Gujar herders summer here with livestock",
+     "quote": "In summer Gujar herders camp here with their livestock",
+     "source_type": "blog",
+     "published": "2026-09",
+     "year": "2026"
+    },
+    {
+     "value": "Malika Parbat among the surrounding snow-capped mountains",
+     "quote": "The meadows are surrounded by snow-capped mountains, including the Malika Parbat",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Dharamsar and Sambaksar lakes nearby",
+     "quote": "Nearby the meadows, are the Dharamsar and Sambaksar lakes.",
+     "source_type": "wiki_osm",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "connectivity": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Burawai (before Lulusar and Gittidas) is the last reliable phone signal point before the pass",
+     "quote": "Burawai is the last reliable phone signal point before the pass.",
+     "source_type": "operator",
+     "published": "2026",
+     "year": "2026"
+    },
+    {
+     "value": "Mobile connectivity may be limited",
+     "quote": "Mobile connectivity and other facilities may be limited in remote areas.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  }
+ },
+ "relations": [
+  {
+   "type": "part_of",
+   "target": "Kaghan Valley",
+   "detail": "upper part, before Babusar Top",
+   "quote": "a meadow at an elevation of 3,678 metres (12,067 ft) in the upper part prior to Babusar Top"
+  },
+  {
+   "type": "on_route",
+   "target": "Lulusar Lake",
+   "detail": "Gittidas is beyond Lulusar Lake on the road to the pass",
+   "quote": "Driving up from Naran you pass Batakundi, Burawai, Jalkhad (about 39 km from Naran) and Besal, then Lulusar Lake at about 50 km."
+  },
+  {
+   "type": "on_route",
+   "target": "Jalkhad",
+   "detail": "about 39 km from Naran",
+   "quote": "Jalkhad (about 39 km from Naran)"
+  },
+  {
+   "type": "on_route",
+   "target": "Besal",
+   "detail": "passed on the drive from Naran",
+   "quote": "Besal, then Lulusar Lake at about 50 km."
+  },
+  {
+   "type": "reached_via",
+   "target": "Naran",
+   "detail": "usual base; Gittidas is about 50 to 66 km up the road",
+   "quote": "It lies between Lulusar Lake, about 50 km from Naran, and Babusar Top, about 66 km."
+  },
+  {
+   "type": "road_head",
+   "target": "Besal",
+   "detail": "commonly used start of the trek",
+   "quote": "Besal is commonly used as the starting point for the trek"
+  },
+  {
+   "type": "near",
+   "target": "Dharamsar Lake and Sambaksar Lake",
+   "detail": "lakes near the meadows",
+   "quote": "Nearby the meadows, are the Dharamsar and Sambaksar lakes."
+  },
+  {
+   "type": "on_route",
+   "target": "Chilas",
+   "detail": "beyond Babusar Top the road descends to Chilas",
+   "quote": "Beyond Babusar, the road descends to Chilas on the Karakoram Highway"
+  },
+  {
+   "type": "visible_from",
+   "target": "Malika Parbat",
+   "detail": "among the snow-capped mountains around the meadows",
+   "quote": "The meadows are surrounded by snow-capped mountains, including the Malika Parbat"
+  }
+ ],
+ "conflicts": [
+  {
+   "field": "elevation",
+   "values": [
+    "3,678 m (Explore Pakistan, Pakistan Traveler, Wikipedia)",
+    "around 3,600 metres (Pakistan Traveler intro)"
+   ]
+  },
+  {
+   "field": "distance_time",
+   "values": [
+    "Babusar Top about 66 km from Naran (Explore Pakistan)",
+    "Naran to Babusar Top about 75 km (Belmont)"
+   ]
+  }
+ ]
+}

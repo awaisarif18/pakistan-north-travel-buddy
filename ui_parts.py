@@ -12,7 +12,7 @@ import streamlit as st
 import geo
 from weather import describe
 
-LABEL = r"(?:PDF pages? \d+(?:-\d+)?|Live · [^;\]]+)"
+LABEL = r"(?:PDF pages? \d+(?:-\d+)?|Live · [^;\]]+|Field notes · [^;\]]+)"
 CITATION_BLOCK = re.compile(rf"\s*\[({LABEL}(?:; {LABEL})*)\]")
 KIND_ICON = {"fuel": "⛽", "stay": "🛏️", "food": "🍽️", "sight": "🏛️", "nature": "🌲", "place": "📍"}
 STEP = {"prepare_question": "Searching the guide…", "rewrite_question": "Searching the guide…",

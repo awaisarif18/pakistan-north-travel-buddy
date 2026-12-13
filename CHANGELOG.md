@@ -1,5 +1,30 @@
 # Changelog
 
+## v1.6.0 - Field notes: verified knowledge beside the guide
+
+- Add field notes for 11 places the guide covers thinly or not at all (Rush Peak, Rainbow Bridge, Thagas Track,
+  Marsour Rock, Maheen Lake, Gittidas Meadows, Ladai Peak, Beshai Meadow, Zamalo Lake, Three Junction Point,
+  Kini Chiish). Answers cite them as "Field notes · <place>"; no web links appear in the app.
+- Keep the guide's retrieval unchanged:
+  - field notes use their own index and are added after the guide passages (chat: at most 2; planner: 3 slots after
+    the 12 guide passages);
+  - a field note is added only when the question names its place or area, or is a very close match.
+- Area tree: a question about Hunza can reach places in both Central Hunza and Gojal.
+- Pipeline and gates: research check (`tools/verify_research.py`), coverage audit (`tools/coverage_audit.py`), grounded
+  passage writing (`tools/build_field_notes.py`) and a retrieval regression gate (`tools/retrieval_regression.py`).
+  See [field notes](docs/FIELD_NOTES.md).
+- Map pins for 49 more places (150 in `places.json`), each either supplied by the owner (Google Maps links, plus codes,
+  coordinates) or agreed by two sources (Wikipedia, OpenStreetMap/Geoapify, research quotes). Every point is checked
+  against its region and the terrain height (Open-Meteo); points that fail are held back, and Kund Bangla's old point is
+  corrected. Other spellings (Hareen/Hiraan Bhaag, Paloga, Gujjar Sar, Zain Pass) reach the same pin.
+- Coverage audit: regions corrected for places described in another chapter (Askole, Arandu, Concordia, Dasu,
+  Lohigal and Thallo passes, Gujjar Sar Pass and others); Jag Banda merged into Jahaz Banda; Neel Fairy Lake (Haveli)
+  kept apart from Fairy Meadows.
+- Research tooling for the next batch: `tools/place_coords.py`, `tools/owner_coords.py`, `tools/merge_coords.py`,
+  `tools/coords_todo.py`; research briefs now ask for trek waypoints with coordinates and approved-operator packages
+  (Apricot Tours). Lists for review: [coordinates](docs/PLACE_COORDINATES.md),
+  [coordinates still needed](docs/COORDINATES_TODO.md), [Pakistan Traveler articles](docs/PAKISTANTRAVELER_ARTICLES.md).
+
 ## v1.5.1 - Guide places, routes to the road head and trail, animated 3D maps
 
 - Add 101 guide places (`places.json`, built by `tools/build_places.py`): checked points, elevations, spelling

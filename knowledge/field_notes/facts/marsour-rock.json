@@ -1,0 +1,278 @@
+{
+ "slug": "marsour-rock",
+ "place": "Marsour Rock",
+ "kind": "trek",
+ "aliases": [
+  "Marsour Rock",
+  "Marsoor Rock",
+  "Masroor Rock",
+  "Masrur Rock",
+  "Marsur Rock",
+  "Mansoor Rock",
+  "Mansur Rock"
+ ],
+ "areas": [
+  "Skardu"
+ ],
+ "region": "2 Skardu–Baltistan",
+ "fields": {
+  "access": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "day walk from Hussainabad village, just beyond Skardu on the Khaplu road",
+     "quote": "a charming settlement just beyond Skardu on the road to Khaplu in Gilgit-Baltistan, Pakistan.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "drive from Skardu to Hussainabad trail start",
+     "quote": "Drive from Skardu to the start of the trail at the Hussainabad Village.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "distance_time": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "30 to 45 minutes drive Skardu to Hussainabad",
+     "quote": "The travel from Skardu to Hussainabad takes about 30 to 45 minutes.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "trailhead about 11 km from Skardu",
+     "quote": "Located roughly 11 km outside of town, getting to the trailhead itself is an adventure.",
+     "source_type": "blog",
+     "published": "2026-04",
+     "year": "2026"
+    },
+    {
+     "value": "5-6 km from village to the rock",
+     "quote": "The distance from the village to the Masrur Rock Skardu is around 5-6 km.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "road_vehicle": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "steep switchbacks; jeep fine, maybe even a sedan; motorbike struggled",
+     "quote": "This shouldn't be a problem if you're in a Jeep, or maybe even a normal sedan.",
+     "source_type": "blog",
+     "published": "2026-04",
+     "year": "2026"
+    },
+    {
+     "value": "road gets rougher towards the end",
+     "quote": "As you proceed, the road gets rougher, with the steep ascent bringing you closer",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "season": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "May to October",
+     "quote": "The best time to visit Masrur Rock Skardu is from May to October, when the trail is clear of the snow.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "all seasons",
+     "quote": "All seasons are considered good for the Masroor Rock Hike.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "elevation": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "~3,700 m+",
+     "quote": "~3,700m+ from the edge of the Masrur Rock.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "3,600 m",
+     "quote": "The final destination, meanwhile, rises up to 3600 m above sea level.",
+     "source_type": "blog",
+     "published": "2026-04",
+     "year": "2026"
+    }
+   ]
+  },
+  "trek_duration": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "3-4 hours to the rock",
+     "quote": "It takes around 3-4 hours to reach the tip of the Masrur Rock.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "4 hours round trip incl. rest",
+     "quote": "the full roundtrip hike, including rest time at the top, took me 4 hours",
+     "source_type": "blog",
+     "published": "2026-04",
+     "year": "2026"
+    }
+   ]
+  },
+  "difficulty": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "moderate to strenuous, unmarked trail",
+     "quote": "it could either be considered moderate or strenuous, depending on how experienced a hiker you are",
+     "source_type": "blog",
+     "published": "2026-04",
+     "year": "2026"
+    },
+    {
+     "value": "moderately difficult",
+     "quote": "This moderately difficult trek provides stunning views of lush meadows, steep mountains",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "accommodation": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "hotels in Skardu from budget to luxury",
+     "quote": "Skardu has plenty of hotel options to choose from.",
+     "source_type": "blog",
+     "published": "2026-04",
+     "year": "2026"
+    }
+   ]
+  },
+  "safety": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "caution on steeper slopes on descent",
+     "quote": "The descent is simpler, but be cautious on the steeper slopes.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "no trail markers",
+     "quote": "there are no signs or trail markers along the trail",
+     "source_type": "blog",
+     "published": "2026-04",
+     "year": "2026"
+    }
+   ]
+  },
+  "highlights": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "panorama of Skardu city, Indus, Kharpocho Fort",
+     "quote": "Offering a jaw-dropping panoramic view of Skardu City, the mighty Indus River, Kharpocho Fort,",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "guide_operator": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "local guide highly recommended",
+     "quote": "It is highly recommended to hire a local guide, as there may be different paths leading uphills.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "connectivity": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "foreign-network Pakistani SIMs may not work in Skardu; SCOM SIMs available",
+     "quote": "even if you already have a Pakistani SIM card, it's probably not going to work in Skardu.",
+     "source_type": "blog",
+     "published": "2026-04",
+     "year": "2026"
+    }
+   ]
+  }
+ },
+ "relations": [
+  {
+   "type": "reached_via",
+   "target": "Skardu",
+   "detail": "30-45 min drive to Hussainabad",
+   "quote": "The travel from Skardu to Hussainabad takes about 30 to 45 minutes."
+  },
+  {
+   "type": "road_head",
+   "target": "Hussainabad village",
+   "detail": "trail start",
+   "quote": "Drive from Skardu to the start of the trail at the Hussainabad Village."
+  },
+  {
+   "type": "visible_from",
+   "target": "Skardu City, Indus River, Kharpocho Fort",
+   "detail": "seen from the rock",
+   "quote": "Offering a jaw-dropping panoramic view of Skardu City, the mighty Indus River, Kharpocho Fort,"
+  }
+ ],
+ "conflicts": [
+  {
+   "field": "elevation",
+   "values": [
+    "~3,700 m+ (naturehikepakistan)",
+    "3,600 m (sailingstonetravel)"
+   ]
+  },
+  {
+   "field": "trek_duration",
+   "values": [
+    "3-4 hours (naturehikepakistan)",
+    "4 hours round trip (sailingstonetravel)",
+    "2 hours up (rexby)"
+   ]
+  },
+  {
+   "field": "season",
+   "values": [
+    "May to October",
+    "all seasons"
+   ]
+  },
+  {
+   "field": "distance_time",
+   "values": [
+    "trailhead 11 km from Skardu (blog)",
+    "5-6 km from village to rock (operator)"
+   ]
+  }
+ ]
+}

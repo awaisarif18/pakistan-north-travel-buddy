@@ -1,0 +1,125 @@
+{
+ "slug": "three-junction-point",
+ "place": "Three Junction Point",
+ "kind": "sight",
+ "aliases": [
+  "Three Junction Point",
+  "3 Junction Point",
+  "Junction Point",
+  "junction of three mountain ranges",
+  "junction of the three mountain ranges",
+  "three mountain ranges meet"
+ ],
+ "areas": [
+  "Gilgit and the KKH junction"
+ ],
+ "region": "4 Gilgit–Naltar–Kohistan",
+ "fields": {
+  "access": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "close to Jaglote town, on the KKH",
+     "quote": "located close to Jaglote town",
+     "source_type": "news",
+     "published": "2016-10",
+     "year": "2016"
+    },
+    {
+     "value": "a viewing point at the confluence; place is a small village",
+     "quote": "a small little nondescript Village around 40 kms from Gilgit town",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "distance_time": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "about 45 km from Gilgit",
+     "quote": "Situated nearly 45 kilometres from Gilgit",
+     "source_type": "news",
+     "published": "2012-05",
+     "year": "2012"
+    },
+    {
+     "value": "45 km southeast of Gilgit on the KKH (Jaglot town)",
+     "quote": "It is situated 45 kilometres (28 mi) southeast of the regional capital city of Gilgit on the Karakoram Highway.",
+     "source_type": "wiki_osm",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "about 40 km from Gilgit",
+     "quote": "about 40 kilometres from Gilgit.",
+     "source_type": "news",
+     "published": "2016-10",
+     "year": "2016"
+    }
+   ]
+  },
+  "highlights": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "view of the three ranges; Gilgit and Indus meet",
+     "quote": "where the mighty Indus meets the Gilgit River",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Himalaya, Karakoram and Hindu Kush junction",
+     "quote": "The town is situated at the junction of three major mountain ranges: the Karakoram, the Hindu Kush and the Himalayas.",
+     "source_type": "wiki_osm",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "sightseeing structure and wall painting at the site",
+     "quote": "the small structure constructed for sightseeing",
+     "source_type": "news",
+     "published": "2016-10",
+     "year": "2016"
+    }
+   ]
+  }
+ },
+ "relations": [
+  {
+   "type": "part_of",
+   "target": "Gilgit District",
+   "detail": "Jaglot town is in Gilgit District",
+   "quote": "is a town located in the Gilgit District of Gilgit-Baltistan region in Pakistan."
+  },
+  {
+   "type": "on_route",
+   "target": "Karakoram Highway",
+   "detail": "Jaglot is on the KKH",
+   "quote": "45 kilometres (28 mi) southeast of the regional capital city of Gilgit on the Karakoram Highway."
+  },
+  {
+   "type": "near",
+   "target": "Gilgit-Indus confluence",
+   "detail": "confluence located nearby",
+   "quote": "The confluence of the Gilgit and Indus rivers is also located nearby."
+  },
+  {
+   "type": "near",
+   "target": "Gilgit",
+   "detail": "about 45 km",
+   "quote": "Situated nearly 45 kilometres from Gilgit"
+  }
+ ],
+ "conflicts": [
+  {
+   "field": "distance_time",
+   "values": [
+    "45 km from Gilgit (Wikipedia, Tribune 2012)",
+    "40 km from Gilgit (Tribune 2016, travelthehimalayas)"
+   ]
+  }
+ ]
+}

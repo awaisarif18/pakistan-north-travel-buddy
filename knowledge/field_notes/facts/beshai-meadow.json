@@ -1,0 +1,135 @@
+{
+ "slug": "beshai-meadow",
+ "place": "Beshai Meadow",
+ "kind": "trek",
+ "aliases": [
+  "Beshai",
+  "Beeshai",
+  "Bashai Meadow"
+ ],
+ "areas": [
+  "Kalam and Upper Swat",
+  "Swat"
+ ],
+ "region": "6 Swat–Kalam–Kumrat–Dir",
+ "fields": {
+  "access": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Trek from Jag Banal, or on foot from Kalam Bazaar",
+     "quote": "Trek from Jag Banal (1-2 hours) or 5 hours on foot from Kalam Bazaar.",
+     "source_type": "blog",
+     "published": "2025-04",
+     "year": "2025"
+    },
+    {
+     "value": "Operator offers optional trek to Beshai Meadows from Kalam",
+     "quote": "Take advantage of the opportunity to trek to Beshai Meadows for a fully immersive experience.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "distance_time": {
+   "trust": "single",
+   "facts": [
+    {
+     "value": "5 hours on foot from Kalam; 3 hours if you drive to Bayun first",
+     "quote": "It’s a bit tough, 5 hours on foot from Kalam or 3 hours if you drive to Bayun first.",
+     "source_type": "blog",
+     "published": "2025-04",
+     "year": "2025"
+    }
+   ]
+  },
+  "road_vehicle": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Drive to Bayun first to shorten the walk; no road to the meadow itself",
+     "quote": "It’s a bit tough, 5 hours on foot from Kalam or 3 hours if you drive to Bayun first.",
+     "source_type": "blog",
+     "published": "2025-04",
+     "year": "2025"
+    }
+   ]
+  },
+  "trek_duration": {
+   "trust": "single",
+   "facts": [
+    {
+     "value": "1-2 hours from Jag Banal; 5 hours from Kalam Bazaar",
+     "quote": "Trek from Jag Banal (1-2 hours) or 5 hours on foot from Kalam Bazaar.",
+     "source_type": "blog",
+     "published": "2025-04",
+     "year": "2025"
+    }
+   ]
+  },
+  "difficulty": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "A bit tough",
+     "quote": "It’s a bit tough, 5 hours on foot from Kalam or 3 hours if you drive to Bayun first.",
+     "source_type": "blog",
+     "published": "2025-04",
+     "year": "2025"
+    }
+   ]
+  },
+  "safety": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Steep trek; not for beginners or kids",
+     "quote": "Stick to main paths and avoid steep treks like Beeshai if you’re new or with kids.",
+     "source_type": "blog",
+     "published": "2025-04",
+     "year": "2025"
+    }
+   ]
+  },
+  "highlights": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Pasture below the Chamareen peaks with wildflowers",
+     "quote": "Trek from Jag Banal to Beeshai Meadows, a gorgeous pasture below the Chamareen peaks.",
+     "source_type": "blog",
+     "published": "2025-04",
+     "year": "2025"
+    }
+   ]
+  }
+ },
+ "relations": [
+  {
+   "type": "part_of",
+   "target": "Kalam Valley",
+   "detail": "listed among Kalam attractions",
+   "quote": "Trek from Jag Banal to Beeshai Meadows, a gorgeous pasture below the Chamareen peaks."
+  },
+  {
+   "type": "reached_via",
+   "target": "Jag Banal",
+   "detail": "1-2 hour trek from Jag Banal",
+   "quote": "Trek from Jag Banal (1-2 hours) or 5 hours on foot from Kalam Bazaar."
+  },
+  {
+   "type": "road_head",
+   "target": "Bayun",
+   "detail": "drive to Bayun first to cut the walk to 3 hours",
+   "quote": "It’s a bit tough, 5 hours on foot from Kalam or 3 hours if you drive to Bayun first."
+  },
+  {
+   "type": "visible_from",
+   "target": "Chamareen peaks",
+   "detail": "meadow lies below these peaks",
+   "quote": "Trek from Jag Banal to Beeshai Meadows, a gorgeous pasture below the Chamareen peaks."
+  }
+ ],
+ "conflicts": []
+}

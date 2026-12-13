@@ -1,0 +1,335 @@
+{
+ "slug": "thagas-track",
+ "place": "Thagas Track (Death Track)",
+ "kind": "trek",
+ "aliases": [
+  "Thagas Track",
+  "Thagas Death Track",
+  "Death Track",
+  "Sarfa Lam",
+  "Sarfa-Lam"
+ ],
+ "areas": [
+  "Khaplu and Ghanche"
+ ],
+ "region": "2 Skardu–Baltistan",
+ "fields": {
+  "access": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Thagas village is 32 km from Khaplu and about 147 km from Skardu; trek starts at Thagas",
+     "quote": "Approximately 4 hours from Skardu 147Km & From Khaplu it 32Km",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Located 32 km east of Khaplu",
+     "quote": "Located just 32 kilometers east of Khaplu in the Ghanche District",
+     "source_type": "operator",
+     "published": "2025-04",
+     "year": "2025"
+    },
+    {
+     "value": "Base yourself in Khaplu",
+     "quote": "plan on basing yourself in the town of Khaplu",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "distance_time": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "About 5 hours from Skardu by jeep",
+     "quote": "which is about a 5-hour jeep drive from Skardu",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "About 4 hours from Skardu",
+     "quote": "Approximately 4 hours from Skardu 147Km & From Khaplu it 32Km",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "road_vehicle": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Operator describes the Skardu-Thagas transfer as a jeep drive",
+     "quote": "which is about a 5-hour jeep drive from Skardu",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "A bridge on the route may add detour time",
+     "quote": "at least one bridge on the route may add detour time depending on when you're traveling",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "season": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "May to October; avoid mid-July to mid-August (monsoon)",
+     "quote": "the best time to visit is between the months of May to October",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "June to November",
+     "quote": "The ideal time to hike the Death Track (Sarfa-Lam) is from June to November.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "elevation": {
+   "trust": "single",
+   "facts": [
+    {
+     "value": "approx. 3,000 to 3,400 m",
+     "quote": "This unique track is approximately 3,000 to 3,400 meters above sea level.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "trek_duration": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "1 to 3 hours approx (trek along the Sarfa Lam)",
+     "quote": "Drive to Thagas Valley, begin trek along the Sarfa Lam (1 to3 hours approx)",
+     "source_type": "operator",
+     "published": "2025-04",
+     "year": "2025"
+    },
+    {
+     "value": "basecamp is a one-day hike from Thagas (longer trek)",
+     "quote": "The basecamp is a one-day hike from Thagas village.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "difficulty": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "not technical but physically demanding",
+     "quote": "It is not technical — don't expect a scramble — but relentless in the heat.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "moderately difficult",
+     "quote": "The trek is considered moderately difficult",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "accommodation": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Alpine Resort (Khaplu)",
+     "quote": "staying at the Alpine Resort",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "No campsites or shelters on the Sarfa Lam route",
+     "quote": "lacks established campsites, teahouses, or emergency shelters.",
+     "source_type": "operator",
+     "published": "2025-04",
+     "year": "2025"
+    }
+   ]
+  },
+  "cost": {
+   "trust": "single",
+   "facts": [
+    {
+     "value": "PKR 8,000 for driver-guide and car for a full day, fuel included (blog says trip was July 2026)",
+     "quote": "He charged us 8,000 rupees to hire him and the car (including gas) for a full day of driving.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Hike itself free",
+     "quote": "The Sarfa Lam Death Track hike is completely free.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "fuel_supplies": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Small tuck shop in Thagas (drinks/snacks implied)",
+     "quote": "You can pick some up at a tuck shop in Thagas",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "permits": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "No special permit for Haldi Cones area; police escort mentioned as mandatory for American and Chinese tourists (blog)",
+     "quote": "Haldi Cones is a free zone, so no special permit is required to visit",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Police escort mandatory for some nationalities (blog)",
+     "quote": "it was mandatory for American and Chinese tourists",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  },
+  "safety": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Narrow cliff-edge path; fatal falls possible",
+     "quote": "Even the slightest lapse in focus could be fatal.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Not for solo trekkers",
+     "quote": "The Sarfa Lam is not recommended for solo trekkers or those without high-altitude experience.",
+     "source_type": "operator",
+     "published": "2025-04",
+     "year": "2025"
+    }
+   ]
+  },
+  "highlights": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Hand-built path, in places only a few inches wide",
+     "quote": "At its narrowest, the path is only a few inches wide.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Sarfaranga Cold Desert views",
+     "quote": "Experience the breathtaking views of the Sarfaranga Cold Desert.",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Saltoro River views",
+     "quote": "Saltoro River Views: The trek provides stunning vistas of the river and surrounding peaks, perfect for photography.",
+     "source_type": "operator",
+     "published": "2025-04",
+     "year": "2025"
+    }
+   ]
+  },
+  "guide_operator": {
+   "trust": "confirmed",
+   "facts": [
+    {
+     "value": "Local guide highly recommended",
+     "quote": "it is highly recommended to hire an expert local guide for safety",
+     "source_type": "operator",
+     "published": "unknown",
+     "year": "unkn"
+    },
+    {
+     "value": "Arrange via accommodation in Khaplu",
+     "quote": "Ask at your accommodation in Khaplu.",
+     "source_type": "blog",
+     "published": "unknown",
+     "year": "unkn"
+    }
+   ]
+  }
+ },
+ "relations": [
+  {
+   "type": "part_of",
+   "target": "Ghanche District",
+   "detail": "district containing the track",
+   "quote": "located in District Ghanche, Gilgit-Baltistan, Pakistan"
+  },
+  {
+   "type": "reached_via",
+   "target": "Khaplu",
+   "detail": "base town, 32 km west of Thagas",
+   "quote": "Approximately 4 hours from Skardu 147Km & From Khaplu it 32Km"
+  },
+  {
+   "type": "near",
+   "target": "Haldi Cones",
+   "detail": "free zone, no permit needed (per operator)",
+   "quote": "Haldi Cones is a free zone, so no special permit is required to visit"
+  },
+  {
+   "type": "near",
+   "target": "Shah-e-Hamadan Mosque",
+   "detail": "historic site near the Sarfa Lam route",
+   "quote": "Shah-e-Hamadan Mosque: A historic site linked to the spread of Islam in Baltistan, located near the Sarfa Lam route."
+  }
+ ],
+ "conflicts": [
+  {
+   "field": "season",
+   "values": [
+    "May to October (partyingtraveler)",
+    "June to November (transkarakoram)"
+   ]
+  },
+  {
+   "field": "distance_time",
+   "values": [
+    "1h15 from Khaplu (partyingtraveler)",
+    "4 hours from Skardu (skardutour)",
+    "5 hours from Skardu (transkarakoram)"
+   ]
+  },
+  {
+   "field": "trek_duration",
+   "values": [
+    "about 1 hour climb (blog)",
+    "1-3 hours (broadpeak)",
+    "basecamp one-day hike (transkarakoram, a longer trek)"
+   ]
+  }
+ ]
+}

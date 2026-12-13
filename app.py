@@ -11,7 +11,7 @@ import streamlit as st
 
 import runtime_bootstrap
 
-RUNTIME_VERSION = "1.5.1"  # Must equal workflow.RUNTIME_VERSION.
+RUNTIME_VERSION = "1.6.0"  # Must equal workflow.RUNTIME_VERSION.
 if not hasattr(runtime_bootstrap, "refresh_stale_modules"):
     importlib.reload(runtime_bootstrap)  # A hot update can leave the previous bootstrap cached too.
 from runtime_bootstrap import discard_legacy_conversation, refresh_legacy_runtime, refresh_stale_modules
@@ -20,6 +20,7 @@ refresh_legacy_runtime(st.cache_resource.clear)
 MODULES_REFRESHED = refresh_stale_modules(RUNTIME_VERSION)
 
 import feedback
+import field_notes
 import metrics
 import usage_stats
 from recommendations import load_catalog
@@ -49,7 +50,9 @@ EXAMPLES = [
 @st.cache_resource
 def resources():
     # Only stateless clients are shared; each session owns its graph/checkpointer.
-    return open_retriever(mode=os.getenv("RETRIEVAL_MODE", "dense"), chat_evidence=True), chat_model(), chat_model(rewrite=True)
+    # Field notes are appended after the guide passages; the guide ranking itself is unchanged.
+    guide = open_retriever(mode=os.getenv("RETRIEVAL_MODE", "dense"), chat_evidence=True)
+    return field_notes.wrap(guide, limit=field_notes.CHAT_LIMIT), chat_model(), chat_model(rewrite=True)
 
 
 @st.cache_resource

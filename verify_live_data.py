@@ -100,7 +100,8 @@ def gazetteer_checks():
     # Guide places from places.json: points, road heads and no-lookup names.
     assert geo.locate("Kundol Lake")["name"] == "Kandol Lake" and geo.road_point(geo.point("Kandol Lake"))["name"] == "Utror"
     assert geo.road_point(geo.point("Rush Lake"))["name"] == "Hopar" and geo.weather_point(geo.point("Laila Peak"))["name"] == "Hushe"
-    assert geo.locate("Sheesha Lake") is None  # Known name without a reliable point: no lookup, no wrong pin.
+    assert geo.locate("Monday Lake") is None  # Known name without a reliable point: no lookup, no wrong pin.
+    assert geo.locate("Sheesha Lake")["name"] == "Sheesha Lake"  # Owner-supplied point (v1.6), not Sheosar Lake.
     with patch("live_data._open", side_effect=fake_open):
         reset()
         assert geo.locate("Hunza")["name"] == "Karimabad" and not CALLS  # Gazetteer: no network.
