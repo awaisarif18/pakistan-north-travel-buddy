@@ -1,0 +1,357 @@
+{
+ "note": "Coordinates supplied by the project owner on 2026-12-13 (Google Maps links, plus codes, decimal degrees, and tables). ref = a nearby point used only to recover short plus codes.",
+ "places": [
+  {
+   "place": "Baldiyat Meadows",
+   "raw": "36.3350° N, 74.8100° E"
+  },
+  {
+   "place": "Buskochi Top",
+   "raw": "8V79+MJC",
+   "ref": [
+    36.4658,
+    74.8943
+   ]
+  },
+  {
+   "place": "Kini Chiish (Black Mountain)",
+   "raw": "36.2800° N, 74.5150° E"
+  },
+  {
+   "place": "Miacher Kho Meadows",
+   "raw": "6HHH+7XW",
+   "ref": [
+    36.24,
+    74.72
+   ]
+  },
+  {
+   "place": "Rainbow Bridge",
+   "raw": "https://share.google/MySFjuYLUtexLwDnK"
+  },
+  {
+   "place": "Sheerin Maidon Lake",
+   "raw": "36.6050° N, 74.5150° E"
+  },
+  {
+   "place": "Sheesha Lake",
+   "raw": "36.2314° N, 74.1066° E"
+  },
+  {
+   "place": "Turgil Meadows",
+   "raw": "45QH+R5",
+   "ref": [
+    36.337,
+    74.043
+   ]
+  },
+  {
+   "place": "Bari La Lake",
+   "raw": "8J6QWM7X+HV"
+  },
+  {
+   "place": "Hiran Bhaag Meadows",
+   "raw": "35.5697° N, 75.1022° E"
+  },
+  {
+   "place": "Lohigal Pass",
+   "raw": "35.8641° N, 72.1401° E"
+  },
+  {
+   "place": "Monday Lake",
+   "raw": "",
+   "note": "owner: no location"
+  },
+  {
+   "place": "Shagarthang",
+   "raw": "35.3304° N, 75.3421° E"
+  },
+  {
+   "place": "Shatung Pass",
+   "raw": "35.1650° N, 75.3900° E"
+  },
+  {
+   "place": "Thagas Track",
+   "raw": "6FC8+G74",
+   "ref": [
+    35.1635,
+    76.3442
+   ],
+   "link": "https://share.google/pZwh0UQVn6y9pRLdw"
+  },
+  {
+   "place": "Thallo Pass",
+   "raw": "35.8750° N, 72.3450° E"
+  },
+  {
+   "place": "Nanga Parbat Base Camp",
+   "raw": "35.3025° N, 74.5910° E",
+   "note": "Raikot Base Camp (north face), owner table ~3,967 m",
+   "elevation": 3967
+  },
+  {
+   "place": "Herligkoffer Base Camp",
+   "raw": "35.2070° N, 74.6420° E",
+   "note": "owner table ~3,550 m",
+   "elevation": 3550
+  },
+  {
+   "place": "Haramosh",
+   "raw": "35.8406° N, 74.8976° E",
+   "note": "Haramosh Peak, owner table 7,409 m",
+   "elevation": 7409
+  },
+  {
+   "place": "Kutwal Lake",
+   "raw": "35.8936° N, 74.8867° E",
+   "note": "owner table ~3,300 m",
+   "elevation": 3300
+  },
+  {
+   "place": "Sassi",
+   "raw": "35.8676° N, 74.8387° E",
+   "note": "owner table ~1,600 m",
+   "elevation": 1600,
+   "use": false,
+   "reason": "terrain 4,282 m at this point vs ~1,600 m village; the Geoapify village point (1,453 m terrain) is used"
+  },
+  {
+   "place": "Khun Meadows",
+   "raw": "35.9650° N, 74.7350° E"
+  },
+  {
+   "place": "Morro Meadows",
+   "raw": "35.1200° N, 73.1500° E",
+   "link": "https://share.google/LIdIZvSu3EhUlauAw"
+  },
+  {
+   "place": "Siran Valley",
+   "raw": "34.5586° N, 73.2478° E",
+   "note": "Jabori, main town of Siran Valley, owner table ~1,300 m",
+   "elevation": 1300
+  },
+  {
+   "place": "Manda Gucha",
+   "raw": "34.6330° N, 73.2850° E",
+   "note": "owner table ~1,800 m",
+   "elevation": 1800
+  },
+  {
+   "place": "Musa ka Musalla",
+   "raw": "34.6889° N, 73.3292° E",
+   "note": "owner table 4,080 m",
+   "elevation": 4080,
+   "use": false,
+   "reason": "terrain 2,403 m at this point vs 4,080 m summit; the Wikipedia/Geoapify summit point (4,060 m terrain) is used"
+  },
+  {
+   "place": "Gittidas Meadows",
+   "raw": "35.1122° N, 73.9744° E"
+  },
+  {
+   "place": "Maheen Lake",
+   "raw": "35.0198° N, 73.8068° E"
+  },
+  {
+   "place": "Manshi Top",
+   "raw": "34.7039° N, 73.4373° E"
+  },
+  {
+   "place": "Naran",
+   "raw": "34.9093° N, 73.6507° E"
+  },
+  {
+   "place": "Lake Saiful Muluk",
+   "raw": "34.8772° N, 73.6942° E"
+  },
+  {
+   "place": "Lulusar Lake",
+   "raw": "35.0803° N, 73.9267° E"
+  },
+  {
+   "place": "Neel Fairy Lake (Haveli)",
+   "raw": "X43F+7Q6",
+   "ref": [
+    33.88,
+    74.09
+   ],
+   "link": "https://share.google/4OX2KvJrWumfYS8Xv"
+  },
+  {
+   "place": "Siri Paye",
+   "raw": "34.6114° N, 73.4892° E"
+  },
+  {
+   "place": "Tiger Peak",
+   "raw": "WWJC+6X",
+   "ref": [
+    35.0,
+    73.88
+   ],
+   "note": "owner: Burawai"
+  },
+  {
+   "place": "Beshai Meadow",
+   "raw": "FJ5Q+9MF",
+   "ref": [
+    35.49,
+    72.58
+   ]
+  },
+  {
+   "place": "Chambergai Lake",
+   "raw": "35.3580° N, 72.3792° E"
+  },
+  {
+   "place": "Chukail Banda",
+   "raw": "35.3591° N, 72.6543° E",
+   "also": "9M85+6Q",
+   "ref": [
+    35.33,
+    72.6
+   ]
+  },
+  {
+   "place": "Gujjar Sar Pass",
+   "raw": "34.8650° N, 74.7650° E"
+  },
+  {
+   "place": "Malam Jabba",
+   "raw": "34.7993° N, 72.5714° E",
+   "link": "https://share.google/NifqMmiltarcXiCDL"
+  },
+  {
+   "place": "Mastij Lake",
+   "raw": "JH2X+RHG",
+   "ref": [
+    35.37,
+    72.42
+   ],
+   "link": "https://share.google/7l0Ei1gU85lnAVYvt"
+  },
+  {
+   "place": "Palogha",
+   "raw": "35.5880° N, 72.6620° E",
+   "link": "https://share.google/D04sVNjajnFOQHQR5"
+  },
+  {
+   "place": "Sarbanda Lake",
+   "raw": "35.2745° N, 72.5288° E",
+   "link": "https://share.google/lANUgpFiIOMdvck8J"
+  },
+  {
+   "place": "Swat",
+   "raw": "https://maps.app.goo.gl/dStYvMvaVV1DjzdYA"
+  },
+  {
+   "place": "Kalash Valleys",
+   "raw": "35.7167° N, 71.7833° E",
+   "note": "Ayun, gateway hub to the three valleys",
+   "link": "https://maps.app.goo.gl/G6GUScG8crHhhVBw8"
+  },
+  {
+   "place": "Bumburet",
+   "raw": "35.6950° N, 71.6650° E"
+  },
+  {
+   "place": "Rumbur",
+   "raw": "35.7550° N, 71.6900° E"
+  },
+  {
+   "place": "Birir",
+   "raw": "35.6450° N, 71.7550° E"
+  },
+  {
+   "place": "Zani Pass",
+   "raw": "36.3250° N, 72.1650° E"
+  },
+  {
+   "place": "Dagri Bangla",
+   "raw": "34.1390° N, 73.4210° E"
+  },
+  {
+   "place": "Lalazar Meadows (Naran)",
+   "raw": "34.9600° N, 73.7600° E",
+   "note": "owner point is the Naran meadows; the guide's Lalazar is Lalazar Park, Nathiagali"
+  },
+  {
+   "place": "Munro Trail",
+   "raw": "https://maps.app.goo.gl/anL7AWCKGMTK8jy37",
+   "accepted": "the owner's link is the trail's start point; Geoapify's 3.4 km away is another part of a 66 km trail"
+  },
+  {
+   "place": "Kund Bangla",
+   "raw": "34.5661° N, 73.2972° E",
+   "also": "H78W+CVM",
+   "ref": [
+    34.56,
+    73.29
+   ],
+   "elevation": 2250,
+   "accepted": "terrain 2,241 m matches the owner's ~2,250 m; the old places.json point (1,370 m) was wrong"
+  },
+  {
+   "place": "Mushkpuri",
+   "raw": "3C6H+HG",
+   "ref": [
+    34.0556,
+    73.4134
+   ],
+   "link": "https://maps.app.goo.gl/BwCo9HaEoEfNdTin6",
+   "accepted": "terrain 2,790 m matches the ~2,800 m summit; the research point was rounded to the arc-minute"
+  },
+  {
+   "place": "Ladai Peak (Ladi Peak)",
+   "raw": "34.8150° N, 73.2450° E"
+  },
+  {
+   "place": "Gojal",
+   "raw": "https://maps.app.goo.gl/ez42d9GqxEH6B3gh8",
+   "note": "link given next to the Hunza–Nagar–Gojal heading"
+  }
+ ],
+ "waypoints": [
+  {
+   "trek": "Fairy Meadows trek",
+   "name": "Nanga Parbat Base Camp (Raikot)",
+   "raw": "35.3025° N, 74.5910° E",
+   "elevation": 3967
+  },
+  {
+   "trek": "Diamir face",
+   "name": "Diamir Base Camp",
+   "raw": "35.2490° N, 74.5380° E",
+   "elevation": 4200
+  },
+  {
+   "trek": "Haramosh",
+   "name": "Haramosh La",
+   "raw": "35.9350° N, 75.0500° E"
+  },
+  {
+   "trek": "Musa ka Musalla",
+   "name": "Kandagali / Dhor Meadows",
+   "raw": "34.6550° N, 73.3100° E"
+  },
+  {
+   "trek": "Siran Valley",
+   "name": "Churko Top / Aranai",
+   "raw": "34.6150° N, 73.2100° E"
+  },
+  {
+   "trek": "Munro Trail",
+   "name": "Shaheed Pani / Nadi Bangla",
+   "raw": "34.6150° N, 73.3550° E"
+  },
+  {
+   "trek": "Munro Trail",
+   "name": "Naga Forest / Mali Meadows",
+   "raw": "34.6750° N, 73.3950° E"
+  },
+  {
+   "trek": "Munro Trail",
+   "name": "Kamal Ban Rest House",
+   "raw": "34.7450° N, 73.5150° E"
+  }
+ ]
+}

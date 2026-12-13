@@ -168,11 +168,30 @@ def main(folder):
     cache_dir = folder / "_pages"
     cache_dir.mkdir(exist_ok=True)
     rows = ca.audit()
-    results = []
+    results, catalogues = [], []
     for path in sorted(folder.glob("*.json")):
         if path.name == "verification.json":
             continue
         data = json.loads(path.read_text(encoding="utf-8"))
+        if "packages" in data and "place" not in data:  # An operator catalogue, not a place.
+            for pack in data["packages"]:
+                pack["check"], pack["check_note"] = check({**pack, "value": pack.get("price", "")}, cache_dir)
+            catalogues.append({"file": path.name, **data})
+            continue
+        # Coordinates, trek waypoints and approved-operator packages are checked like facts.
+        extras = []
+        for c in (data.get("identity") or {}).get("coord_sources") or []:
+            extras.append(("coordinate", c))
+        for wp in data.get("waypoints") or []:
+            extras.append(("waypoint", wp))
+        for op in data.get("operators") or []:
+            extras.append(("operator", op))
+        for label, item in extras:
+            if item.get("url") and item.get("quote"):
+                value = item.get("price", "") if label == "operator" else ""
+                item["check"], item["check_note"] = check({**item, "value": value}, cache_dir)
+            else:
+                item["check"], item["check_note"] = "no_source", ""
         fields = {}
         for field, facts in (data.get("facts") or {}).items():
             for f in facts:
@@ -193,14 +212,19 @@ def main(folder):
                         "guide_place": row["place"] if row else None, "identity": data.get("identity"),
                         "fields": fields, "relations": rels, "not_found": data.get("not_found", []),
                         "conflicts": data.get("conflicts", []), "notes": data.get("notes", ""),
+                        "waypoints": data.get("waypoints") or [], "operators": data.get("operators") or [],
+                        "depth": data.get("depth", "full"),
                         "coverage_guide": score(guide_cov), "coverage_research": score(research_cov),
                         "coverage_combined": score(guide_cov | research_cov),
                         "still_missing": [f for f in applicable if f not in guide_cov | research_cov]})
     (folder / "verification.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
-    write_report(folder, results)
+    if catalogues:
+        (folder / "operators_verification.json").write_text(json.dumps(catalogues, ensure_ascii=False, indent=1),
+                                                            encoding="utf-8")
+    write_report(folder, results, catalogues)
 
 
-def write_report(folder, results):
+def write_report(folder, results, catalogues=()):
     all_items = [f for r in results for v in r["fields"].values() for f in v["facts"]] + \
                 [rel for r in results for rel in r["relations"]]
     counts = {k: sum(i["check"] == k for i in all_items) for k in
@@ -208,6 +232,17 @@ def write_report(folder, results):
     out = ["# Research verification", "",
            f"{len(results)} places, {len(all_items)} sourced items (facts and relations).", "",
            "| Check | Items |", "|---|---|"] + [f"| {k} | {v} |" for k, v in counts.items()]
+    extra = [(label, i) for r in results for label, key in (("coordinate source", None), ("waypoint", "waypoints"),
+                                                             ("Apricot package", "operators"))
+             for i in ((r.get("identity") or {}).get("coord_sources") or [] if key is None else r.get(key, []))]
+    extra += [("catalogue package", p) for c in catalogues for p in c.get("packages", [])]
+    if extra:
+        out += ["", "| Coordinates, waypoints, operators | verified | close | value_only | not_on_page | unreachable | no_source |",
+                "|---|---|---|---|---|---|---|"]
+        for label in dict.fromkeys(l for l, _ in extra):
+            items = [i for l, i in extra if l == label]
+            out.append(f"| {label} ({len(items)}) | " + " | ".join(str(sum(i.get('check') == k for i in items)) for k in
+                       ("verified", "close", "value_only", "not_on_page", "unreachable", "no_source")) + " |")
     out += ["", "## Coverage before and after", "",
             "| Place | Status | Kind | Guide | Research | Combined | Still missing |", "|---|---|---|---|---|---|---|"]
     for r in sorted(results, key=lambda r: r["coverage_combined"]):

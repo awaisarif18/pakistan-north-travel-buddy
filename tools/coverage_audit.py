@@ -97,7 +97,7 @@ PLACES = {
     "Machlu": ("town", ["Machlu Valley"]), "Hushe": ("valley", ["Hushe Valley", "Husha"]),
     "Charakusa Valley": ("trek", ["Charkusa Valley", "Charakusa Glacier", "Charkusa", "Link Sar", "K6", "K7"]),
     "Laila Peak": ("trek", ["Laila Peak Base Camp"]), "Masherbrum Base Camp": ("trek", ["Masherbrum"]),
-    "Kharmang": ("valley", ["Kharmang Valley"]), "Manthoka Waterfall": ("sight", ["Manthoka"]), "Khamosh Waterfall": ("sight", []),
+    "Kharmang": ("valley", ["Kharmang Valley"]), "Manthoka Waterfall": ("sight", ["Manthoka", "Mantoka", "Mantoka Waterfall"]), "Khamosh Waterfall": ("sight", []),
     "Sogha Lake": ("trek", []), "Kharfaq Lake": ("trek", []), "Thalle La": ("trek", ["Thallay La", "Thallee La", "Thalay Lake"]),
     "Crystal Lake": ("trek", []), "Blue Lake (Baltistan)": ("trek", ["Blue Lake"]), "Bilamik": ("town", []), "Rondu": ("valley", ["Dambudas", "Roundo"]),
     "Thorsay Meadows": ("trek", ["Thorsay"]), "Hiran Bhaag Meadows": ("trek", ["Hareen Bhaag Meadows", "Hiraan Bhaag Meadows"]),
@@ -127,7 +127,7 @@ PLACES = {
     "Muzaffarabad": ("town", []), "Neelum Valley": ("valley", ["Neelum"]), "Athmuqam": ("town", []), "Keran": ("town", []),
     "Sharda": ("town", []), "Kel": ("town", []), "Arang Kel": ("trek", []), "Taobat": ("town", []), "Ratti Gali": ("trek", ["Ratti Gali Lake", "Dowarian", "Ratto Gali"]),
     "Chitta Katta Lake": ("trek", ["Chitta Katta"]), "Shounter Valley": ("valley", ["Shounter"]), "Saral Lake": ("trek", ["Saral Pass"]),
-    "Bedori Peak": ("trek", []), "Rawalakot": ("town", []), "Leepa Valley": ("valley", ["Leepa"]), "Neel Fairy Meadows": ("trek", ["Neel Fairy Lake", "Haveli"]),
+    "Bedori Peak": ("trek", []), "Rawalakot": ("town", []), "Leepa Valley": ("valley", ["Leepa"]), "Neel Fairy Lake (Haveli)": ("trek", ["Neel Fairy Lake", "Neel Ferri", "Haveli"]),
     "Gujjar Sar Pass": ("trek", ["Gujjar Sar", "Gujjar Sar Lake", "Gunnar Sar Pass", "Gunnar Sar"]), "Damni Lake": ("trek", []),
     "Dhiman Lake": ("trek", ["Dhiman Lakes"]), "Dalia Lakes": ("trek", ["Dalia Lake"]), "Adhra Lake": ("trek", ["Adhra"]), "Arwa Lake": ("trek", []),
     # Region 6 Swat–Kalam–Kumrat–Dir
@@ -136,12 +136,12 @@ PLACES = {
     "Mahodand Lake": ("trek", ["Mahodand"]), "Palogha": ("town", ["Paloga"]), "Falaksar Peak": ("trek", ["Falak Sar", "Jaba", "Jabba"]),
     "Kandol Lake": ("trek", ["Kandol", "Kundol Lake"]), "Spin Khwar Lake": ("trek", ["Spinkhor"]), "Izmis Lake": ("trek", ["Izmis", "Ismis Banda"]),
     "Anakar Valley": ("trek", ["Anakar", "Ankar", "Blue Water Point"]), "Mastij Lake": ("trek", []), "Janshai Meadows": ("trek", ["Janshai"]),
-    "Daral Lake": ("trek", []), "Sarbanda Lake": ("trek", []), "Jag Banda": ("trek", []), "Chukail Banda": ("trek", []),
+    "Daral Lake": ("trek", []), "Sarbanda Lake": ("trek", []), "Chukail Banda": ("trek", []),
     "Gabin Jaba": ("trek", ["Gabin Jabba"]), "Lalkoo": ("town", []), "Matta": ("town", []), "Chambergai Lake": ("trek", ["Chambergai"]),
     "Mushroom Lake": ("trek", []), "Andrab Lake": ("trek", []), "Kooh Lake": ("trek", []), "Shahi Bagh": ("trek", []),
     "Kala Chashma": ("trek", []), "Zamalo Lake": ("trek", []), "Zaghi Chatt Lake": ("trek", []), "Shahzore Banda": ("trek", []),
     "Thallo Pass": ("trek", ["Thalo Pass"]), "Badgoi Pass": ("trek", []), "Kumrat Valley": ("valley", ["Kumrat"]), "Thal": ("town", []),
-    "Jahaz Banda": ("trek", ["Jahaz Banda Meadows", "Jahaz Banda Lake"]), "Katora Lake": ("trek", ["Katora"]),
+    "Jahaz Banda": ("trek", ["Jahaz Banda Meadows", "Jahaz Banda Lake", "Jag Banda", "Jaz Banda"]), "Katora Lake": ("trek", ["Katora"]),
     "Bashkargol Lake": ("trek", ["Bashkargol"]), "Kumrat Waterfall": ("sight", []), "Takki Banda": ("trek", ["Taki Banda", "Taki Top"]),
     "Dir": ("town", []), "Timergara": ("town", []), "Chakdara": ("town", []),
     # Region 7 Chitral & Kalash
@@ -149,7 +149,7 @@ PLACES = {
     "Birir": ("valley", []), "Booni": ("town", []), "Qaqlasht Meadows": ("trek", ["Qaqlasht"]), "Mastuj": ("town", []),
     "Shandur Pass": ("trek", ["Shandur", "Shandur Valley"]), "Sor Laspur": ("town", ["Laspur"]), "Golen Gol": ("valley", ["Golen"]),
     "Madaglasht": ("town", ["Shishi Gol"]), "Shishikoh Valley": ("valley", ["Shishikoh"]), "Turikho": ("valley", ["Rich Gol"]),
-    "Yarkhun": ("valley", ["Yarkhun Valley"]), "Broghil": ("valley", []), "Shah Jinali Pass": ("trek", []), "Thui Pass": ("trek", ["Thui An"]),
+    "Yarkhun": ("valley", ["Yarkhun Valley"]), "Broghil": ("valley", ["Broghil Valley", "Broghol", "Broghal"]), "Shah Jinali Pass": ("trek", []), "Thui Pass": ("trek", ["Thui An"]),
     "Yasin Valley": ("valley", ["Yasin"]), "Zani Pass": ("trek", ["Zain Pass"]), "Lohigal Pass": ("trek", ["Lohigal An", "Lohigal Gol"]),
     "Ghuchhar Sar": ("trek", ["Ghuchhar Sar An"]), "Golain Valley": ("valley", ["Golain", "Golain Junge"]), "Aghost Bar Glacier": ("trek", []),
     "Lowari Pass": ("trek", ["Lowari", "Lowari Top", "Lowari Tunnel"]), "Roghili An": ("trek", []), "Dok An": ("trek", []),
@@ -185,13 +185,28 @@ OWNER_LIST = set(NOT_IN_GUIDE) | {
     "Baldiyat Meadows", "Kharmang", "Boibar Valley", "Gujjar Sar Pass", "Deosai", "Shatung Pass", "Thallo Pass",
     "Laila Peak", "Masherbrum Base Camp", "Snow Lake", "Hispar Pass", "Rupal Valley", "Rush Lake", "Lohigal Pass",
     "Moses Peak", "Zani Pass", "Siran Valley", "Miranjani", "Chilinji Pass", "Gabin Jaba", "Daral Lake", "Golen Gol",
-    "Bashkargol Lake", "Zamalo Lake", "Jag Banda", "Shah Jinali Pass", "Thui Pass", "Mastij Lake", "Charakusa Valley",
+    "Bashkargol Lake", "Zamalo Lake", "Shah Jinali Pass", "Thui Pass", "Mastij Lake", "Charakusa Valley",
     "Hushe", "Hundarap Valley", "Khaplu", "Khukush Lake", "Miacher Kho Meadows", "Diran Peak", "Golden Peak", "Izmis Lake",
     "Patundas Meadows", "Sheerin Maidon Lake", "Batura Glacier", "Karimabad", "Altit Fort", "Naltar", "Attabad Lake",
     "Hussaini", "Khun Meadows", "Khaltoro Valley", "Takhto Lake", "Morro Meadows", "Palas Valley", "Hiran Bhaag Meadows",
     "Rondu", "Monday Lake", "Andrab Lake", "Lowari Pass", "Sheesha Lake", "Dagri Bangla", "Chukail Banda", "Lalazar",
     "Kharfaq Lake", "Turgil Meadows", "Tormik Meadows", "Qaqlasht Meadows", "Sogha Lake", "Crystal Lake",
-    "Neel Fairy Meadows", "Kandol Lake", "Chambergai Lake", "Sarbanda Lake", "Mushroom Lake", "Golain Valley",
+    "Neel Fairy Lake (Haveli)", "Kandol Lake", "Chambergai Lake", "Sarbanda Lake", "Mushroom Lake", "Golain Valley",
+}
+# Regions set by hand where the page-majority rule is wrong (a place described inside another region's chapter).
+REGION_OVERRIDE = {
+    "Arandu": "2 Skardu–Baltistan", "Askole": "2 Skardu–Baltistan", "Concordia and K2 Base Camp": "2 Skardu–Baltistan",
+    "Broad Peak": "2 Skardu–Baltistan", "Chogo Lungma Glacier": "2 Skardu–Baltistan", "Dasu": "4 Gilgit–Naltar–Kohistan",
+    "Leepa Valley": "5 Kaghan–Naran–Kashmir", "Neel Fairy Lake (Haveli)": "5 Kaghan–Naran–Kashmir",
+    "Mushkpuri": "8 Galliyat–Nathiagali", "Miranjani": "8 Galliyat–Nathiagali", "Broghil": "7 Chitral & Kalash",
+    "Altit Fort": "1 Hunza–Nagar–Gojal", "Baltit Fort": "1 Hunza–Nagar–Gojal", "Makra Peak": "5 Kaghan–Naran–Kashmir",
+    "Manshi Top": "5 Kaghan–Naran–Kashmir", "Hundarap Valley": "4 Gilgit–Naltar–Kohistan",
+    "Khukush Lake": "4 Gilgit–Naltar–Kohistan", "Mastuj": "7 Chitral & Kalash", "Kund Bangla": "5 Kaghan–Naran–Kashmir",
+    "Ganga Peak": "5 Kaghan–Naran–Kashmir", "Timergara": "6 Swat–Kalam–Kumrat–Dir",
+    "Musa ka Musalla": "5 Kaghan–Naran–Kashmir", "Shinkiari": "5 Kaghan–Naran–Kashmir",
+    "Manda Gucha": "5 Kaghan–Naran–Kashmir", "Malam Jabba": "6 Swat–Kalam–Kumrat–Dir",
+    "Gujjar Sar Pass": "3 Astore–Nanga Parbat–Fairy Meadows", "Siran Valley": "5 Kaghan–Naran–Kashmir",
+    "Munro Trail": "5 Kaghan–Naran–Kashmir", "Lohigal Pass": "7 Chitral & Kalash", "Thallo Pass": "7 Chitral & Kalash",
 }
 # Owner-list places in Indian-administered Kashmir: out of scope for this project.
 OUT_OF_SCOPE = ["Kausarnag Lake", "Satsar Mala Lakes", "Mount Harmukh", "Gulmarg", "Durinar Lakes", "Sarbal", "Sonamarg",
@@ -246,7 +261,8 @@ def audit():
         missing = [f for f in applicable if f not in covered]
         total = sum(FIELDS[f][1] for f in applicable)
         score = sum(FIELDS[f][1] for f in covered) / total
-        rows.append({"place": name, "kind": kind, "region": region_of(pages) if mentions else (fixed_region or region_of(pages)),
+        region = REGION_OVERRIDE.get(name) or (region_of(pages) if mentions else (fixed_region or region_of(pages)))
+        rows.append({"place": name, "kind": kind, "region": region,
                      "owner_list": name in OWNER_LIST, "in_guide": mentions > 0, "mentions": mentions,
                      "context_words": len(context.split()), "coverage": round(score * 100),
                      "covered": covered, "missing": missing, "pages": pages})

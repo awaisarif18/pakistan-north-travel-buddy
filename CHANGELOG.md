@@ -13,6 +13,17 @@
 - Pipeline and gates: research check (`tools/verify_research.py`), coverage audit (`tools/coverage_audit.py`), grounded
   passage writing (`tools/build_field_notes.py`) and a retrieval regression gate (`tools/retrieval_regression.py`).
   See [field notes](docs/FIELD_NOTES.md).
+- Map pins for 49 more places (150 in `places.json`), each either supplied by the owner (Google Maps links, plus codes,
+  coordinates) or agreed by two sources (Wikipedia, OpenStreetMap/Geoapify, research quotes). Every point is checked
+  against its region and the terrain height (Open-Meteo); points that fail are held back, and Kund Bangla's old point is
+  corrected. Other spellings (Hareen/Hiraan Bhaag, Paloga, Gujjar Sar, Zain Pass) reach the same pin.
+- Coverage audit: regions corrected for places described in another chapter (Askole, Arandu, Concordia, Dasu,
+  Lohigal and Thallo passes, Gujjar Sar Pass and others); Jag Banda merged into Jahaz Banda; Neel Fairy Lake (Haveli)
+  kept apart from Fairy Meadows.
+- Research tooling for the next batch: `tools/place_coords.py`, `tools/owner_coords.py`, `tools/merge_coords.py`,
+  `tools/coords_todo.py`; research briefs now ask for trek waypoints with coordinates and approved-operator packages
+  (Apricot Tours). Lists for review: [coordinates](docs/PLACE_COORDINATES.md),
+  [coordinates still needed](docs/COORDINATES_TODO.md), [Pakistan Traveler articles](docs/PAKISTANTRAVELER_ARTICLES.md).
 
 ## v1.5.1 - Guide places, routes to the road head and trail, animated 3D maps
 
