@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.6.2 - Motorbike roads, place names, Deosai chip
+
+- Motorbike routes avoid motorways: when a bike route uses one, it is requested again through the towns of the old road
+  beside it (N-35 Haripur-Abbottabad-Mansehra-Battagram-Thakot instead of M-15; N-5 and N-45/N-95 via Attock, Mardan,
+  Malakand and Mingora instead of M-1 and the Swat Expressway; GT Road instead of M-2). A stretch of up to 20 km that
+  OpenStreetMap only has as motorway is kept with a note to ride the old road there. Islamabad-Naran by motorbike in
+  July is now 268 km on the N-35, so bike plans to Kaghan and Swat can be scheduled.
+- City expressways (Margalla, Islamabad Expressway) no longer count as motorways; Hazara and Swat expressways still do.
+- New pins answer to their field-notes names ("Thagas death track", Sarfa Lam, Gitidas, Kinichish, Chukail Meadows).
+- No "0 km" route when the nearest town to a place is the start itself (Skardu-Deosai); an OpenStreetMap walking leg
+  is labelled "track or trail".
+
 ## v1.6.1 - Fixes from the live v1.6 test
 
 - Maps: day pins and other markers are drawn at their real coordinates. A `position: relative` on the marker style

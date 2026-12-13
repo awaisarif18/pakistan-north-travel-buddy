@@ -473,6 +473,27 @@ def v161_checks():
     assert geo.trip_month("July") == "July" and geo.trip_month("Not specified") in __import__("calendar").month_name
     assert geo.weather_point(geo.point("Rush Peak"))["name"] == "Hopar", "peak weather comes from its road head"
     assert geo.PASS_ELEVATION["Babusar Pass"] > 4000
+    # Motorways only: city expressways are open to motorbikes.
+    assert geo.MOTORWAY.search("M-15") and geo.MOTORWAY.search("Hazara Expressway") and geo.MOTORWAY.search("Swat Motorway")
+    assert not geo.MOTORWAY.search("Margalla Expressway") and not geo.MOTORWAY.search("Islamabad Expressway")
+    # New pins answer to their field-notes names; the start is never its own road-head fallback (no "0 km" route).
+    assert geo.find_places("Is the Thagas death track safe?")[0]["name"] == "Thagas Track"
+    assert geo.find_places("sarfa lam")[0]["name"] == "Thagas Track"
+
+    def zero(points, mode, exclude):
+        return {"path": [[points[0]["lon"], points[0]["lat"]]] * 2, "distance_km": 0, "hours": 0.0, "roads": [],
+                "towns": [], "seasonal_passes": [], "motorway": False, "motorway_km": 0, "motorway_roads": []}
+    with patch.object(geo, "_request_route", zero):
+        assert geo.route(geo.point("Skardu"), {"name": "Deosai", "lat": 35.03, "lon": 75.4}, "Car") is None
+
+    def bike(points, mode, exclude):  # Motorway on the direct request, 17 km left on the old-road request.
+        direct = len(points) == 2
+        return {"path": [[73.05, 33.72], [73.15, 34.05], [73.65, 34.9]], "distance_km": 250, "hours": 3.5,
+                "roads": ["M-15"] if direct else ["N-35"], "towns": [], "seasonal_passes": [], "motorway": True,
+                "motorway_km": 60.0 if direct else 17.0, "motorway_roads": ["M-15"]}
+    with patch.object(geo, "_request_route", bike):
+        r = geo.route(geo.point("Islamabad"), geo.point("Naran"), "Motorbike", month="July")
+        assert not r["motorway"] and "17 km" in r["bike_note"], "a short motorway stretch is noted, not fatal"
     html = (Path(__file__).with_name("live_map.html")).read_text(encoding="utf-8")
     pin_rule = next(line for line in html.splitlines() if line.strip().startswith(".pin {"))
     assert "position" not in pin_rule, "markers must keep MapLibre's absolute position"

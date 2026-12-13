@@ -112,6 +112,52 @@ WINTER_VIA = {"Babusar Pass": "Besham"}
 BABUSAR_OPEN_MONTHS = {"May", "June", "July", "August", "September", "October"}
 
 
+# Motorbikes may not use motorways. When a motorbike route uses one, it is requested again through the towns of
+# the old road beside it (no avoid=highways, which costs extra on every request): a corridor applies when the
+# route passes within 15 km of its anchor. Coordinates from Geoapify geocoding (cities), checked by hand.
+BIKE_CORRIDORS = [
+    # Parallel old road: a town is used only when the motorway route passes near it, so a Naran trip is not sent
+    # through Thakot (radius_km).
+    {"name": "Hazara (N-35 instead of M-15)", "anchor": (34.0519, 73.1535), "radius_km": 12,
+     "via": [("Haripur", 33.9945, 72.9332), ("Havelian", 34.0519, 73.1535), ("Abbottabad", 34.1463, 73.2117),
+             ("Mansehra", 34.3302, 73.1968), ("Shinkiari", 34.4716, 73.2686), ("Battal", 34.5845, 73.1464), ("Chattar Plain", 34.6152, 73.1184), ("Battagram", 34.6786, 73.0281),
+             ("Thakot", 34.7864, 72.9286)]},
+    # Separate old roads, far from the motorway by nature: all towns are used.
+    {"name": "Swat (N-5 and N-45/N-95 instead of M-1 and the Swat Expressway)", "anchor": (34.6556, 72.0314), "radius_km": 30,
+     "via": [("Taxila", 33.7475, 72.8073), ("Hasan Abdal", 33.8218, 72.6874), ("Attock", 33.7695, 72.3611),
+             ("Nowshera", 34.0156, 71.9813), ("Mardan", 34.1979, 72.0496), ("Takht Bhai", 34.2464, 71.9229), ("Dargai", 34.5069, 71.9024),
+             ("Batkhela", 34.6134, 71.9677),
+             ("Mingora", 34.7795, 72.3627), ("Khwazakhela", 34.9363, 72.4693), ("Madyan", 35.1413, 72.5374)]},
+    {"name": "GT Road (N-5 instead of M-2)", "anchor": (32.7818, 72.6994),
+     "via": [("Gujranwala", 32.1525, 74.1934), ("Jhelum", 32.9247, 73.7194), ("Gujar Khan", 33.2543, 73.3066)]},
+]
+
+
+BIKE_MOTORWAY_KM = 20  # A motorbike route may keep this much motorway (where OpenStreetMap lacks the old road).
+
+
+def _bike_route(main, a, b, mode, exclude, vias):
+    """The same trip on the old roads beside the motorways, or None when no corridor applies or it still uses one."""
+    near = lambda lat, lon: min(km((lat, lon), (q[1], q[0])) for q in main["path"])  # noqa: E731
+    corridor_points = []
+    for corridor in BIKE_CORRIDORS:
+        if near(*corridor["anchor"]) <= 15:
+            corridor_points += [{"name": name, "lat": lat, "lon": lon} for name, lat, lon in corridor["via"]
+                                if near(lat, lon) <= corridor.get("radius_km", 10_000)]
+    if not corridor_points:
+        return None
+    stops = sorted([*corridor_points, *[point(name) for name in vias]],
+                   key=lambda p: _position(main["path"], (p["lat"], p["lon"])))
+    bike = _request_route([a, *stops, b], mode, exclude | {p["name"] for p in corridor_points})
+    if not bike or bike["motorway_km"] > BIKE_MOTORWAY_KM:
+        return None
+    if bike["motorway"]:  # A short stretch the map data has only as motorway (e.g. M-15 near Shinkiari-Battal).
+        bike["bike_note"] = (f"About {bike['motorway_km']:.0f} km of this estimate is on "
+                             f"{', '.join(bike['motorway_roads'])}; ride the old road beside it there.")
+        bike["motorway"] = False
+    return bike
+
+
 def trip_month(month=None):
     """The trip's month name, or the current month in Pakistan when none was chosen."""
     if month and month != "Not specified":
@@ -121,7 +167,9 @@ def trip_month(month=None):
     return datetime.now(ZoneInfo("Asia/Karachi")).strftime("%B")
 PAKISTAN = (23.5, 37.2, 60.8, 77.9)  # lat min, lat max, lon min, lon max
 NORTH = (33.4, 37.2, 71.0, 77.9)  # The guide's region, including Galliyat, Neelum and Chitral.
-MOTORWAY = re.compile(r"\bM-?\d{1,2}\b|\bmotorway\b|\bexpressway\b", re.IGNORECASE)
+# Motorways: M-numbers, "Motorway", and the two expressways that are motorways (Hazara = M-15, Swat = M-16). City
+# expressways such as Islamabad's Margalla or Kashmir Highway are open to motorbikes and do not count.
+MOTORWAY = re.compile(r"\bM-?\d{1,2}\b|\bmotorway\b|\b(?:hazara|swat)\s+expressway\b", re.IGNORECASE)
 ROUTE_CATEGORIES = ("service.vehicle.fuel", "accommodation.hotel", "accommodation.guest_house", "tourism.sights")
 INTEREST_CATEGORIES = {"Trekking": ("natural", "tourism.sights"), "Sightseeing": ("tourism.sights",),
                        "Nature": ("natural",), "Culture": ("tourism.sights", "heritage"),
@@ -255,7 +303,9 @@ def _request_route(points, mode, exclude):
     return {"distance_km": round(distance_km), "hours": round(hours, 1), "path": simplified,
             "roads": [name for name, _ in sorted(roads.items(), key=lambda item: -item[1]) if latin(name)][:3],
             "towns": sorted(towns, key=lambda name: _position(simplified, PLACES[name])),
-            "seasonal_passes": passes, "motorway": any(MOTORWAY.search(name) for name in roads)}
+            "seasonal_passes": passes, "motorway": any(MOTORWAY.search(name) for name in roads),
+            "motorway_km": round(sum(d for name, d in roads.items() if MOTORWAY.search(name)) / 1000, 1),
+            "motorway_roads": [name for name in roads if MOTORWAY.search(name)]}
 
 
 def route(origin, destination, transport, *, month=None):
@@ -275,13 +325,15 @@ def route(origin, destination, transport, *, month=None):
         # The destination is too far from any road to route to (e.g. a lake reached by jeep track or trail):
         # route to the nearest town or village instead; the rest becomes the off-road leg.
         for name in nearest_towns(destination):
+            if km((PLACES[name][0], PLACES[name][1]), (a["lat"], a["lon"])) < 2:
+                continue  # The nearest town is the start itself: there is no road leg to show (e.g. Skardu-Deosai).
             b = point(name)
             exclude.add(name)
             shortest = _request_route([a, b], mode, exclude)
             if shortest:
                 break
-    if not shortest:
-        return None
+    if not shortest or shortest["distance_km"] < 1:
+        return None  # No road route, or a zero-length one: never show "0 km · 0.0 h".
     avoid = dict(YEAR_ROUND_VIA)
     if trip_month(month) not in BABUSAR_OPEN_MONTHS:
         avoid.update(WINTER_VIA)
@@ -292,6 +344,11 @@ def route(origin, destination, transport, *, month=None):
         year_round = _request_route([a, *[point(name) for name in vias], b], mode, exclude)
         if year_round and set(year_round["seasonal_passes"]) < set(shortest["seasonal_passes"]):
             main, seasonal = year_round, shortest
+    if mode == "motorcycle" and main["motorway"]:
+        used = vias if main is not shortest else []
+        bike = _bike_route(main, a, b, mode, exclude, used)
+        if bike:
+            main = bike  # Same seasonal choice, motorway-free: usable for a motorbike plan.
     result = {"origin": a, "destination": b, "mode": mode, **main}
     if seasonal:
         result["seasonal_alternative"] = seasonal

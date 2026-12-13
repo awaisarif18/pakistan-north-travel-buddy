@@ -65,7 +65,8 @@ def facts(live):
         items.append(("🚗", f"{route['distance_km']} km · {route['hours']:.1f} h{to}"))
         leg = route.get("offroad")
         if leg:
-            items.append(("🥾", f"trail {leg['trail_km']:.0f} km" if leg.get("mapped") else f"~{leg['km']:.0f} km off-road"))
+            # OpenStreetMap's walking route may follow a jeep track, so it is not called a trail.
+            items.append(("🥾", f"track or trail {leg['trail_km']:.0f} km" if leg.get("mapped") else f"~{leg['km']:.0f} km off-road"))
     elif live.get("road_head"):
         items.append(("🚙", f"road ends at {live['road_head']['name']}"))
     place = _primary(live)

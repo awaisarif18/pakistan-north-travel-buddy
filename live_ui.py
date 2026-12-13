@@ -132,6 +132,8 @@ def plan_live(live, destination, day_pins=()):
         if not live.get("route_for_model"):
             st.warning("This road estimate uses a motorway or expressway section. Verify a motorbike-compatible "
                        "road before travelling; the itinerary does not rely on it.", icon=":material/two_wheeler:")
+        elif route.get("bike_note"):
+            st.info(route["bike_note"], icon=":material/two_wheeler:")
     route_map(live, day_pins=day_pins)
     weather_card(live.get("weather"))
     if live.get("places_route"):

@@ -1380,7 +1380,11 @@
    "lon": 72.63917,
    "elevation": 3262,
    "kind": "meadow",
-   "aliases": [],
+   "aliases": [
+    "Beshai",
+    "Beeshai",
+    "Bashai Meadow"
+   ],
    "road_head": "Kalam",
    "pages": [],
    "source": "owner (Google Maps); owner point"
@@ -1390,7 +1394,12 @@
    "lon": 73.9744,
    "elevation": 3753,
    "kind": "meadow",
-   "aliases": [],
+   "aliases": [
+    "Gittidas",
+    "Gitidas",
+    "Gattidas",
+    "Gitti Das"
+   ],
    "road_head": null,
    "pages": [],
    "source": "owner (Google Maps); owner point"
@@ -1401,7 +1410,10 @@
    "elevation": 3046,
    "kind": "place",
    "aliases": [
-    "Black Mountain"
+    "Black Mountain",
+    "Kini Chish",
+    "Kinichiish",
+    "Kinichish"
    ],
    "road_head": null,
    "pages": [],
@@ -1413,7 +1425,8 @@
    "elevation": 3523,
    "kind": "pass",
    "aliases": [
-    "Ladi Peak"
+    "Ladi Peak",
+    "Laddi Peak"
    ],
    "road_head": null,
    "pages": [],
@@ -1424,7 +1437,10 @@
    "lon": 73.8068,
    "elevation": 3999,
    "kind": "lake",
-   "aliases": [],
+   "aliases": [
+    "Mahin Lake",
+    "Maheen Jheel"
+   ],
    "road_head": null,
    "pages": [],
    "source": "owner (Google Maps); owner point"
@@ -1444,7 +1460,12 @@
    "lon": 76.4657,
    "elevation": 3115,
    "kind": "place",
-   "aliases": [],
+   "aliases": [
+    "Thagas Death Track",
+    "Death Track",
+    "Sarfa Lam",
+    "Sarfa-Lam"
+   ],
    "road_head": "Khaplu",
    "pages": [],
    "source": "owner (Google Maps); owner point"
@@ -1755,7 +1776,11 @@
    "lon": 72.6543,
    "elevation": 3150,
    "kind": "meadow",
-   "aliases": [],
+   "aliases": [
+    "Chukail Meadows",
+    "Chokel Banda",
+    "Chukail"
+   ],
    "road_head": null,
    "pages": [],
    "source": "owner (Google Maps); owner point"

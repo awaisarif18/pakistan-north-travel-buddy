@@ -38,6 +38,8 @@ def _route_text(route, p):
     if route["towns"]:
         text += ", passing " + ", ".join(route["towns"])
     text += "."
+    if route.get("bike_note"):
+        text += " " + route["bike_note"]
     if route["seasonal_passes"]:
         text += (f" This route crosses {', '.join(route['seasonal_passes'])}; that crossing is seasonal, so check the "
                  "guide's season and current access before relying on it.")

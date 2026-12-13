@@ -84,6 +84,15 @@ def main():
             continue
         places[name] = entry
         added.append(r["place"])
+    # Field-notes names (knowledge/field_notes/registry.json) reach the same pins: "Thagas death track", "Sarfa Lam".
+    registry = json.loads((ROOT / "knowledge/field_notes/registry.json").read_text(encoding="utf-8"))
+    taken = curated_names | {n.lower() for n in places} | {a.lower() for e in places.values() for a in e.get("aliases", [])}
+    for entry_name in registry["places"].values():
+        key = next((k for k in (entry_name["name"], entry_name["name"].split(" (")[0]) if k in places), None)
+        if key:
+            new = [a for a in entry_name["aliases"] if a.lower() not in taken]
+            places[key]["aliases"] = places[key].get("aliases", []) + new
+            taken |= {a.lower() for a in new}
     placed = set(places) | {n.split(" (")[0] for n in places} | {a for e in places.values() for a in e.get("aliases", [])}
     data["no_lookup"] = [n for n in data.get("no_lookup", []) if n not in placed and n.split(" (")[0] not in placed]
     data["places"] = list(places.items()) if as_list else places
