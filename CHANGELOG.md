@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.6.3 - Motorbike plans no longer come back empty
+
+- One sentence about the guide's motorway, or even "motorway-grade road", removed a whole motorbike plan. With a checked
+  road off the motorways only those sentences are dropped; without one the plan is still withheld.
+- The Hazara and Swat expressways now count as motorways in plans too.
+
 ## v1.6.2 - Motorbike roads, place names, Deosai chip
 
 - Motorbike routes avoid motorways: when a bike route uses one, it is requested again through the towns of the old road

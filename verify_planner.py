@@ -81,6 +81,18 @@ def graph_checks():
     assert "Transport" not in withheld["guidance"]
     assert any("current motorbike access" in line for line in withheld["limitations"])
     assert len(motorway["payload"]["days"]) == CASES[0]["preferences"]["days"]
+    # With a checked road off the motorways, only the motorway sentences go and the schedule stays.
+    old_road = {**deepcopy(motorway), "live": {"ui": {"route": {"motorway": False}, "route_for_model": True}}}
+    for text, kept in (("Ride via the Hazara Expressway. Stop at Balakot for fuel.", "Stop at Balakot for fuel."),
+                       ("Ride on a motorway-grade road.", "Ride on a motorway-grade road."), ("Avoid the M-1.", "Avoid the M-1.")):
+        old_road["payload"]["days"][0]["activities"][0]["text"] = text
+        plan = validate_plan(old_road)["plan"]
+        assert len(plan["days"]) == CASES[0]["preferences"]["days"] and plan["days"][0]["text"].startswith(kept + " ["), plan["days"][:1]
+    old_road["payload"]["days"][0]["activities"] = [{**old_road["payload"]["days"][0]["activities"][0], "text": "Ride via the M-15."}]
+    assert not validate_plan(old_road)["plan"]["days"]  # Nothing left of a day: no schedule rather than a gap.
+    old_road["live"]["ui"]["route_for_model"] = False
+    old_road["payload"]["days"][0]["activities"][0]["text"] = "Ride via the Hazara Expressway. Stop at Balakot."
+    assert not validate_plan(old_road)["plan"]["days"]  # Only a motorway route is known: still withheld.
     motorway["preferences"]["transport"] = "Car"
     assert validate_plan(motorway)["plan"]["days"]  # Motorbike-specific guard.
     assert validate_plan(state)["plan"]["days"]  # Other bike routes stay unchanged.
