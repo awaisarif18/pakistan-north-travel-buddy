@@ -11,10 +11,13 @@
   that open from each citation, saved questions and trips, and phone layouts. See [the website guide](docs/WEB.md).
 - Trips show an altitude chart: the highest place each day names, any pass on the road, and the 3,000 m line. There is
   no chart when a height is unknown.
-- Fix motorbike plans that came back empty. One sentence about the guide's motorway, or even "motorway-grade road",
-  removed the whole plan. With a checked road off the motorways only those sentences are dropped; without one the
-  plan is still withheld. The Hazara and Swat expressways now count as motorways here too.
 - The last day of a trip is pinned at the departure city when its title says so ("Naran to Islamabad").
+
+## v1.6.3 - Motorbike plans no longer come back empty
+
+- One sentence about the guide's motorway, or even "motorway-grade road", removed a whole motorbike plan. With a checked
+  road off the motorways only those sentences are dropped; without one the plan is still withheld.
+- The Hazara and Swat expressways now count as motorways in plans too.
 
 ## v1.6.2 - Motorbike roads, place names, Deosai chip
 
