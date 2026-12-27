@@ -385,12 +385,14 @@ def build_workflow(retriever, chat, rewriter=None, *, checkpointer=None, recomme
     return graph.compile(checkpointer=checkpointer)
 
 
-def run_question(graph, question, *, thread_id=None, trace=False, timings=None, on_step=None):
+def run_question(graph, question, *, thread_id=None, turns=None, trace=False, timings=None, on_step=None):
     """Trace only explicit development calls; the public frontend uses False.
 
     Pass a dict as timings to receive milliseconds per completed node (content-free production metrics), and
-    on_step to be called with each completed node's name (progress display).
+    on_step to be called with each completed node's name (progress display). A graph without a checkpointer takes
+    the conversation's earlier turns from the caller (turns); the API keeps them in its own database.
     """
+    inputs = {"question": question} if turns is None else {"question": question, "turns": turns}
     project = os.getenv("LANGSMITH_PROJECT", "").strip()
     key = os.getenv("LANGSMITH_API_KEY", "").strip()
     if trace and (not key or key.startswith("your") or not project):
@@ -402,11 +404,11 @@ def run_question(graph, question, *, thread_id=None, trace=False, timings=None, 
     with tracing_context(enabled=trace, project_name=project_name):
         config = {"configurable": {"thread_id": thread_id}} if thread_id else None
         if timings is None and on_step is None:
-            return graph.invoke({"question": question}, config=config)
+            return graph.invoke(inputs, config=config)
         timings = {} if timings is None else timings
         # Nodes run one at a time, so the gap between consecutive node updates is that node's duration.
         state, mark = None, time.perf_counter()
-        for mode, chunk in graph.stream({"question": question}, config=config, stream_mode=["updates", "values"]):
+        for mode, chunk in graph.stream(inputs, config=config, stream_mode=["updates", "values"]):
             if mode == "values":
                 state = chunk
                 continue

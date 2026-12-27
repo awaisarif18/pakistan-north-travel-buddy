@@ -1,0 +1,260 @@
+"""Private HTTP API for the website: uvicorn api.main:app --host 127.0.0.1 --port 8100 --workers 1
+
+Only the website's server calls it. Every /v1 request carries X-Internal-Key (the shared secret) and X-Subject
+("user:<id>" or "guest:<id>"), which the website sets after checking the session; never forward either from a browser.
+"""
+
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
+from datetime import date
+from hmac import compare_digest
+import json
+import logging
+import os
+import re
+from typing import Annotated, Literal
+from uuid import UUID, uuid4
+
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel, ConfigDict, Field
+
+import feedback
+import presentation as show
+import rag  # Loads .env.
+from workflow import OMITTED_NOTE
+
+from . import views
+from .engine import FAILED, ApiError, Engine
+from .store import Store
+
+log = logging.getLogger("north.api")
+SUBJECT = re.compile(r"(?:user|guest):[A-Za-z0-9_-]{1,64}")
+HEARTBEAT_SECONDS = 15  # Keeps proxies from closing a stream while the model is writing.
+
+
+def _settings():
+    url, key = os.getenv("DATABASE_URL", "").strip(), os.getenv("INTERNAL_API_KEY", "").strip()
+    if not url:
+        raise RuntimeError("Set DATABASE_URL to the app's Postgres database.")
+    if len(key) < 32:
+        raise RuntimeError("Set INTERNAL_API_KEY to a random secret of at least 32 characters.")
+    return url, key
+
+
+@asynccontextmanager
+async def lifespan(app):
+    url, app.state.key = _settings()
+    store = Store(url)
+    await asyncio.to_thread(store.open)
+    app.state.store = store
+    app.state.engine = await asyncio.to_thread(app.state.make_engine, store)
+    # More threads than allowed runs, so a busy service answers "busy" at once instead of queueing.
+    app.state.runs = ThreadPoolExecutor(app.state.engine.policy.concurrent_workflows + 8, thread_name_prefix="run")
+    try:
+        yield
+    finally:
+        await asyncio.to_thread(app.state.runs.shutdown)  # Let paid answers finish and save.
+        store.close()
+
+
+docs = {} if os.getenv("API_DOCS") == "1" else {"docs_url": None, "redoc_url": None, "openapi_url": None}
+app = FastAPI(title="North Tours API", lifespan=lifespan, **docs)
+app.state.make_engine = Engine
+
+
+def identity(request: Request, x_internal_key: Annotated[str, Header()] = "", x_subject: Annotated[str, Header()] = ""):
+    if not compare_digest(x_internal_key.encode(), request.app.state.key.encode()):
+        raise HTTPException(401, {"code": "unauthorized", "message": "Not authorized."})
+    if not SUBJECT.fullmatch(x_subject):
+        raise HTTPException(400, {"code": "invalid", "message": "Missing or invalid subject."})
+    return x_subject
+
+
+Subject = Annotated[str, Depends(identity)]
+
+
+@app.exception_handler(HTTPException)
+async def http_error(request, error):
+    detail = error.detail if isinstance(error.detail, dict) else {"code": "error", "message": str(error.detail)}
+    return JSONResponse({"error": detail}, error.status_code)
+
+
+@app.exception_handler(ApiError)
+async def api_error(request, error):
+    return JSONResponse({"error": {"code": error.code, "message": error.message}}, error.status)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, error):
+    first = error.errors()[0]
+    field = ".".join(str(part) for part in first["loc"][1:])
+    return JSONResponse({"error": {"code": "invalid", "message": f"{field}: {first['msg']}" if field else first["msg"]}}, 422)
+
+
+def found(value, what):
+    if not value:
+        raise ApiError(404, "not_found", f"This {what} was not found.")
+    return value
+
+
+# ---------- streaming ----------
+def _event(name, data):
+    return f"event: {name}\ndata: {json.dumps(jsonable_encoder(data), ensure_ascii=False)}\n\n"
+
+
+async def stream(request, run):
+    """Server-sent events from a worker thread. Refusals before any work are plain HTTP errors.
+
+    The run continues if the reader leaves, so an answer that was already paid for is still saved.
+    """
+    loop, queue = asyncio.get_running_loop(), asyncio.Queue()
+
+    def emit(name, data):
+        loop.call_soon_threadsafe(queue.put_nowait, (name, data))
+
+    def work():
+        try:
+            run(emit)
+        except ApiError as error:
+            emit("error", error)
+        except Exception:
+            log.exception("Unexpected error in a run")
+            emit("error", ApiError(500, "failed", FAILED))
+        finally:
+            emit(None, None)
+    request.app.state.runs.submit(work)
+    first = await queue.get()
+    if first[0] == "error":
+        raise first[1]
+
+    async def events():
+        name, data = first
+        while name is not None:
+            yield _event(name, {"code": data.code, "message": data.message} if name == "error" else data)
+            while True:
+                try:
+                    name, data = await asyncio.wait_for(queue.get(), HEARTBEAT_SECONDS)
+                    break
+                except TimeoutError:
+                    yield ": waiting\n\n"
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+# ---------- requests ----------
+class Body(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Ask(Body):
+    question: Annotated[str, Field(min_length=1, max_length=4000)]  # The policy sets the real limit and its message.
+    conversation_id: UUID | None = None
+    request_id: UUID = Field(default_factory=uuid4)
+
+
+class Trip(Body):
+    departure: str
+    destination: str
+    days: int
+    transport: str
+    budget: str
+    month: str = "Not specified"
+    interests: list[str]
+    start_date: date | None = None
+    request_id: UUID = Field(default_factory=uuid4)
+
+
+class Rating(Body):
+    turn_id: UUID
+    rating: Literal["up", "down", ""]  # "" withdraws the rating.
+    reason: Literal["", "incorrect", "missing", "irrelevant", "citations", "other"] = ""
+
+
+# ---------- routes ----------
+@app.get("/health")
+def health(request: Request):
+    try:
+        ok = request.app.state.store.ping()
+    except Exception:
+        ok = False
+    return JSONResponse({"status": "ok" if ok else "database unavailable"}, 200 if ok else 503)
+
+
+@app.get("/v1/config")
+def config(request: Request, subject: Subject):
+    return views.config_view(request.app.state.engine.policy)
+
+
+@app.get("/v1/usage")
+def usage(request: Request, subject: Subject):
+    return request.app.state.engine.usage(subject)
+
+
+@app.post("/v1/chat")
+async def chat(request: Request, subject: Subject, body: Ask):
+    engine = request.app.state.engine
+    return await stream(request, lambda emit: engine.ask(subject, body.question, body.request_id, body.conversation_id, emit))
+
+
+@app.get("/v1/conversations")
+def conversations(request: Request, subject: Subject):
+    return {"conversations": request.app.state.store.conversations(subject)}
+
+
+@app.get("/v1/conversations/{conversation_id}")
+def conversation(request: Request, subject: Subject, conversation_id: UUID):
+    turns = found(request.app.state.store.turns(subject, conversation_id), "conversation")
+    return {"id": conversation_id, "turns": [views.turn_view(row) for row in turns]}
+
+
+@app.delete("/v1/conversations/{conversation_id}", status_code=204)
+def delete_conversation(request: Request, subject: Subject, conversation_id: UUID):
+    found(request.app.state.store.delete_conversation(subject, conversation_id), "conversation")
+
+
+@app.post("/v1/feedback", status_code=204)
+def rate(request: Request, subject: Subject, body: Rating):
+    row = found(request.app.state.store.turn(subject, body.turn_id), "answer")
+    flags = feedback.answer_flags(row["turn"], not_found_text=rag.NOT_FOUND, omitted_note=OMITTED_NOTE)
+    request.app.state.store.rate(body.turn_id, body.rating, body.reason if body.rating == "down" else "", flags)
+
+
+@app.post("/v1/trips")
+async def plan_trip(request: Request, subject: Subject, body: Trip):
+    engine, preferences = request.app.state.engine, body.model_dump(exclude={"start_date", "request_id"})
+    return await stream(request, lambda emit: engine.plan(subject, preferences, body.start_date, body.request_id, emit))
+
+
+@app.get("/v1/trips")
+def trips(request: Request, subject: Subject):
+    return {"trips": request.app.state.store.trips(subject)}
+
+
+@app.get("/v1/trips/{trip_id}")
+def trip(request: Request, subject: Subject, trip_id: UUID):
+    return views.trip_view(found(request.app.state.store.trip(subject, trip_id), "trip"))
+
+
+@app.get("/v1/trips/{trip_id}/export/{kind}")
+def export(request: Request, subject: Subject, trip_id: UUID, kind: Literal["md", "html", "ics"]):
+    plan = found(request.app.state.store.trip(subject, trip_id), "trip")["plan"]
+    if kind == "ics" and not (plan.get("start_date") and plan.get("days")):
+        raise ApiError(422, "invalid", "A calendar needs a start date and a day-by-day schedule.")
+    build, media = {"md": (show.markdown_export, "text/markdown"), "html": (show.html_export, "text/html"),
+                    "ics": (show.ics_export, "text/calendar")}[kind]
+    return Response(build(plan), media_type=media,
+                    headers={"Content-Disposition": f'attachment; filename="{show.export_name(plan)}.{kind}"'})
+
+
+@app.delete("/v1/trips/{trip_id}", status_code=204)
+def delete_trip(request: Request, subject: Subject, trip_id: UUID):
+    found(request.app.state.store.delete_trip(subject, trip_id), "trip")
+
+
+@app.delete("/v1/me", status_code=204)
+def delete_me(request: Request, subject: Subject):
+    request.app.state.store.delete_subject(subject)

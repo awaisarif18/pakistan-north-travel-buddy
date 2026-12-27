@@ -7,13 +7,13 @@ from uuid import uuid4
 import streamlit as st
 
 import field_notes
-import geo
 import live_ui
 import ui_parts
 import usage_stats
 
 from planner import (API_BUDGET, BUDGETS, INTERESTS, MAX_DAYS, MONTHS, RETRIEVAL_MODE,
                      TRANSPORT, build_planner, run_trip, validate_preferences)
+from presentation import place_options
 from rag import TRAVEL_NOTICE
 from usage_limits import PROVIDER_BUSY, UsageLimitError, is_rate_limit
 from workflow import ALPHA_NOTICE, chat_model, open_retriever
@@ -28,15 +28,6 @@ def planner_resources():
     guide = open_retriever(mode=RETRIEVAL_MODE)
     notes = field_notes.wrap(guide, limit=field_notes.PLANNER_LIMIT, area_max=field_notes.PLANNER_AREA_MAX_DISTANCE)
     return build_planner(notes, chat_model(planning=True))
-
-
-def place_options():
-    """Known places and their common names for the pickers; any other text can still be typed."""
-    names = set()
-    for name, (_, _, aliases, _) in geo.PLACES.items():
-        names.add(name)
-        names.update(alias for alias in aliases if len(alias) > 3)
-    return sorted(names)
 
 
 def trip_form():

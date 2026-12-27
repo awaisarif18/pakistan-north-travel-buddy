@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased - API for the new website
+
+- Add a private HTTP API (`api/`) over the existing chat and trip graphs: streamed progress, saved conversations and
+  trips, feedback, exports, and per-person limits in Postgres. The daily paid-call allowance now survives restarts.
+- Move what an answer or trip shows (citation numbers, facts, map data, day details, checklist, exports) out of the
+  Streamlit files into `presentation.py`, shared by Streamlit and the API. Streamlit looks and behaves as before.
+  See [the API guide](docs/API.md).
+
 ## v1.6.2 - Motorbike roads, place names, Deosai chip
 
 - Motorbike routes avoid motorways: when a bike route uses one, it is requested again through the towns of the old road

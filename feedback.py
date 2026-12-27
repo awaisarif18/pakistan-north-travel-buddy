@@ -5,8 +5,6 @@ from datetime import datetime, timezone
 import re
 from uuid import UUID
 
-import usage_stats
-
 NAMESPACE = "north-tours:feedback:v1"
 RETENTION_SECONDS = 180 * 24 * 60 * 60
 REASONS = {"incorrect": "Wrong or not in the guide", "missing": "Missing information",
@@ -68,6 +66,7 @@ def record(message_id, rating, reason="", flags=(), *, namespace=NAMESPACE):
         message_keys = keys(message_id, namespace)
     except (ValueError, TypeError, AttributeError):
         return None
+    import usage_stats  # Imports Streamlit; the API only needs the flags above.
     day = datetime.now(timezone.utc).date().isoformat()
     result = usage_stats._command(["EVAL", RECORD, "3", *message_keys, rating, reason, day, ",".join(flags), str(RETENTION_SECONDS)])
     if not isinstance(result, list) or len(result) != 2:
@@ -82,6 +81,7 @@ def _hash(values):
 
 
 def read_feedback(*, namespace=NAMESPACE):
+    import usage_stats
     _, totals, reasons = keys("00000000-0000-4000-8000-000000000000", namespace)
     counts = _hash(usage_stats._command(["HGETALL", totals]))
     return {"up": counts.get("up", 0), "down": counts.get("down", 0),

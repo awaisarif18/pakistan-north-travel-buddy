@@ -8,9 +8,9 @@ from pathlib import Path
 import streamlit as st
 
 from live_data import GEOAPIFY_ATTRIBUTION, OPEN_METEO_ATTRIBUTION
+from presentation import chat_route_live, location_live, map_data, route_notes
 from weather import describe
 
-KIND_LABEL = {"fuel": "Fuel", "stay": "Stays", "food": "Food", "sight": "Sights", "nature": "Nature", "place": "Other"}
 MAP_TEMPLATE = Path(__file__).with_name("live_map.html")
 
 
@@ -23,59 +23,15 @@ def _render(data, height):
     st.iframe(MAP_TEMPLATE.read_text(encoding="utf-8").replace("__DATA__", payload), height=height)
 
 
-def _pin(place, role, label=None):
-    return {"lon": place["lon"], "lat": place["lat"], "role": role, "label": label or place["name"]}
-
-
-def map_data(live):
-    """Map payload for a plan or a chat route: road route, seasonal shortcut, off-road leg, pins and stops."""
-    route, points = live.get("route"), [p for p in live.get("points", []) if p]
-    pins = []
-    if points:
-        pins.append(_pin(points[0], "origin" if route and len(points) > 1 else "destination"))
-        pins += [_pin(p, "destination") for p in points[1:2]] if route else [_pin(p, "other") for p in points[1:]]
-    data = {"pins": pins, "stops": [
-        {"lon": p["lon"], "lat": p["lat"], "kind": p["kind"],
-         "label": f"{p['name']} · {KIND_LABEL.get(p['kind'], 'Other')}" + (f" · km {p['km']}" if "km" in p else "")}
-        for p in [*live.get("places_route", []), *live.get("places_destination", [])]]}
-    if route:
-        data["route"] = route["path"]
-        if route.get("seasonal_alternative"):
-            data["shortcut"] = route["seasonal_alternative"]["path"]
-        if route.get("offroad"):
-            leg = route["offroad"]
-            data["offroad"] = {"path": leg.get("path") or [leg["from"], leg["to"]], "mapped": bool(leg.get("mapped"))}
-            pins.append(_pin(route["destination"], "roadhead", f"{route['destination']['name']} · road ends"))
-    elif live.get("road_head") and points:
-        head = live["road_head"]
-        data["offroad"] = {"path": [[head["lon"], head["lat"]], [points[0]["lon"], points[0]["lat"]]], "mapped": False}
-        pins.append(_pin(head, "roadhead", f"{head['name']} · road ends"))
-    return data
-
-
 def route_map(live, height=420, day_pins=()):
     if live.get("route") or live.get("points"):
-        data = map_data(live)
-        # Numbered pins for the places the itinerary's days are about (consecutive repeats merged).
-        merged = []
-        for number, place in day_pins:
-            if merged and merged[-1][1]["name"] == place["name"]:
-                merged[-1] = (merged[-1][0] + [number], place)
-            else:
-                merged.append(([number], place))
-        for numbers, place in merged:
-            span = str(numbers[0]) if len(numbers) == 1 else f"{numbers[0]}–{numbers[-1]}"
-            data["pins"].append({**_pin(place, "day", f"Day {span} · {place['name']}"), "number": span})
-        _render(data, height)
+        _render(map_data(live, day_pins), height)
 
 
 def location_map(live, height=320):
     """Chat map: the asked-about place first (pulsing), other named places, and its road head with a dashed leg."""
-    points = list(live.get("points", []))
-    primary = live.get("primary")
-    points.sort(key=lambda p: p["name"] != primary)
-    if points:
-        _render(map_data({**live, "points": points, "route": None, "places_route": []}), height)
+    if live.get("points"):
+        _render(map_data(location_live(live)), height)
 
 
 def _temp(value):
@@ -111,29 +67,11 @@ def plan_live(live, destination, day_pins=()):
     route = live.get("route")
     if not (route or live.get("weather") or live.get("places_destination")):
         return
-    if route:
-        st.caption(f"OpenStreetMap {'motorcycle' if route['mode'] == 'motorcycle' else 'car'} routing estimate "
-                   "without stops or traffic; mountain roads are often slower."
-                   + (f" Mainly on {', '.join(route['roads'])}." if route["roads"] else ""))
-        if route.get("offroad"):
-            leg = route["offroad"]
-            how = (f"follows a jeep track or trail mapped in OpenStreetMap (dashed, about {leg['trail_km']:.0f} km)"
-                   if leg.get("mapped") else f"is off-road (dashed, ~{leg['km']:.0f} km straight line: jeep track or trail)")
-            st.info(f"The road ends at {route['destination']['name']}. The last leg to {leg['destination']} {how} and "
-                    "is not timed; see the plan and the guide for how that leg is done.", icon=":material/terrain:")
-        if route.get("seasonal_alternative"):
-            shortcut = route["seasonal_alternative"]
-            st.caption(f"Grey line: a shorter seasonal road over {', '.join(shortcut['seasonal_passes'])}, about "
-                       f"{shortcut['distance_km']} km and {shortcut['hours']:.1f} h. Use it only when the crossing is "
-                       "confirmed open.")
-        if route["seasonal_passes"]:
-            st.warning(f"This route crosses {', '.join(route['seasonal_passes'])}, a seasonal crossing. "
-                       "Check the guide's season and current access before relying on it.", icon=":material/ac_unit:")
-        if not live.get("route_for_model"):
-            st.warning("This road estimate uses a motorway or expressway section. Verify a motorbike-compatible "
-                       "road before travelling; the itinerary does not rely on it.", icon=":material/two_wheeler:")
-        elif route.get("bike_note"):
-            st.info(route["bike_note"], icon=":material/two_wheeler:")
+    for tone, icon, text in route_notes(live):
+        if tone == "caption":
+            st.caption(text)
+        else:
+            {"info": st.info, "warning": st.warning}[tone](text, icon=f":material/{icon}:")
     route_map(live, day_pins=day_pins)
     weather_card(live.get("weather"))
     if live.get("places_route"):
@@ -154,8 +92,7 @@ def chat_live(live, key, *, show_map):
     ui_parts.facts(live)
     if show_map or st.toggle("Show map", key=f"map_toggle_{key}"):
         if live.get("route"):
-            route_map({**live, "points": [p for p in (live.get("origin"), *live.get("points", [])[:1]) if p],
-                       "places_destination": []}, height=340)
+            route_map(chat_route_live(live), height=340)
             if not live.get("route_for_model"):
                 st.warning("This road estimate uses a motorway or expressway section. Verify a motorbike-compatible "
                            "road before travelling.", icon=":material/two_wheeler:")

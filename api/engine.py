@@ -1,0 +1,186 @@
+"""Runs the existing chat and trip graphs for the API: admission, progress, saving. No HTTP here."""
+
+import calendar
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+import logging
+import os
+import time
+from uuid import uuid4
+from zoneinfo import ZoneInfo
+
+import field_notes
+from gemini_protection import provider_log
+import planner
+from presentation import PLAN_STEP, STEP
+import recommendations
+from usage_limits import (BUSY, COOLDOWN, DAILY_LIMIT, KINDS, PROVIDER_BUSY, QUOTA, UNCONFIGURED, Policy, ProcessLimiter,
+                          UsageLimitError, is_rate_limit, new_usage)
+from workflow import build_workflow, chat_model, needs_rewrite, open_retriever, run_question
+
+from . import views
+from .store import DUPLICATE
+
+log = logging.getLogger("north.api")
+FAILED = "The answer could not be completed. Please try again later."
+TRIP_FAILED = "The trip could not be completed. Please try again later."
+CODES = {QUOTA: (429, "quota"), COOLDOWN: (429, "cooldown"), DAILY_LIMIT: (503, "daily_limit"), BUSY: (503, "busy"),
+         PROVIDER_BUSY: (503, "provider_busy"), UNCONFIGURED: (503, "unavailable"), DUPLICATE: (409, "duplicate")}
+
+
+class ApiError(Exception):
+    def __init__(self, status, code, message):
+        super().__init__(message)
+        self.status, self.code, self.message = status, code, message
+
+
+def limit_error(error):
+    status, code = CODES.get(str(error), (422, "invalid"))
+    return ApiError(status, code, str(error))
+
+
+class SharedLimiter(ProcessLimiter):
+    """The existing burst, concurrency and provider-backoff limits, with the daily allowance kept in Postgres.
+
+    One API process must own these limits: run a single worker.
+    """
+
+    def __init__(self, policy, store, **options):
+        super().__init__(policy, **options)
+        self.store = store
+        self.day = self.wall_clock().astimezone(self.quota_timezone).date()
+        self.daily_calls.update({kind: n for kind, n in store.provider_calls(self.day).items() if kind in KINDS})
+
+    @contextmanager
+    def api_call(self, kind, reservation=None, *, input_tokens=0):
+        with super().api_call(kind, reservation, input_tokens=input_tokens):
+            try:
+                self.store.add_provider_call(self.day, kind)
+            except Exception:  # The in-memory count still protects this process.
+                log.exception("Could not save the daily provider count")
+            yield
+
+
+def allowances(policy):
+    """Per-window limits: guests keep the demo policy, signed-in people get more."""
+    return {"guest": {"chat": policy.chat_requests, "trip_plan": policy.trip_requests},
+            "user": {"chat": int(os.getenv("USER_CHAT_REQUESTS_PER_WINDOW") or 20),
+                     "trip_plan": int(os.getenv("USER_TRIP_REQUESTS_PER_WINDOW") or 5)}}
+
+
+class Engine:
+    """Shared, stateless graphs. Earlier turns come from the database with each question."""
+
+    def __init__(self, store, *, chat_graph=None, trip_graph=None, policy=None):
+        self.store = store
+        self.policy = policy or Policy.from_env()
+        self.allowances = allowances(self.policy)
+        self.limiter = SharedLimiter(self.policy, store)
+        self.embeds = os.getenv("RETRIEVAL_MODE", "dense") != "bm25"
+        self.chat_graph = chat_graph or self._chat_graph()
+        self.trip_graph = trip_graph or self._trip_graph()
+
+    @staticmethod
+    def _chat_graph():
+        guide = open_retriever(mode=os.getenv("RETRIEVAL_MODE", "dense"), chat_evidence=True)
+        enabled = os.getenv("ENABLE_RECOMMENDATIONS", "true").strip().lower() == "true"
+        return build_workflow(field_notes.wrap(guide, limit=field_notes.CHAT_LIMIT), chat_model(), chat_model(rewrite=True),
+                              recommendation_catalog=recommendations.load_catalog() if enabled else [])
+
+    @staticmethod
+    def _trip_graph():
+        guide = open_retriever(mode=planner.RETRIEVAL_MODE)
+        return planner.build_planner(field_notes.wrap(guide, limit=field_notes.PLANNER_LIMIT,
+                                                      area_max=field_notes.PLANNER_AREA_MAX_DISTANCE), chat_model(planning=True))
+
+    def usage(self, subject):
+        used = self.store.used(subject, self.policy.window_seconds)
+        limits = self.allowances[subject.split(":", 1)[0]]
+        return {"window_seconds": self.policy.window_seconds,
+                **{action: {"limit": limit, "remaining": max(0, limit - used.get(action, 0))} for action, limit in limits.items()}}
+
+    @contextmanager
+    def _admitted(self, subject, action, request_id, text, budget, failed):
+        """Personal allowance first, then the shared limits; refunds it only when nothing was started."""
+        try:
+            self.store.claim(request_id, subject, action, limit=self.allowances[subject.split(":", 1)[0]][action],
+                             window_seconds=self.policy.window_seconds, cooldown_seconds=self.policy.cooldown_seconds)
+        except UsageLimitError as error:
+            raise limit_error(error) from None
+        admitted, outcome, providers, start = False, "failed", [], time.perf_counter()
+        try:
+            with self.limiter.workflow(new_usage(subject), action, str(request_id), text, api_budget=budget), provider_log(providers):
+                admitted = True
+                yield
+            outcome = "ok"
+        except UsageLimitError as error:
+            outcome = "limited"
+            raise limit_error(error) from None
+        except ApiError:
+            raise
+        except Exception as error:
+            if is_rate_limit(error):
+                outcome = "limited"
+                raise ApiError(503, "provider_busy", PROVIDER_BUSY) from None
+            log.exception("%s failed", action)
+            raise ApiError(502, "failed", failed) from None
+        finally:
+            if admitted:
+                self.store.finish(request_id, outcome, round((time.perf_counter() - start) * 1000), providers)
+            else:
+                self.store.release(request_id)
+
+    # ---------- chat ----------
+    def ask(self, subject, question, request_id, conversation_id, emit):
+        """Emits "step" events, then one "answer". A repeated request ID returns the saved answer."""
+        saved = self.store.turn(subject, request_id)
+        if saved:
+            emit("answer", {"conversation_id": saved["conversation_id"], "turn": views.turn_view(saved)})
+            return
+        turns = []
+        if conversation_id:
+            if not self.store.owns_conversation(subject, conversation_id):
+                raise ApiError(404, "not_found", "This conversation was not found.")
+            turns = [row["turn"] for row in self.store.turns(subject, conversation_id)]
+        conversation_id = conversation_id or uuid4()
+        budget = {"generation": 1 + needs_rewrite({"question": question, "turns": turns}), "embedding": int(self.embeds)}
+        with self._admitted(subject, "chat", request_id, question, budget, FAILED):
+            emit("step", {"label": "Understanding your question…"})
+            result = run_question(self.chat_graph, question, turns=turns, trace=False,
+                                  on_step=lambda node: emit("step", {"node": node, "label": STEP.get(node, "Working…")}))
+            turn = result["turns"][-1]
+            self.store.save_turn(subject, conversation_id, request_id, turn)
+        emit("answer", {"conversation_id": conversation_id,
+                        "turn": views.turn_view({"id": request_id, "turn": turn, "created_at": datetime.now(timezone.utc)})})
+
+    # ---------- trips ----------
+    def plan(self, subject, preferences, start_date, request_id, emit):
+        """Emits "step", an early "preview" (route, map, weather) and then the "trip"."""
+        saved = self.store.trip(subject, request_id)
+        if saved:
+            emit("trip", views.trip_view(saved))
+            return
+        if start_date:
+            today = datetime.now(ZoneInfo("Asia/Karachi")).date()
+            if not today - timedelta(days=1) <= start_date <= today + timedelta(days=366):
+                raise ApiError(422, "invalid", "Choose a start date within the next year.")
+            preferences = {**preferences, "month": calendar.month_name[start_date.month]}
+        try:
+            preferences = planner.validate_preferences(preferences)
+        except ValueError as error:
+            raise ApiError(422, "invalid", str(error)) from None
+
+        def progress(node, update):
+            emit("step", {"node": node, "label": PLAN_STEP.get(node, "Working…")})
+            live = (update.get("live") or {}).get("ui") if node == "fetch_live_context" else None
+            if live:
+                emit("preview", {"preferences": preferences, "live": views.live_view(live)})
+
+        text = f"{preferences['departure']} to {preferences['destination']}"
+        with self._admitted(subject, "trip_plan", request_id, text, planner.API_BUDGET, TRIP_FAILED):
+            emit("step", {"label": "Finding routes, stays, and a little inspiration…"})
+            plan = planner.run_trip(self.trip_graph, preferences, trace=False, on_update=progress)["plan"]
+            if start_date:
+                plan["start_date"] = start_date.isoformat()
+            self.store.save_trip(subject, request_id, plan)
+        emit("trip", views.trip_view({"id": request_id, "plan": plan, "created_at": datetime.now(timezone.utc)}))

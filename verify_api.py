@@ -1,0 +1,327 @@
+"""API checks against a real Postgres, with fake models and no paid or network calls.
+
+    docker run -d --name north-api-test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=north_test -p 127.0.0.1:55432:5432 postgres:16-alpine
+    python verify_api.py            # or set TEST_DATABASE_URL
+Each run uses its own schema and drops it at the end.
+"""
+
+import os
+os.environ.update(LIVE_DATA="off", LANGSMITH_TRACING="false", RETRIEVAL_MODE="dense")
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from datetime import datetime, timedelta
+import json
+from pathlib import Path
+import re
+import sys
+from threading import Event
+from unittest.mock import Mock, patch
+from uuid import uuid4
+from zoneinfo import ZoneInfo
+
+from fastapi.testclient import TestClient
+from langchain_core.documents import Document
+from langchain_core.messages import AIMessage
+from langchain_core.runnables import RunnableLambda
+from langgraph.checkpoint.memory import InMemorySaver
+import psycopg
+
+from api.engine import Engine
+from api.main import app
+from api.store import Store
+from planner import build_planner
+from usage_limits import BUSY, DAILY_LIMIT, Policy, UsageLimitError
+from workflow import build_workflow, run_question
+
+BASE = os.getenv("TEST_DATABASE_URL", "postgresql://postgres:test@127.0.0.1:55432/north_test")
+KEY = "k" * 40
+POLICY = dict(chat_requests=3, trip_requests=1, cooldown_seconds=0, workflows_per_minute=1000, generation_calls_per_minute=1000,
+              embedding_calls_per_minute=1000, generation_calls_per_day=1000, embedding_calls_per_day=1000, concurrent_workflows=4)
+TRIP = {"departure": "Gilgit", "destination": "Hunza", "days": 2, "transport": "Car", "budget": "Budget", "interests": ["Nature"]}
+
+
+def part(text, *sources):
+    return {"text": text, "sources": list(sources)}
+
+
+def fakes():
+    """A retriever over two pages and a model that answers from them; hold/fail let a test pause or break a run."""
+    control = {"hold": None, "fail": None, "contexts": [], "started": Event()}
+
+    def retrieve(query):
+        return [Document(id=f"doc-{page}", page_content=f"Evidence {page} about {query[:40]}",
+                         metadata={"source": "guide.pdf", "page_start": page, "page_end": page}) for page in (20, 37)]
+
+    def structured(schema, **options):
+        def respond(prompt):
+            context = json.loads(prompt.messages[-1].content)
+            control["contexts"].append(context)
+            control["started"].set()
+            if control["hold"]:
+                assert control["hold"].wait(20)
+            if control["fail"]:
+                raise control["fail"]
+            if "standalone_query" in schema["properties"]:
+                payload = {"standalone_query": f"{context['question']} Destination: {context['recent_exchanges'][-1]['question']}"}
+            elif "days" in schema["properties"]:
+                payload = {"status": "complete", "overview": [part("Go north.", "S1")], "limitations": [], "destination_options": [],
+                           "transport_alternatives": [], "guidance": [{"topic": "Safety", "paragraphs": [part("Carry your CNIC.", "S2")]}],
+                           "days": [{"day": n, "title": t, "activities": [part("Take the road.", "S1", "S2")]}
+                                    for n, t in ((1, "Gilgit to Karimabad"), (2, "Return to Gilgit"))]}
+            else:
+                payload = {"answerable": True, "paragraphs": [part("June is best.", "S1"), part("Carry $15 cash.", "S1", "S2")]}
+            return {"raw": AIMessage(content="", response_metadata={"finish_reason": "STOP"}), "parsed": payload, "parsing_error": None}
+        return RunnableLambda(respond)
+    chat = Mock()
+    chat.with_structured_output.side_effect = structured
+    return RunnableLambda(retrieve), chat, control
+
+
+@contextmanager
+def service(url, **policy):
+    retriever, chat, control = fakes()
+    def make(store):
+        return Engine(store, chat_graph=build_workflow(retriever, chat, chat), trip_graph=build_planner(retriever, chat),
+                      policy=Policy(**{**POLICY, **policy}))
+    with patch.dict(os.environ, {"DATABASE_URL": url, "INTERNAL_API_KEY": KEY}), patch.object(app.state, "make_engine", make):
+        with TestClient(app) as client:
+            yield client, control
+
+
+def who(name, kind="user"):
+    return {"X-Internal-Key": KEY, "X-Subject": f"{kind}:{name}"}
+
+
+def events(response):
+    assert response.status_code == 200 and response.headers["content-type"].startswith("text/event-stream"), response.text
+    blocks = [b for b in response.text.split("\n\n") if b.startswith("event:")]
+    return [(b.split("\n")[0][7:], json.loads(b.split("\ndata: ", 1)[1])) for b in blocks]
+
+
+def ask(client, person, question="Best season for Skardu?", **body):
+    return client.post("/v1/chat", headers=person, json={"question": question, **body})
+
+
+def error(response, status, code):
+    assert response.status_code == status and response.json()["error"]["code"] == code, (response.status_code, response.text)
+
+
+def access(url):
+    with service(url) as (client, _):
+        assert client.get("/health").json() == {"status": "ok"}
+        error(client.get("/v1/usage"), 401, "unauthorized")
+        error(client.get("/v1/usage", headers={**who("a"), "X-Internal-Key": "wrong"}), 401, "unauthorized")
+        for bad in ("", "admin:1", "user:", "user:a b", "user:" + "x" * 65):
+            error(client.get("/v1/usage", headers={**who("a"), "X-Subject": bad}), 400, "invalid")
+        assert client.get("/docs").status_code == client.get("/openapi.json").status_code == 404
+        config = client.get("/v1/config", headers=who("a")).json()
+        assert "Skardu" in config["trip"]["places"] and config["trip"]["max_days"] == 10 and len(config["examples"]) == 6
+        for path in sorted({r.path for r in app.routes if getattr(r, "path", "").startswith("/v1")}):  # No open route.
+            path = re.sub(r"\{kind\}", "md", re.sub(r"\{\w+_id\}", str(uuid4()), path))
+            for method in ("GET", "POST", "DELETE"):
+                assert client.request(method, path).status_code in (401, 405), path
+    for missing in ({"DATABASE_URL": ""}, {"INTERNAL_API_KEY": "short"}):
+        with patch.dict(os.environ, {"DATABASE_URL": url, "INTERNAL_API_KEY": KEY, **missing}):
+            try:
+                with TestClient(app):
+                    raise AssertionError("started without its settings")
+            except RuntimeError:
+                pass
+
+
+def conversation(url):
+    with service(url) as (client, control):
+        me, other = who("alice"), who("bob")
+        first = events(ask(client, me))
+        assert [name for name, _ in first][-1] == "answer" and first[0][0] == "step" and first[0][1]["label"].startswith("Understanding")
+        answer = first[-1][1]
+        turn, thread = answer["turn"], answer["conversation_id"]
+        assert turn["answer"]["text"] == "June is best. [^1]\n\nCarry $15 cash. [^1] [^2]", turn["answer"]["text"]
+        assert turn["answer"]["citations"] == ["PDF page 20", "PDF page 37"]
+        assert [(p["label"], p["cited"], p["number"]) for p in turn["passages"]] == [("PDF page 20", True, 1), ("PDF page 37", True, 2)]
+        # The follow-up sees the stored first turn, and nothing from anyone else.
+        control["contexts"].clear()
+        second = events(ask(client, me, "How long does the trek take?", conversation_id=thread))[-1][1]
+        assert second["conversation_id"] == thread
+        rewrite = control["contexts"][0]
+        assert [e["question"] for e in rewrite["recent_exchanges"]] == ["Best season for Skardu?"]
+        saved = client.get(f"/v1/conversations/{thread}", headers=me).json()
+        assert [t["question"] for t in saved["turns"]] == ["Best season for Skardu?", "How long does the trek take?"]
+        assert {k: v for k, v in saved["turns"][0].items() if k != "created_at"} == {k: v for k, v in turn.items() if k != "created_at"}
+        assert client.get("/v1/conversations", headers=me).json()["conversations"][0]["title"] == "Best season for Skardu?"
+        # Another person cannot read, extend, rate or delete it.
+        assert client.get("/v1/conversations", headers=other).json() == {"conversations": []}
+        error(client.get(f"/v1/conversations/{thread}", headers=other), 404, "not_found")
+        error(ask(client, other, conversation_id=thread), 404, "not_found")
+        error(client.post("/v1/feedback", headers=other, json={"turn_id": turn["id"], "rating": "up"}), 404, "not_found")
+        error(client.delete(f"/v1/conversations/{thread}", headers=other), 404, "not_found")
+        # Ratings can be set, changed and withdrawn.
+        for rating, reason, expected in (("down", "missing", {"rating": "down", "reason": "missing"}), ("up", "missing", {"rating": "up", "reason": ""}), ("", "", None)):
+            assert client.post("/v1/feedback", headers=me, json={"turn_id": turn["id"], "rating": rating, "reason": reason}).status_code == 204
+            assert client.get(f"/v1/conversations/{thread}", headers=me).json()["turns"][0]["feedback"] == expected
+        error(client.post("/v1/feedback", headers=me, json={"turn_id": turn["id"], "rating": "meh"}), 422, "invalid")
+        assert client.delete(f"/v1/conversations/{thread}", headers=me).status_code == 204
+        error(client.get(f"/v1/conversations/{thread}", headers=me), 404, "not_found")
+
+
+def limits(url):
+    with service(url) as (client, control):
+        me = who("guest1", "guest")
+        assert client.get("/v1/usage", headers=me).json()["chat"] == {"limit": 3, "remaining": 3}
+        assert client.get("/v1/usage", headers=who("signed")).json()["chat"]["limit"] == 20
+        request_id = str(uuid4())
+        first = events(ask(client, me, request_id=request_id))[-1][1]
+        runs = len(control["contexts"])
+        again = events(ask(client, me, request_id=request_id))  # A resend after a dropped connection: saved answer, no charge.
+        assert [n for n, _ in again] == ["answer"] and again[0][1]["turn"]["answer"] == first["turn"]["answer"] and len(control["contexts"]) == runs
+        assert client.get("/v1/usage", headers=me).json()["chat"]["remaining"] == 2
+        error(ask(client, who("thief"), request_id=request_id), 409, "duplicate")
+        events(ask(client, me)); events(ask(client, me))
+        error(ask(client, me), 429, "quota")
+        assert client.get("/v1/usage", headers=me).json() == {"window_seconds": 3600, "chat": {"limit": 3, "remaining": 0}, "trip_plan": {"limit": 1, "remaining": 1}}
+        # Refused questions cost nothing.
+        fresh = who("fresh")
+        error(ask(client, fresh, "x" * 701), 422, "invalid")
+        error(ask(client, fresh, "   "), 422, "invalid")
+        error(ask(client, fresh, ""), 422, "invalid")
+        error(client.post("/v1/chat", headers=fresh, json={"question": "a", "admin": True}), 422, "invalid")
+        assert client.get("/v1/usage", headers=fresh).json()["chat"]["remaining"] == 20
+        # Failures are generic to the reader and recorded.
+        control["fail"] = RuntimeError("secret provider detail")
+        failed = events(ask(client, fresh))
+        assert failed[-1] == ("error", {"code": "failed", "message": "The answer could not be completed. Please try again later."})
+        assert client.get("/v1/conversations", headers=fresh).json() == {"conversations": []}  # No empty conversation left.
+        control["fail"] = None
+        store = app.state.store
+        assert {r["outcome"] for r in store._all("SELECT outcome FROM requests WHERE subject = 'user:fresh'")} == {"failed"}
+        ok = store._one("SELECT outcome, total_ms, providers FROM requests WHERE subject = 'guest:guest1' LIMIT 1")
+        assert ok["outcome"] == "ok" and ok["total_ms"] >= 0 and ok["providers"] == ["gemini"]
+    with service(url, cooldown_seconds=30) as (client, _):
+        assert client.get("/v1/usage", headers=me).json()["chat"]["remaining"] == 0  # A restart does not reset it.
+        events(ask(client, who("quick")))
+        error(ask(client, who("quick")), 429, "cooldown")
+
+
+def concurrency(url):
+    with service(url, concurrent_workflows=1) as (client, control), ThreadPoolExecutor(8) as pool:
+        control["hold"] = Event()
+        running = pool.submit(ask, client, who("slow"))
+        assert control["started"].wait(20)
+        error(ask(client, who("waiting")), 503, "busy")  # At once, not queued, and the allowance is returned.
+        assert client.get("/v1/usage", headers=who("waiting")).json()["chat"]["remaining"] == 20
+        control["hold"].set()
+        assert events(running.result())[-1][0] == "answer"
+    with service(url) as (client, _):
+        # Claims by one person wait for each other, so parallel requests can never pass the limit.
+        with psycopg.connect(url) as held, ThreadPoolExecutor(1) as pool:
+            held.execute("SELECT pg_advisory_xact_lock(hashtextextended('guest:locked', 0))")
+            waiting = pool.submit(app.state.store.claim, uuid4(), "guest:locked", "chat", limit=1, window_seconds=60, cooldown_seconds=0)
+            try:
+                waiting.result(timeout=0.5)
+            except TimeoutError:
+                held.rollback()
+            else:
+                raise AssertionError("a claim did not wait for the same person's other claim")
+            waiting.result(timeout=10)
+        def claim(_):
+            try:
+                app.state.store.claim(uuid4(), "guest:racer", "chat", limit=3, window_seconds=3600, cooldown_seconds=0)
+                return 1
+            except UsageLimitError:
+                return 0
+        with ThreadPoolExecutor(8) as pool:
+            assert sum(pool.map(claim, range(24))) == 3
+        # Two answers finishing at once in one conversation are both kept, in order.
+        thread = events(ask(client, who("twin")))[-1][1]["conversation_id"]
+        turn = app.state.store.turns("user:twin", thread)[0]["turn"]
+        with ThreadPoolExecutor(8) as pool:
+            list(pool.map(lambda _: app.state.store.save_turn("user:twin", thread, uuid4(), turn), range(8)))
+        assert [r["position"] for r in app.state.store._all("SELECT position FROM turns WHERE conversation_id = %s ORDER BY position", (thread,))] == list(range(1, 10))
+        try:
+            app.state.store.save_turn("user:stranger", thread, uuid4(), turn)
+        except PermissionError:
+            pass
+        else:
+            raise AssertionError("a stranger wrote into a conversation")
+
+
+def daily_allowance(url):
+    """The paid-call total survives restarts, which the in-memory limiter alone did not."""
+    today = datetime.now(ZoneInfo("America/Los_Angeles")).date()
+    with service(url) as (client, _):
+        before = app.state.store.provider_calls(today).get("generation", 0)
+        events(ask(client, who("daily")))
+        assert app.state.store.provider_calls(today)["generation"] == before + 1
+    with service(url, generation_calls_per_day=before + 1) as (client, _):
+        error(ask(client, who("daily2")), 503, "daily_limit")
+
+
+def trips(url):
+    with service(url) as (client, control):
+        me, start = who("planner"), (datetime.now(ZoneInfo("Asia/Karachi")).date() + timedelta(days=3)).isoformat()
+        for change in ({"days": 0}, {"transport": "Rocket"}, {"interests": []}, {"departure": " "}, {"start_date": "2020-01-01"}):
+            error(client.post("/v1/trips", headers=me, json={**TRIP, **change}), 422, "invalid")
+        assert client.get("/v1/usage", headers=me).json()["trip_plan"]["remaining"] == 5
+        got = events(client.post("/v1/trips", headers=me, json={**TRIP, "start_date": start}))
+        name, trip = got[-1]
+        assert name == "trip" and trip["status"] == "complete" and trip["start_date"] == start, trip["limitations"]
+        assert trip["preferences"]["month"] == datetime.fromisoformat(start).strftime("%B")
+        assert [d["place"] for d in trip["days"]] == ["Karimabad", "Gilgit"] and trip["days"][0]["kind"] == "Travel day"
+        assert trip["overview"] == "Go north. [^1]" and trip["days"][0]["text"] == "Take the road. [^1] [^2]"
+        assert trip["checklist"][0].startswith("Carry your CNIC") and trip["exports"] == ["md", "html", "ics"]
+        saved = client.get(f"/v1/trips/{trip['id']}", headers=me).json()
+        assert {**saved, "created_at": 0} == {**trip, "created_at": 0}
+        assert client.get("/v1/trips", headers=me).json()["trips"][0]["preferences"]["destination"] == "Hunza"
+        for kind, text in (("md", "# Gilgit → Hunza"), ("html", "<h1>"), ("ics", "BEGIN:VCALENDAR")):
+            export = client.get(f"/v1/trips/{trip['id']}/export/{kind}", headers=me)
+            assert export.status_code == 200 and text in export.text and f'gilgit-hunza-trip.{kind}"' in export.headers["content-disposition"]
+        for method, path in (("GET", ""), ("GET", "/export/md"), ("DELETE", "")):
+            error(client.request(method, f"/v1/trips/{trip['id']}{path}", headers=who("nosy")), 404, "not_found")
+        # Deleting an account's data removes it all.
+        events(ask(client, me))
+        assert client.delete("/v1/me", headers=me).status_code == 204
+        assert client.get("/v1/trips", headers=me).json() == {"trips": []} and client.get("/v1/conversations", headers=me).json() == {"conversations": []}
+        assert not app.state.store._all("SELECT 1 FROM requests WHERE subject = 'user:planner'")
+
+
+def same_as_streamlit(url):
+    """The same questions give the same stored turns as Streamlit's in-memory conversation."""
+    questions = ["Best season for Skardu?", "How long does the trek take?", "What about hotels there?"]
+    retriever, chat, _ = fakes()
+    graph, thread = build_workflow(retriever, chat, chat, checkpointer=InMemorySaver()), str(uuid4())
+    expected = [run_question(graph, q, thread_id=thread) for q in questions][-1]["turns"]
+    with service(url) as (client, _):
+        conversation_id = None
+        for question in questions:
+            body = {"conversation_id": conversation_id} if conversation_id else {}
+            conversation_id = events(ask(client, who("parity"), question, **body))[-1][1]["conversation_id"]
+        stored = [row["turn"] for row in app.state.store.turns("user:parity", conversation_id)]
+    assert stored == json.loads(json.dumps(expected)) and len(stored) == 3
+
+
+def packaging(url):
+    """The server's packages match Streamlit's versions, and the API never loads Streamlit."""
+    shared = {line for line in Path("requirements.txt").read_text().split() if not line.startswith(("streamlit", "PyMuPDF"))}
+    assert shared <= set(Path("requirements-api.txt").read_text().split())
+    assert "streamlit" not in sys.modules, "the API imported Streamlit"
+    with patch.dict(os.environ, {}):
+        store = Store(url)
+        store.open(); store.migrate(); store.close()  # Migrations run once.
+
+
+def main():
+    schema = f"verify_{uuid4().hex[:12]}"
+    url = f"{BASE}?options=-csearch_path%3D{schema}"
+    with psycopg.connect(BASE, autocommit=True) as db:
+        db.execute(f"CREATE SCHEMA {schema}")
+        try:
+            for check in (access, conversation, limits, concurrency, daily_allowance, trips, same_as_streamlit, packaging):
+                check(url)
+                print(f"ok  {check.__name__}", flush=True)
+        finally:
+            db.execute(f"DROP SCHEMA {schema} CASCADE")
+    print("API checks passed. Paid calls: 0.")
+
+
+if __name__ == "__main__":
+    main()

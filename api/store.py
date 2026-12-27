@@ -1,0 +1,167 @@
+"""Postgres storage: conversations, trips, per-person limits, provider allowance and feedback. All SQL lives here."""
+
+from pathlib import Path
+
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+from psycopg_pool import ConnectionPool
+
+from usage_limits import COOLDOWN, QUOTA, UsageLimitError
+
+MIGRATIONS = Path(__file__).with_name("migrations")
+DUPLICATE = "This question has already been submitted."
+MIGRATION_LOCK = 7_301_001  # Any fixed number: two starting processes never migrate at once.
+
+
+def _json(value):
+    """JSON for a jsonb column; Postgres rejects NUL characters, which model output could in theory contain."""
+    if isinstance(value, str):
+        return value.replace("\x00", "")
+    if isinstance(value, dict):
+        return {key: _json(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json(item) for item in value]
+    return value
+
+
+class Store:
+    def __init__(self, url, *, max_size=8):
+        self.pool = ConnectionPool(url, min_size=1, max_size=max_size, open=False, timeout=10,
+                                   check=ConnectionPool.check_connection, kwargs={"row_factory": dict_row})
+
+    def open(self):
+        self.pool.open(wait=True, timeout=15)
+        self.migrate()
+
+    def close(self):
+        self.pool.close()
+
+    def migrate(self):
+        with self.pool.connection() as db:
+            db.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK,))
+            db.execute("CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz DEFAULT now())")
+            done = {row["name"] for row in db.execute("SELECT name FROM schema_migrations")}
+            for path in sorted(MIGRATIONS.glob("*.sql")):
+                if path.name not in done:
+                    db.execute(path.read_text(encoding="utf-8"))
+                    db.execute("INSERT INTO schema_migrations (name) VALUES (%s)", (path.name,))
+
+    def _one(self, sql, values=()):
+        with self.pool.connection() as db:
+            return db.execute(sql, values).fetchone()
+
+    def _all(self, sql, values=()):
+        with self.pool.connection() as db:
+            return db.execute(sql, values).fetchall()
+
+    def ping(self):
+        return self._one("SELECT 1 AS ok")["ok"] == 1
+
+    # ---------- limits ----------
+    def claim(self, request_id, subject, action, *, limit, window_seconds, cooldown_seconds):
+        """Count one request against a person's allowance, or raise with the message to show them."""
+        with self.pool.connection() as db:
+            db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (subject,))  # One claim per person at a time.
+            if db.execute("SELECT 1 FROM requests WHERE id = %s", (request_id,)).fetchone():
+                raise UsageLimitError(DUPLICATE)
+            row = db.execute(
+                "SELECT count(*) FILTER (WHERE action = %(action)s) AS used, "
+                "extract(epoch FROM now() - max(created_at)) AS idle FROM requests "
+                "WHERE subject = %(subject)s AND created_at > now() - make_interval(secs => %(window)s)",
+                {"action": action, "subject": subject, "window": max(window_seconds, cooldown_seconds)}).fetchone()
+            if row["used"] >= limit:
+                raise UsageLimitError(QUOTA)
+            if row["idle"] is not None and row["idle"] < cooldown_seconds:
+                raise UsageLimitError(COOLDOWN)
+            db.execute("INSERT INTO requests (id, subject, action) VALUES (%s, %s, %s)", (request_id, subject, action))
+
+    def release(self, request_id):
+        """Give the allowance back when the service was busy and nothing ran."""
+        with self.pool.connection() as db:
+            db.execute("DELETE FROM requests WHERE id = %s AND outcome IS NULL", (request_id,))
+
+    def finish(self, request_id, outcome, total_ms, providers):
+        with self.pool.connection() as db:
+            db.execute("UPDATE requests SET outcome = %s, total_ms = %s, providers = %s WHERE id = %s",
+                       (outcome, total_ms, list(providers), request_id))
+
+    def used(self, subject, window_seconds):
+        rows = self._all("SELECT action, count(*) AS n FROM requests WHERE subject = %s "
+                         "AND created_at > now() - make_interval(secs => %s) GROUP BY action", (subject, window_seconds))
+        return {row["action"]: row["n"] for row in rows}
+
+    def provider_calls(self, day):
+        return {row["kind"]: row["calls"] for row in self._all("SELECT kind, calls FROM provider_calls WHERE day = %s", (day,))}
+
+    def add_provider_call(self, day, kind):
+        with self.pool.connection() as db:
+            db.execute("INSERT INTO provider_calls (day, kind, calls) VALUES (%s, %s, 1) "
+                       "ON CONFLICT (day, kind) DO UPDATE SET calls = provider_calls.calls + 1", (day, kind))
+
+    # ---------- conversations ----------
+    def owns_conversation(self, subject, conversation_id):
+        return self._one("SELECT 1 FROM conversations WHERE id = %s AND subject = %s", (conversation_id, subject)) is not None
+
+    def turns(self, subject, conversation_id):
+        return self._all("SELECT t.id, t.turn, t.created_at, f.rating, f.reason FROM turns t "
+                         "JOIN conversations c ON c.id = t.conversation_id LEFT JOIN feedback f ON f.turn_id = t.id "
+                         "WHERE c.id = %s AND c.subject = %s ORDER BY t.position", (conversation_id, subject))
+
+    def turn(self, subject, turn_id):
+        return self._one("SELECT t.id, t.conversation_id, t.turn, t.created_at, f.rating, f.reason FROM turns t "
+                         "JOIN conversations c ON c.id = t.conversation_id LEFT JOIN feedback f ON f.turn_id = t.id "
+                         "WHERE t.id = %s AND c.subject = %s", (turn_id, subject))
+
+    def save_turn(self, subject, conversation_id, turn_id, turn):
+        """Append an answered question; the first one creates its conversation."""
+        title = " ".join(turn["question"].split())[:80]
+        with self.pool.connection() as db:
+            db.execute("INSERT INTO conversations (id, subject, title) VALUES (%s, %s, %s) ON CONFLICT (id) DO NOTHING",
+                       (conversation_id, subject, _json(title)))
+            # The row lock orders two answers finishing at once; the subject check keeps a guessed ID out.
+            owner = db.execute("UPDATE conversations SET updated_at = now() WHERE id = %s AND subject = %s RETURNING id",
+                               (conversation_id, subject)).fetchone()
+            if owner is None:
+                raise PermissionError("The conversation belongs to someone else.")
+            db.execute("INSERT INTO turns (id, conversation_id, position, turn) SELECT %s, %s, "
+                       "coalesce(max(position), 0) + 1, %s FROM turns WHERE conversation_id = %s",
+                       (turn_id, conversation_id, Jsonb(_json(turn)), conversation_id))
+
+    def conversations(self, subject):
+        return self._all("SELECT id, title, created_at, updated_at FROM conversations WHERE subject = %s "
+                         "ORDER BY updated_at DESC LIMIT 100", (subject,))
+
+    def delete_conversation(self, subject, conversation_id):
+        return self._one("DELETE FROM conversations WHERE id = %s AND subject = %s RETURNING id", (conversation_id, subject)) is not None
+
+    # ---------- trips ----------
+    def save_trip(self, subject, trip_id, plan):
+        with self.pool.connection() as db:
+            db.execute("INSERT INTO trips (id, subject, plan) VALUES (%s, %s, %s)", (trip_id, subject, Jsonb(_json(plan))))
+
+    def trip(self, subject, trip_id):
+        return self._one("SELECT id, plan, created_at FROM trips WHERE id = %s AND subject = %s", (trip_id, subject))
+
+    def trips(self, subject):
+        return self._all("SELECT id, plan->'preferences' AS preferences, plan->>'status' AS status, "
+                         "plan->>'start_date' AS start_date, created_at FROM trips WHERE subject = %s "
+                         "ORDER BY created_at DESC LIMIT 100", (subject,))
+
+    def delete_trip(self, subject, trip_id):
+        return self._one("DELETE FROM trips WHERE id = %s AND subject = %s RETURNING id", (trip_id, subject)) is not None
+
+    # ---------- feedback and account data ----------
+    def rate(self, turn_id, rating, reason, flags):
+        with self.pool.connection() as db:
+            if not rating:
+                db.execute("DELETE FROM feedback WHERE turn_id = %s", (turn_id,))
+                return
+            db.execute("INSERT INTO feedback (turn_id, rating, reason, flags) VALUES (%s, %s, %s, %s) ON CONFLICT (turn_id) "
+                       "DO UPDATE SET rating = excluded.rating, reason = excluded.reason", (turn_id, rating, reason, flags))
+
+    def delete_subject(self, subject):
+        """Delete everything a person saved; their request rows stay for the totals, without whose they were."""
+        with self.pool.connection() as db:
+            db.execute("DELETE FROM conversations WHERE subject = %s", (subject,))
+            db.execute("DELETE FROM trips WHERE subject = %s", (subject,))
+            db.execute("UPDATE requests SET subject = 'deleted' WHERE subject = %s", (subject,))
