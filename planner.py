@@ -129,13 +129,31 @@ def plan_schema(source_ids):
             }}
 
 
-MOTORWAY = re.compile(r"(?i:\bmotorways?\b)|\bM-?\d{1,2}\b")
+# "Motorway-grade" describes a surface, not a motorway; the Hazara and Swat expressways are motorways (M-15, M-16).
+MOTORWAY = re.compile(r"(?i:\bmotorways?\b(?!-grade)|\b(?:hazara|swat)\s+expressway\b)|\bM-?\d{1,2}\b")
 NEGATED = re.compile(r"\b(?:avoid\w*|not|never|no|don't|instead of|rather than|banned|prohibited)\b", re.IGNORECASE)
+
+
+def sentences(text):
+    return re.split(r"(?<=[.!?;])\s+", text)
 
 
 def routes_via_motorway(text):
     """True when a sentence routes via a motorway; warnings such as 'avoid the M-1' do not count."""
-    return any(MOTORWAY.search(s) and not NEGATED.search(s) for s in re.split(r"(?<=[.!?;])\s+", text))
+    return any(MOTORWAY.search(s) and not NEGATED.search(s) for s in sentences(text))
+
+
+def without_motorway(parts):
+    """The same paragraphs without the sentences that route via a motorway; empty paragraphs are dropped."""
+    result = []
+    for part in parts if isinstance(parts, list) else []:
+        if isinstance(part, dict) and isinstance(part.get("text"), str):
+            text = " ".join(s for s in sentences(part["text"]) if not routes_via_motorway(s)).rstrip(";").strip()
+            if text:
+                result.append({**part, "text": text})
+        else:
+            result.append(part)  # Left for the citation check to reject.
+    return result
 
 
 def validate_plan(state: TripState):
@@ -159,15 +177,20 @@ def validate_plan(state: TripState):
         rendered_citations.setdefault(answer["text"], set()).update(answer["cited_ids"])
         return answer["text"]
 
+    # A motorbike trip with a checked road off the motorways follows that road: only the sentences about the guide's
+    # motorway go. Without such a road the whole schedule is withheld further down.
+    ui = live.get("ui") or {}
+    old_road = bool(p["transport"] == "Motorbike" and ui.get("route") and ui.get("route_for_model"))
+    road = without_motorway if old_road else (lambda parts: parts)
     # Free-text model limitations are not cited facts. Use them only to signal
     # incompleteness, never to assert an unsupported closure, duration or ban.
     limitations = (["Some requested details could not be established from the retrieved guide evidence."]
                    if payload.get("limitations") else [])
-    overview = render(payload.get("overview", []))
+    overview = render(road(payload.get("overview", [])))
     days = []
     invalid_day = False
     for day in payload.get("days", []):
-        text = render(day.get("activities", []))
+        text = render(road(day.get("activities", [])))
         if type(day.get("day")) is not int or not text or not isinstance(day.get("title"), str):
             invalid_day = True
             continue
@@ -179,7 +202,8 @@ def validate_plan(state: TripState):
     grouped = {}
     for item in payload.get("guidance", []):
         if item.get("topic") in TOPICS:
-            grouped.setdefault(item["topic"], []).extend(item.get("paragraphs", []))
+            parts = item.get("paragraphs", [])
+            grouped.setdefault(item["topic"], []).extend(road(parts) if item["topic"] == "Transport" else parts)
     guidance = {topic: text for topic, parts in grouped.items() if (text := render(parts))}
     options = []
     for option in payload.get("destination_options", []):
