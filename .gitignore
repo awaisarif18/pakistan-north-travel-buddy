@@ -10,3 +10,11 @@ data/
 
 # Local assistant session transcripts; never commit.
 codex-session-*.md
+
+# Website
+node_modules/
+.next/
+next-env.d.ts
+web/.env.local
+web/public/maplibre/
+*.tsbuildinfo

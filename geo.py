@@ -158,6 +158,24 @@ def _bike_route(main, a, b, mode, exclude, vias):
     return bike
 
 
+# Terrain heights (m, Open-Meteo elevation API) of the towns in PLACES that places.json has no height for.
+TOWN_HEIGHT = {
+    "Islamabad": 583, "Rawalpindi": 507, "Lahore": 219, "Peshawar": 340, "Karachi": 7, "Abbottabad": 1243, "Mansehra": 1075,
+    "Balakot": 1068, "Besham": 613, "Chilas": 1266, "Gilgit": 1466, "Jaglot": 1421, "Muzaffarabad": 740, "Mardan": 312,
+    "Mingora": 937, "Kalam": 2092, "Naran": 2433, "Kaghan": 2067, "Babusar Top": 4177, "Karimabad": 2397, "Aliabad": 2226,
+    "Nagar": 2419, "Minapin": 2031, "Passu": 2487, "Sost": 2821, "Khunjerab Pass": 4706, "Zood Khun": 3312, "Naltar": 2874,
+    "Dambudas": 2093, "Sassi": 1453, "Haramosh": 3321, "Skardu": 2240, "Kachura": 2353, "Shigar": 2289, "Khaplu": 2603,
+    "Deosai": 3895, "Astore": 2448, "Rama": 3244, "Raikot Bridge": 1147, "Fairy Meadows": 3293, "Sharda": 1922,
+    "Athmuqam": 1430, "Kel": 2175, "Arang Kel": 2368, "Keran": 1555, "Dowarian": 1721, "Ratti Gali": 3677, "Taobat": 2294,
+    "Thal": 2067, "Kumrat": 2209, "Jahaz Banda": 3432, "Chitral": 1516, "Bumburet": 1787, "Shandur Pass": 3710,
+    "Nathia Gali": 2439, "Murree": 2068}
+
+
+def height(name):
+    """Approximate height of a known place in metres, or None."""
+    return PLACE_INFO.get(name, {}).get("elevation") or TOWN_HEIGHT.get(name)
+
+
 def trip_month(month=None):
     """The trip's month name, or the current month in Pakistan when none was chosen."""
     if month and month != "Not specified":

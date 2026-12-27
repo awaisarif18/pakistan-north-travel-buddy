@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+/* Karakoram Highway signs: green boards with a white rule inside the edge, white kilometre stones with a yellow cap. */
+@theme {
+  --font-sans: var(--font-overpass), sans-serif;
+  --font-mono: var(--font-overpass-mono), monospace;
+  --color-sign: #0b5a41;
+  --color-sign-deep: #073f2d;
+  --color-sign-soft: #dcebe3;
+  --color-ground: #e8eeea;
+  --color-sheet: #fbfdfc;
+  --color-ink: #13231b;
+  --color-muted: #51655a;
+  --color-line: #c8d5cd;
+  --color-stone: #f5c518;
+  --color-stone-soft: #fdf3c8;
+  --color-route: #c8322d;
+}
+
+html { color-scheme: light; scroll-padding-top: 5rem; }
+body { background: var(--color-ground); color: var(--color-ink); font-size: 1.0625rem; line-height: 1.6; font-feature-settings: "ss01"; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.12; }
+button, summary, label, select, [type="checkbox"], [type="radio"] { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--color-stone); outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-ink); }
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+
+@utility board {
+  /* The white rule sits inside the green edge, as on a real sign. */
+  background: var(--color-sign);
+  color: white;
+  border-radius: 1.1rem;
+  padding: 0.4rem;
+  & > * { border: 2px solid rgb(255 255 255 / 0.92); border-radius: 0.8rem; }
+}
+@utility field {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.55rem 0.8rem 0.4rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: 0.6rem;
+  background: white;
+  &:hover { border-color: var(--color-sign); }
+}
+@utility quiet-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.9rem 0.3rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: 0.6rem;
+  background: white;
+  font-weight: 600;
+  &:hover { border-color: var(--color-sign); color: var(--color-sign); }
+}
+@utility solid-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.55rem 1.3rem 0.4rem;
+  border-radius: 0.6rem;
+  background: var(--color-sign);
+  color: white;
+  font-weight: 700;
+  &:hover { background: var(--color-sign-deep); }
+  &:disabled { background: #9fb3a8; }
+}
+
+.prose-guide p + p, .prose-guide ul, .prose-guide ol { margin-top: 0.85em; }
+.prose-guide ul { list-style: disc; padding-left: 1.2em; }
+.prose-guide ol { list-style: decimal; padding-left: 1.3em; }
+.prose-guide strong { font-weight: 700; }
+
+.maplibregl-map { font: inherit !important; }
+.map-pin { display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; border: 2px solid white; box-shadow: 0 1px 4px rgb(0 0 0 / 0.4); background: var(--color-sign); }
+.map-pin[data-role="destination"] { width: 18px; height: 18px; background: var(--color-route); }
+.map-pin[data-role="roadhead"] { width: 12px; height: 12px; background: #7a5a2c; }
+.map-pin[data-role="other"] { width: 12px; height: 12px; background: #d77a6e; }
+.map-pin[data-role="day"] { width: auto; min-width: 26px; height: 26px; padding: 3px 5px 0; border-radius: 13px 13px 5px 5px; background: white; border-color: var(--color-ink); border-top: 7px solid var(--color-stone); color: var(--color-ink); font-size: 12px; font-weight: 800; line-height: 1; }
+.map-pin-label { position: absolute; left: 50%; bottom: calc(100% + 5px); translate: -50% 0; white-space: nowrap; padding: 4px 8px 2px; border-radius: 5px; background: var(--color-sign); color: white; font-size: 12.5px; font-weight: 700; line-height: 1.2; pointer-events: none; }
+.maplibregl-popup-content { padding: 0.5rem 0.75rem 0.35rem !important; border-radius: 0.5rem !important; font-weight: 600; }
+
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+.arrive { animation: arrive 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+@keyframes drive { from { background-position-x: 0; } to { background-position-x: 48px; } }
+.road-line { height: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--color-stone) 0 28px, transparent 28px 48px); background-size: 48px 4px; animation: drive 0.7s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .arrive, .road-line { animation: none; }
+}

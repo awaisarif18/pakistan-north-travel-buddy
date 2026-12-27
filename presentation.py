@@ -228,10 +228,12 @@ def place_options():
 def day_places(plan):
     """The place each day is about (title first, then text), for numbered map pins and the timeline."""
     origin = plan["preferences"]["departure"].lower()
-    result = []
-    for day in plan.get("days", []):
+    days, result = plan.get("days", []), []
+    for index, day in enumerate(days):
         found = geo.find_places(day["title"], limit=4) or geo.find_places(plain(day["text"]), limit=4)
         chosen = [p for p in found if p["name"].lower() != origin] or found
+        if index and index == len(days) - 1 and found and found[-1]["name"].lower() == origin:
+            chosen = found[-1:]  # The last day is the way home: "Naran to Islamabad" is about Islamabad.
         result.append(chosen[-1] if chosen else None)
     return result
 
@@ -314,6 +316,25 @@ def day_details(plan):
         result.append({"day": day["day"], "title": day["title"], "text": day["text"], "icon": icon, "kind": kind,
                        "place": place, "chips": chips})
     return result
+
+
+def height_profile(plan):
+    """The highest place each day names and its approximate height, from the departure on, plus passes on the road.
+
+    Heights must never be understated: with any height unknown there is no profile.
+    """
+    departure = geo.find_places(plan["preferences"]["departure"], limit=1)
+    stops = [("Start", departure)]
+    for day, place in zip(plan.get("days", []), day_places(plan)):
+        named = [p for p in geo.find_places(day["title"], limit=8) if p["name"] not in {d["name"] for d in departure}]
+        home = bool(place and departure and place["name"] == departure[0]["name"])
+        stops.append((f"Day {day['day']}", [place] if home or not named else named))
+    if len(stops) < 3 or any(not places or not all(p and geo.height(p["name"]) for p in places) for _, places in stops):
+        return None
+    top = [(label, max(places, key=lambda p: geo.height(p["name"]))) for label, places in stops]
+    passes = ((plan.get("live") or {}).get("route") or {}).get("seasonal_passes", [])
+    return {"stops": [{"label": label, "place": p["name"], "metres": round(geo.height(p["name"]), -1)} for label, p in top],
+            "passes": [{"name": name, "metres": round(geo.PASS_ELEVATION[name], -1)} for name in passes if name in geo.PASS_ELEVATION]}
 
 
 def checklist_items(plan):

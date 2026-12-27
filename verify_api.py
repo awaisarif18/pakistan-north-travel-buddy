@@ -67,7 +67,7 @@ def fakes():
                 payload = {"status": "complete", "overview": [part("Go north.", "S1")], "limitations": [], "destination_options": [],
                            "transport_alternatives": [], "guidance": [{"topic": "Safety", "paragraphs": [part("Carry your CNIC.", "S2")]}],
                            "days": [{"day": n, "title": t, "activities": [part("Take the road.", "S1", "S2")]}
-                                    for n, t in ((1, "Gilgit to Karimabad"), (2, "Return to Gilgit"))]}
+                                    for n, t in ((1, "Gilgit to Karimabad"), (2, "Karimabad to Gilgit"))]}
             else:
                 payload = {"answerable": True, "paragraphs": [part("June is best.", "S1"), part("Carry $15 cash.", "S1", "S2")]}
             return {"raw": AIMessage(content="", response_metadata={"finish_reason": "STOP"}), "parsed": payload, "parsing_error": None}
@@ -267,6 +267,8 @@ def trips(url):
         assert name == "trip" and trip["status"] == "complete" and trip["start_date"] == start, trip["limitations"]
         assert trip["preferences"]["month"] == datetime.fromisoformat(start).strftime("%B")
         assert [d["place"] for d in trip["days"]] == ["Karimabad", "Gilgit"] and trip["days"][0]["kind"] == "Travel day"
+        assert trip["profile"]["stops"] == [{"label": "Start", "place": "Gilgit", "metres": 1470}, {"label": "Day 1", "place": "Karimabad", "metres": 2400},
+                                            {"label": "Day 2", "place": "Gilgit", "metres": 1470}], trip["profile"]
         assert trip["overview"] == "Go north. [^1]" and trip["days"][0]["text"] == "Take the road. [^1] [^2]"
         assert trip["checklist"][0].startswith("Carry your CNIC") and trip["exports"] == ["md", "html", "ics"]
         saved = client.get(f"/v1/trips/{trip['id']}", headers=me).json()
@@ -282,6 +284,22 @@ def trips(url):
         assert client.delete("/v1/me", headers=me).status_code == 204
         assert client.get("/v1/trips", headers=me).json() == {"trips": []} and client.get("/v1/conversations", headers=me).json() == {"conversations": []}
         assert not app.state.store._all("SELECT 1 FROM requests WHERE subject = 'user:planner'")
+
+
+def heights(url):
+    """The altitude profile shows each day's highest named place and never guesses."""
+    import geo
+    from presentation import height_profile
+    def profile(*titles, live=None):
+        days = [{"day": i, "title": t, "text": ""} for i, t in enumerate(titles, 1)]
+        return height_profile({"preferences": {"departure": "Islamabad"}, "days": days, "live": live})
+    got = profile("Islamabad to Naran", "Lulusar Lake and upper Kaghan", "Naran to Islamabad", live={"route": {"seasonal_passes": ["Babusar Pass"]}})
+    assert [(s["place"], s["metres"]) for s in got["stops"]] == [("Islamabad", 580), ("Naran", 2430), ("Lulusar Lake", round(geo.height("Lulusar Lake"), -1)), ("Islamabad", 580)], got
+    assert geo.height("Lulusar Lake") > 3300 and got["passes"] == [{"name": "Babusar Pass", "metres": 4170}]
+    assert profile("Islamabad to Naran", "A day in Nowhere") is None and profile("Islamabad to Naran") is None
+    with patch.dict(geo.TOWN_HEIGHT, {"Naran": 0}):
+        assert profile("Islamabad to Naran", "Lulusar Lake and Naran") is None
+    assert all(geo.height(name) for name in geo.PLACES), "a place has no height"
 
 
 def same_as_streamlit(url):
@@ -315,7 +333,7 @@ def main():
     with psycopg.connect(BASE, autocommit=True) as db:
         db.execute(f"CREATE SCHEMA {schema}")
         try:
-            for check in (access, conversation, limits, concurrency, daily_allowance, trips, same_as_streamlit, packaging):
+            for check in (access, conversation, limits, concurrency, daily_allowance, trips, heights, same_as_streamlit, packaging):
                 check(url)
                 print(f"ok  {check.__name__}", flush=True)
         finally:

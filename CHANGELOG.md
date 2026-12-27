@@ -1,12 +1,20 @@
 # Changelog
 
-## Unreleased - API for the new website
+## Unreleased - The new website and its API
 
 - Add a private HTTP API (`api/`) over the existing chat and trip graphs: streamed progress, saved conversations and
   trips, feedback, exports, and per-person limits in Postgres. The daily paid-call allowance now survives restarts.
 - Move what an answer or trip shows (citation numbers, facts, map data, day details, checklist, exports) out of the
   Streamlit files into `presentation.py`, shared by Streamlit and the API. Streamlit looks and behaves as before.
   See [the API guide](docs/API.md).
+- Add the website (`web/`, Next.js): asking questions and planning trips with a live 3D map beside the text, sources
+  that open from each citation, saved questions and trips, and phone layouts. See [the website guide](docs/WEB.md).
+- Trips show an altitude chart: the highest place each day names, any pass on the road, and the 3,000 m line. There is
+  no chart when a height is unknown.
+- Fix motorbike plans that came back empty. One sentence about the guide's motorway, or even "motorway-grade road",
+  removed the whole plan. With a checked road off the motorways only those sentences are dropped; without one the
+  plan is still withheld. The Hazara and Swat expressways now count as motorways here too.
+- The last day of a trip is pinned at the departure city when its title says so ("Naran to Islamabad").
 
 ## v1.6.2 - Motorbike roads, place names, Deosai chip
 

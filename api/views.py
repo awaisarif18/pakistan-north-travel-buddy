@@ -105,7 +105,7 @@ def trip_view(row):
             "start_date": plan.get("start_date"),
             "header": {"badge": header["badge"], "tone": header["tone"], "stats": header["stats"],
                        "metrics": [{"label": label, "value": value} for label, value in header["metrics"]]},
-            "overview": overview, "days": day_list, "options": options, "transport_alternatives": alternatives,
+            "overview": overview, "profile": show.height_profile(plan), "days": day_list, "options": options, "transport_alternatives": alternatives,
             "guidance": guidance, "limitations": plan["limitations"], "checklist": show.checklist_items(plan),
             "suggestions": [{"label": label, "changes": changes} for label, changes in show.alternative_changes(plan)]
             if plan["status"] != "complete" else [],

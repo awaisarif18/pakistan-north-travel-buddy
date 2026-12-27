@@ -1,0 +1,29 @@
+{
+  "name": "north-tours-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/copy-map-worker.mjs",
+    "prebuild": "node scripts/copy-map-worker.mjs",
+    "dev": "next dev --port 3100",
+    "build": "next build",
+    "start": "next start --port 3100 --hostname 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"lib/*.test.ts\""
+  },
+  "dependencies": {
+    "maplibre-gl": "^6.23.1",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2"
+  }
+}
