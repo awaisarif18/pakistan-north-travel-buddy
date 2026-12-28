@@ -101,9 +101,10 @@ class Store:
 
     # ---------- numbers ----------
     def totals(self):
-        """Usable answers and plans since the first Streamlit version, for everyone to see."""
+        """Usable answers and plans since the first Streamlit version, and confirmed sign-ups, for everyone to see."""
         now = {r["action"]: r["n"] for r in self._all("SELECT action, count(*) AS n FROM requests WHERE counted GROUP BY action")}
-        return {"questions": BEFORE["questions"] + now.get("chat", 0), "trips": BEFORE["trips"] + now.get("trip_plan", 0), "since": BEFORE["since"]}
+        return {"questions": BEFORE["questions"] + now.get("chat", 0), "trips": BEFORE["trips"] + now.get("trip_plan", 0),
+                "signups": self._one("SELECT coalesce(sum(people), 0)::int AS n FROM signups")["n"], "since": BEFORE["since"]}
 
     def numbers(self, days=30):
         """For the owner: what happened each day in Pakistan. Counts only, nothing anyone wrote and nobody's identity."""

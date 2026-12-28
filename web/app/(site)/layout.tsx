@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AccountMenu } from "@/components/account-menu";
 import { Header, Mark } from "@/components/header";
+import { Maker } from "@/components/maker";
 import { regions } from "@/lib/places";
 
 // These pages are the same for everyone: built once, no cookies, nothing about the visitor.
@@ -20,6 +21,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {[["/ask", "Ask a question"], ["/trips", "Plan a trip"], ["/places", "All places"], ["/account", "Your account"], ["/privacy", "Privacy"], ["/photos", "Photo credits"]].map(([href, label]) => <li key={href}><Link className="hover:text-white hover:underline" href={href!}>{label}</Link></li>)}
           </ul></nav>
         </div>
+        <Maker />
         <p className="mx-auto max-w-[80rem] px-5 pb-8 text-[0.88rem] text-white/65 sm:px-8">Mountain views drawn from <a className="underline" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> heights. They show the real shape of the land; the colours are ours. Map data © <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.</p>
       </footer>
     </>

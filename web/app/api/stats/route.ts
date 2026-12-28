@@ -1,6 +1,6 @@
 import { apiRequest } from "@/lib/upstream";
 
-type Totals = { questions: number; trips: number; since: string };
+type Totals = { questions: number; trips: number; signups: number; since: string };
 let kept: { at: number; totals: Totals } | null = null;
 
 /** The public totals. Read from the API at most once a minute, however many people open the page. */

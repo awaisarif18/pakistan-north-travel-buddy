@@ -198,7 +198,7 @@ const checks = {
     for (const other of [visitor, new Browser()]) assert.equal((await other.go("/numbers")).status, 404);
     for (const path of ["/api/numbers", "/api/v1/numbers"]) assert.equal((await owner.go(path)).status, 404);
     const stats = await new Browser().go("/api/stats"), totals = await stats.json();
-    assert.ok(stats.headers.getSetCookie().length === 0 && totals.questions >= 120 && totals.trips >= 28 && totals.since === "2026-10-18");
+    assert.ok(stats.headers.getSetCookie().length === 0 && totals.questions >= 120 && totals.trips >= 28 && totals.signups >= 2 && totals.since === "2026-10-18");
   },
   async "every page can say who is here and sign them out, and tells nobody more than a name"() {
     const browser = new Browser(), gita = person("Gita Rai");

@@ -20,8 +20,9 @@
   each other.
 - Fix the rings and the caption staying behind when the landing page's truck drives off.
 - The numbers page shows how often each invitation was shown, clicked and led to an account.
-- Bring back the public count of questions answered and trips planned, carrying on from the old app, and count sign-ups on a
-  numbers page only the owner can open.
+- The footer says who made the site, with links. The public count on the landing page also shows how many people signed up.
+- Bring back the public count of questions answered and trips planned, carrying on from the old app, and a numbers page only the
+  owner can open.
 - Limits now count a rolling day: 3 questions and 1 trip for guests, 10 and 3 with an account. Someone who runs out is told
   when they can ask again.
 - Only the home, Ask and trip pages are offered to search engines; the place pages say `noindex`.

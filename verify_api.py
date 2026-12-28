@@ -258,7 +258,9 @@ def numbers(url):
         control["fail"] = RuntimeError("provider detail")
         events(ask(client, ann))
         control["fail"] = None
-        now = {**start, "questions": start["questions"] + 1, "trips": start["trips"] + 1}
+        with psycopg.connect(url) as db:  # The website writes these when an address is confirmed.
+            db.execute("INSERT INTO signups VALUES (now()::date - 1, 'google', 3), (now()::date - 1, 'email', 1)")
+        now = {**start, "questions": start["questions"] + 1, "trips": start["trips"] + 1, "signups": start["signups"] + 4}
         assert client.get("/v1/stats", headers=ann).json() == now
         assert client.get("/v1/numbers", headers=ben).json()["days"][-1]["people"] == day["people"] + 2
         assert client.delete("/v1/me", headers=ann).status_code == 204

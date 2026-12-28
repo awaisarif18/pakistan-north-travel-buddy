@@ -35,7 +35,7 @@ People only ever see their own conversations and trips; anyone else's ID answers
 |---|---|
 | `GET /health` | 200 when the database answers (no headers needed) |
 | `GET /v1/config` | Examples, form choices, notices |
-| `GET /v1/stats` | Questions answered and trips planned since the start, for everyone |
+| `GET /v1/stats` | Questions answered, trips planned and people signed up since the start, for everyone |
 | `GET /v1/numbers` | Counts per day for the owner's page. The website decides who may see it |
 | `GET /v1/usage` | Questions and trips left in this window |
 | `POST /v1/chat` | Ask a question (stream) |

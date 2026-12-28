@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-type Totals = { questions: number; trips: number; since: string };
+type Totals = { questions: number; trips: number; signups: number; since: string };
 const n = (value: number) => Math.round(value).toLocaleString("en");
 
 /** How much the guide has been used. The numbers count up once, when they come into view; without them nothing is shown. */
@@ -24,14 +24,14 @@ export function Counter() {
   }, [totals]);
   const since = totals && new Date(`${totals.since}T12:00`).toLocaleDateString("en", { month: "long", year: "numeric" });
   return (
-    <dl ref={box} className={`flex min-h-24 flex-wrap items-end gap-x-14 gap-y-5 transition-opacity duration-500 ${totals ? "" : "opacity-0"}`} aria-hidden={!totals}>
-      {([["questions answered", totals?.questions], ["trips planned", totals?.trips]] as const).map(([label, value]) => (
+    <dl ref={box} className={`flex min-h-24 flex-wrap items-end gap-x-12 gap-y-4 max-sm:grid max-sm:grid-cols-3 max-sm:items-start max-sm:gap-x-4 transition-opacity duration-500 ${totals ? "" : "opacity-0"}`} aria-hidden={!totals}>
+      {([["questions answered", totals?.questions], ["trips planned", totals?.trips], [totals?.signups === 1 ? "person signed up" : "people signed up", totals?.signups]] as const).map(([label, value]) => (
         <div key={label} className="flex flex-col-reverse">
-          <dt className="mt-1.5 text-lg text-muted">{label}</dt>
+          <dt className="mt-1.5 text-lg text-muted max-sm:text-base max-sm:leading-tight">{label}</dt>
           <dd className="display text-[clamp(2.8rem,6vw,4.4rem)] text-ink"><span aria-hidden>{n((value ?? 0) * part)}</span><span className="sr-only">{n(value ?? 0)}</span></dd>
         </div>
       ))}
-      {since && <p className="pb-1 text-muted">since {since}</p>}
+      {since && <p className="col-span-full basis-full text-muted">since {since}</p>}
     </dl>
   );
 }
