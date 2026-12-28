@@ -1,11 +1,11 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, ViewTransition } from "react";
 import { problemFrom, Problem, run } from "@/lib/stream";
 import type { Config, Turn } from "@/lib/types";
 import { CitedText, Sources } from "./cited-text";
 import { Feedback } from "./feedback";
-import { HANDOFF } from "@/lib/handoff";
+import { HANDOFF, markUsed } from "@/lib/handoff";
 import { lookUp } from "@/lib/lookup";
 import { opensAt } from "@/lib/text";
 import { LiveDetails, MapView } from "./live-panel";
@@ -64,6 +64,7 @@ export function AskScreen({ config, initial = EMPTY }: { config: Config; initial
       const answer = await run<{ conversation_id: string; turn: Turn }>("/api/chat",
         { question, conversation_id: asked, request_id: crypto.randomUUID() },
         (event) => setPending({ question, step: event.data.label }));
+      markUsed();
       if (current.current === asked) { // Still on the same conversation; otherwise it is in the saved list.
         current.current = answer.conversation_id;
         setConversation((c) => ({ id: answer.conversation_id, turns: [...c.turns, answer.turn] }));
@@ -98,6 +99,7 @@ export function AskScreen({ config, initial = EMPTY }: { config: Config; initial
   const composer = (
     <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); send(draft); }}>
       {problem && <Notice tone="error">{problem}</Notice>}
+      <ViewTransition name="question" share="glide" default="none">
       <div className="flex items-end gap-2 rounded-2xl bg-white p-2 shadow-lift focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-glow">
         <label className="flex-1"><span className="sr-only">Your question</span>
           <textarea rows={1} value={draft} maxLength={config.max_question_chars} disabled={!!pending} placeholder={turns.length ? "Ask a follow-up" : "Ask about a place, road or trek"}
@@ -106,6 +108,7 @@ export function AskScreen({ config, initial = EMPTY }: { config: Config; initial
         </label>
         <button className="solid-button px-6 text-lg" disabled={!!pending || !draft.trim()}>Ask</button>
       </div>
+      </ViewTransition>
       <div className={`flex items-baseline justify-between gap-4 px-2 text-[0.92rem] leading-snug ${fresh ? "text-white" : "text-muted"}`}>
         <p>{left === 0 && canSignIn && !viewer ? <>No questions left today. <SignInLink className="link">Sign up to ask more</SignInLink>, or come back {opensAt(usage!.chat.next_at)}.</> : left === 0 ? `No questions left today. You can ask again ${opensAt(usage!.chat.next_at)}.` : left === undefined ? "" : `${left} ${left === 1 ? "question" : "questions"} left today. `}{left !== 0 && "Check road and weather locally before you go."}</p>
         {id && !pending && <DeleteButton label="Delete this conversation" className="shrink-0 underline underline-offset-4 hover:text-ink"

@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Problem, run } from "@/lib/stream";
 import type { Config, Live, Preferences, Trip } from "@/lib/types";
+import { markUsed } from "@/lib/handoff";
 import { lookUp } from "@/lib/lookup";
 import { opensAt } from "@/lib/text";
 import { LiveDetails, MapView } from "./live-panel";
@@ -41,6 +42,7 @@ export function TripForm({ config, query }: { config: Config; query: Record<stri
     requestAnimationFrame(() => status.current?.scrollIntoView({ block: "center", behavior: "smooth" }));
     try {
       const trip = await run<Trip>("/api/trips", body, (event) => (event.name === "preview" ? setPreview(event.data) : setStep(event.data.label)));
+      markUsed();
       reload();
       router.push(`/trips/${trip.id}`);
     } catch (error) {

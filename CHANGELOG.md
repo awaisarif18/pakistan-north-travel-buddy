@@ -2,6 +2,11 @@
 
 ## Unreleased - The new website and its API
 
+- A new landing page, one journey from top to bottom: a painted truck drives off into the night, climbs from Islamabad to
+  Khunjerab as you scroll, and leaves you to walk to K2; then one sentence tells you where to go. One question box stays with
+  you all the way and glides into the Ask page. It replaces the mountain with the movable sun, the highway carousel, the region cards
+  and the month picker.
+- The invitation to join now waits until someone has had an answer or a trip.
 - Bring back the public count of questions answered and trips planned, carrying on from the old app, and count sign-ups on a
   numbers page only the owner can open.
 - Limits now count a rolling day: 3 questions and 1 trip for guests, 10 and 3 with an account. Someone who runs out is told

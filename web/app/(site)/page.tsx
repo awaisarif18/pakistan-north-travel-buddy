@@ -1,87 +1,94 @@
 import Link from "next/link";
-import { AskBox } from "@/components/ask-box";
+import localFont from "next/font/local";
 import { Example } from "@/components/example";
-import { HeroRange } from "@/components/hero-range";
-import { Months } from "@/components/months";
-import { Drive } from "@/components/drive";
-import { Scene } from "@/components/scene";
+import { Journey, type Camp } from "@/components/journey";
+import type { Painting } from "@/components/truck";
 import { photosOf } from "@/lib/photos";
-import { findPlace, places, regions, viewOf } from "@/lib/places";
+import { findPlace } from "@/lib/places";
 import { monthsIn } from "@/lib/season";
+import type { Wish, Wishes } from "@/lib/wishes";
 import road from "@/content/road.json";
 
-// The highway carousel, in the order of the road. Each stop: the photo's place, what to call it, the town whose km it uses, and what the guide says.
-const STOPS: [photo: string, name: string, town: string, words: string][] = [
-  ["islamabad", "Islamabad", "Islamabad", "The road starts here. Hunza is about two days of driving away."],
-  ["chilas", "Chilas", "Chilas", "The summer road over Babusar Pass comes down to join the highway here."],
-  ["fairy-meadows", "Fairy Meadows", "Raikot Bridge", "Leave the highway at Raikot Bridge: a 4x4 jeep, then two to three hours on foot, for this view of Nanga Parbat."],
-  ["gilgit", "Gilgit", "Gilgit", "Where the Hunza, Skardu, Naltar and Astore roads meet. Fill up, get cash, carry on."],
-  ["rakaposhi", "Rakaposhi", "Minapin", "Turn off for Minapin, where the walk to its base camp begins."],
-  ["hunza-valley", "Hunza", "Hunza", "Two old forts, Altit and Baltit, and guesthouses from simple to comfortable."],
-  ["attabad-lake", "Attabad Lake", "Attabad Lake", "Between Hunza and Gulmit, the highway meets this long blue lake."],
-  ["passu", "Passu", "Passu", "The start for Patundas Meadows, and for the jeep road to Shimshal."],
-  ["sost", "Sost", "Sost", "The last Pakistani town before the border, and the last fuel. Fill up completely."],
-  ["khunjerab-pass", "Khunjerab Pass", "Khunjerab Pass", "The border with China, and the top of the road."],
+// Noto Nastaliq Urdu (SIL Open Font License), cut down to the letters painted on the truck.
+const nastaliq = localFont({ src: "../fonts/nastaliq-truck.woff2", weight: "700", display: "block" });
+
+// The owner's own photo comes first; it is on the truck only.
+const RATTI_GALI: Painting = {
+  slug: "ratti-gali-lake", name: "Ratti Gali Lake", ask: "How do I get to Ratti Gali Lake?", file: "/truck/ratti-gali",
+  photo: { width: 1600, height: 901, focus: 62, artist: "Awais Arif", alt: "Ratti Gali Lake under low cloud, its cliffs and snow mirrored in the water" },
+};
+const PAINTINGS: [slug: string, ask: string][] = [
+  ["mahodand-lake", "How do I get to Mahodand Lake?"], ["attabad-lake", "What is there to do at Attabad Lake?"], ["fairy-meadows", "How hard is the walk to Fairy Meadows?"],
+  ["passu", "Where can I stay in Passu?"], ["deosai", "Do I need a jeep for Deosai?"],
 ];
 
-// One place stands for each region; its picture is the region's picture.
-const FACE: Record<string, string> = {
-  "hunza-nagar": "rush-lake", "skardu-baltistan": "concordia-and-k2-base-camp", "astore-nanga-parbat": "rama-meadows", "gilgit-kohistan": "naltar-valley",
-  "kaghan-neelum": "siri-paye", "swat-kumrat": "mahodand-lake", "chitral-kalash": "chitral", galliyat: "miranjani",
+const onRoad = (town: string) => road.towns.find((t) => t.name === town)!.height;
+const heightOf = (slug: string) => findPlace(slug)!.height!;
+// The climb, in order of height. Which photo, and what the guide says there.
+const CAMPS: [slug: string, photo: number, name: string, metres: number, words: string, ask: string][] = [
+  ["islamabad", 0, "Islamabad", onRoad("Islamabad"), "The road starts here. Hunza is about two days of driving away.", "How do I get to Hunza by bus?"],
+  ["chilas", 0, "Chilas", heightOf("chilas"), "The summer road over Babusar Pass comes down to join the Karakoram Highway here.", "Where do I stop between Islamabad and Hunza?"],
+  ["hunza-valley", 1, "Hunza", onRoad("Hunza"), "Two old forts, Altit and Baltit, and guesthouses from simple to comfortable.", "Where should I stay in Hunza?"],
+  ["fairy-meadows", 0, "Fairy Meadows", heightOf("fairy-meadows"), "A 4x4 jeep, then two to three hours on foot, for this view of Nanga Parbat.", "How hard is the walk to Fairy Meadows?"],
+  ["babusar-pass", 0, "Babusar Pass", heightOf("babusar-pass"), "Open from May to October. The first snow closes it.", "When does Babusar Pass open?"],
+  ["khunjerab-pass", 0, "Khunjerab Pass", onRoad("Khunjerab Pass"), "The border with China, and the top of the Karakoram Highway. The truck stops here; from now on you walk.", "Can I visit Khunjerab in one day?"],
+  ["gondogoro-la", 0, "Gondogoro La", heightOf("gondogoro-la"), "The highest point of the K2 trek, crossed on foot on the way down to Hushe.", "How hard is the K2 base camp trek?"],
+  ["concordia-and-k2-base-camp", 0, "K2", 8611, `The highest mountain in Pakistan. You see it like this from Concordia, at ${heightOf("concordia-and-k2-base-camp").toLocaleString("en")} m.`, "How many days do I need to see K2?"],
+];
+
+// What someone might want to see. The days are ours: the guide's time for the place plus the drive from Islamabad and back.
+const WISHES: Record<string, [slug: string, days: number, words: string, name?: string, picture?: string][]> = {
+  "a lake": [
+    ["kaghan-valley", 3, "Beside the road in the upper Kaghan Valley, on the way to Babusar Pass.", "Lulusar Lake"],
+    ["maheen-lake", 5, "A walk that suits beginners, past two alpine lakes, from the Naran side."],
+    ["deosai", 7, "High on the Deosai plateau, at 4,250 m. The road there is for jeeps only.", "Sheosar Lake", "sheosar-lake"],
+    ["rush-lake", 10, "Reported to be Pakistan’s highest lake. You cross two glaciers on foot to reach it."],
+  ],
+  "green meadows": [
+    ["gittidas-meadows", 3, "Between Lulusar Lake and Babusar Top. Herders camp here with their animals in summer."],
+    ["qaqlasht-meadows", 5, "A wide green plateau near Booni in Chitral, facing the Hindu Kush."],
+    ["deosai", 7, "A plateau at 3,895 m with wildflowers, golden eagles and brown bears."],
+    ["patundas-meadows", 7, "Three days on foot, for a view of more than 16 peaks over 7,000 m."],
+  ],
+  "a glacier": [
+    ["batura-glacier", 7, "One of the longest glaciers outside the polar regions, reached from Borith Lake."],
+    ["rakaposhi-base-camp", 7, "Two days up and one down from Minapin, to 4,150 m at the edge of the ice."],
+    ["chogo-lungma-glacier", 7, "Ice caves in a 44 km glacier. December to February, when the ice is most stable."],
+  ],
+  "a high pass": [
+    ["babusar-pass", 3, "4,173 m, on the summer road from Naran to Chilas. Cross it in daylight."],
+    ["shimshal-pass", 10, "4,735 m, on foot from the last village of the Shimshal road."],
+  ],
+  "a giant peak": [
+    ["rakaposhi", 7, "The easiest real high-altitude trek in the region takes you to its base camp."],
+    ["diran-peak", 7, "A 7,226 m pyramid just east of Rakaposhi. The same walk from Minapin brings you close."],
+    ["masherbrum-base-camp", 10, "A 7,821 m granite wall, two nights on foot from Hushe."],
+  ],
+  "a far-off village": [
+    ["shimshal", 7, "The highest village in Hunza, at the end of a rough jeep road from Passu."],
+    ["chapursan-valley", 7, "Wakhi villages and a shrine, about four hours by jeep from Sost."],
+    ["arandu", 7, "Four hours by jeep from Skardu, and the way in to the ice caves of Chogo Lungma."],
+  ],
+  "a festival": [["hunza-valley", 5, "Nowruz on 21 to 23 March, with polo and folk dances. Ginani, the wheat harvest, in late June or early July.", "Hunza"]],
 };
 
 export default function Page() {
-  const stops = STOPS.flatMap(([photo, name, town, words]) => {
-    const found = photosOf(photo)[0], at = road.towns.find((t) => t.name === town);
-    return found && at ? [{ name, km: at.km, words, href: findPlace(photo) ? `/places/${photo}` : null, photo: found }] : [];
-  });
-  const seasonal = places.filter((p) => p.pin && viewOf(p.slug)).map((p) => ({ slug: p.slug, name: p.name, kind: p.kind, season: p.season!, months: monthsIn(p.season) })).filter((p) => p.months.length);
-  const face = (region: string) => (viewOf(FACE[region] ?? "") ? FACE[region]! : places.find((p) => p.region === region && viewOf(p.slug))!.slug);
+  const paintings = [RATTI_GALI, ...PAINTINGS.map(([slug, ask]): Painting => { const photo = photosOf(slug)[0]!; return { slug, ask, name: findPlace(slug)!.name, file: `/photos/${photo.file}`, photo }; })];
+  const camps: Camp[] = CAMPS.map(([slug, which, name, m, words, ask]) => ({ name, m, words, ask, href: findPlace(slug) ? `/places/${slug}` : null, photo: photosOf(slug)[which]! }));
+  const wish = ([slug, days, words, name, from = slug]: (typeof WISHES)[string][number]): Wish => {
+    const place = findPlace(slug)!, photo = photosOf(from)[0], months = monthsIn(place.season);
+    if (!months.length) throw new Error(`The guide gives no months for ${slug}.`); // Stops the build, not the visitor.
+    return {
+      slug, days, words, name: name ?? place.name, to: place.name, months, picture: photo ? `/photos/${photo.file}.webp` : `/views/${slug}.webp`, focus: photo?.focus ?? 60,
+      credit: photo ? { text: `Photo: ${photo.artist}, ${photo.licence}`, href: photo.page } : { text: "Drawn from the real shape of the land", href: "https://registry.opendata.aws/terrain-tiles/" },
+    };
+  };
+  const wishes: Wishes = Object.fromEntries(Object.entries(WISHES).map(([name, list]) => [name, list.map(wish)]));
+  const snow = photosOf("ishkoman-valley")[1]!;
   return (
     <>
-      <HeroRange>
-        <div className="absolute inset-x-0 top-0 mx-auto max-w-[80rem] px-5 pt-[clamp(5.5rem,13svh,9rem)] text-white sm:px-8">
-          <h1 className="display arrive max-w-[13ch] text-[clamp(2.7rem,7.4vw,5.9rem)]">Know the north before you go</h1>
-          <p className="arrive mt-5 max-w-[33em] text-lg font-medium [animation-delay:90ms] sm:text-xl">Ask about roads, seasons, treks and stays in Pakistan’s mountains, or get a trip planned day by day.</p>
-          <div className="arrive mt-7 max-w-[40rem] [animation-delay:180ms]"><AskBox placeholder="When does Babusar Pass open?" /></div>
-          <p className="arrive mt-3 [animation-delay:240ms]"><Link href="/trips" className="inline-block rounded-xl bg-night-deep/60 px-4 py-2.5 font-semibold hover:bg-night-deep">Plan a trip instead</Link></p>
-        </div>
-      </HeroRange>
-
-      <Drive stops={stops} />
-      <Example />
-
-      <section className="mx-auto max-w-[80rem] px-5 py-20 sm:px-8 sm:py-28">
-        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-          <h2 className="display max-w-[15ch] text-[clamp(2rem,4.6vw,3.5rem)]">Eight regions, eight different trips</h2>
-          <p className="max-w-[26em] text-muted">Each place has its own page: how to get there, when to go and what to watch for.</p>
-        </div>
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-          {regions.map((r, i) => (
-            <li key={r.slug} className={i === 0 || i === 7 ? "lg:col-span-4" : i === 1 || i === 6 ? "lg:col-span-2" : "lg:col-span-3 xl:nth-[n]:col-span-3"}>
-              <Link href={`/places#${r.slug}`} className="group block">
-                <Scene slug={face(r.slug)} small={i !== 0 && i !== 7} className="h-64 rounded-2xl sm:h-72 lg:h-80">
-                  <span className="absolute inset-0 bg-linear-to-b from-night-deep/65 to-transparent to-60%" />
-                  <span className="display absolute left-5 top-5 max-w-[9ch] text-[1.7rem] text-white decoration-glow decoration-4 underline-offset-[0.2em] group-hover:underline">{r.name}</span>
-                </Scene>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <Months places={seasonal} />
-
-      <section className="view h-[34rem]">
-        <div className="view-frame" style={{ "--ratio": 2 } as React.CSSProperties}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/views/babusar-pass.webp" alt="" loading="lazy" width={1600} height={800} />
-        </div>
-        <div className="absolute inset-x-0 top-0 mx-auto max-w-[80rem] px-5 pt-16 text-white sm:px-8 sm:pt-20">
-          <h2 className="display max-w-[16ch] text-[clamp(2rem,4.6vw,3.5rem)]">Ask it the thing you’re unsure about</h2>
-          <div className="mt-8 max-w-[40rem]"><AskBox placeholder="Can I take a small car to Skardu in March?" /></div>
-        </div>
-      </section>
+      <Journey paintings={paintings} urdu={nastaliq.className} camps={camps} wishes={wishes} winter={{ picture: `/photos/${snow.file}.webp`, focus: snow.focus }}><Example /></Journey>
+      <p className="mx-auto max-w-[80rem] px-5 pb-16 pt-10 text-center text-lg sm:px-8"><Link href="/places" className="link">Look through all the places, region by region</Link></p>
     </>
   );
 }

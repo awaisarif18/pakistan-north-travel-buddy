@@ -2,17 +2,18 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ALLOWANCE } from "@/lib/allowance";
+import { hasUsed } from "@/lib/handoff";
 import { SignIn } from "./sign-in";
 
 const KEY = "north-welcome", REST = 30 * 864e5;
 const WHERE = /^\/(?:$|ask$|trips$|places)/; // Where someone starts. Never over an answer, a trip or the sign-in pages.
 
-/** Invites a new visitor to join, once. Closing it keeps it away for a month, and nothing is blocked meanwhile. */
+/** Invites a guest to join, once they have had an answer or a trip and come back to a starting page. Closing it keeps it away for a month, and nothing is blocked meanwhile. */
 export function Welcome() {
   const path = usePathname(), [open, setOpen] = useState(false);
   const here = WHERE.test(path);
   useEffect(() => {
-    if (!here) return setOpen(false);
+    if (!here || !hasUsed()) return setOpen(false);
     let closed = 0;
     try { closed = Number(localStorage.getItem(KEY) ?? 0); } catch { return; } // It could never be closed for good, so don't start.
     if (Date.now() - closed < REST) return;

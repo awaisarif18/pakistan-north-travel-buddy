@@ -1,0 +1,27 @@
+/* Written by tools/build_truck.py: where each window, sign and the bumper is on the drawn truck. */
+.journey { --truck: 1.5789; --plate-top: 0.8526; --plate-width: 0.6167; --plate-height: 0.0658; }
+.truck-window-0 { left: 6.250%; top: 23.070%; width: 9.333%; height: 14.737%; }
+.truck-window-1 { left: 6.250%; top: 43.947%; width: 9.333%; height: 14.737%; }
+.truck-window-2 { left: 6.250%; top: 64.825%; width: 9.333%; height: 14.737%; }
+.truck-window-3 { left: 84.417%; top: 23.070%; width: 9.333%; height: 14.737%; }
+.truck-window-4 { left: 84.417%; top: 43.947%; width: 9.333%; height: 14.737%; }
+.truck-window-5 { left: 84.417%; top: 64.825%; width: 9.333%; height: 14.737%; }
+.truck-painting { left: 20.833%; top: 24.474%; width: 58.333%; height: 38.421%; }
+.truck-board { left: 19.833%; top: 66.053%; width: 60.333%; height: 16.053%; }
+.truck-crown { left: 28.333%; top: 6.053%; width: 43.333%; height: 10.263%; }
+.truck-plate { left: 19.167%; top: 85.263%; width: 61.667%; height: 6.579%; }
+.truck-chains { left: 3.000%; top: 93.684%; width: 94.000%; height: 6.053%; }
+@media (max-aspect-ratio: 1/1) {
+  .journey { --truck: 0.5618; --plate-top: 0.8511; --plate-width: 0.9000; --plate-height: 0.0702; }
+  .truck-painting { left: 15.500%; top: 17.135%; width: 69.000%; height: 33.989%; }
+  .truck-window-0 { left: 11.350%; top: 53.371%; width: 12.500%; height: 7.022%; }
+  .truck-window-1 { left: 27.550%; top: 53.371%; width: 12.500%; height: 7.022%; }
+  .truck-window-2 { left: 43.750%; top: 53.371%; width: 12.500%; height: 7.022%; }
+  .truck-window-3 { left: 59.950%; top: 53.371%; width: 12.500%; height: 7.022%; }
+  .truck-window-4 { left: 76.150%; top: 53.371%; width: 12.500%; height: 7.022%; }
+  .truck-board { left: 11.500%; top: 63.343%; width: 77.000%; height: 18.680%; }
+  .truck-crown { left: 18.000%; top: 4.494%; width: 64.000%; height: 6.461%; }
+  .truck-plate { left: 5.000%; top: 85.112%; width: 90.000%; height: 7.022%; }
+  .truck-chains { left: 2.500%; top: 94.101%; width: 95.000%; height: 5.618%; }
+  .truck-window-5 { display: none; }
+}

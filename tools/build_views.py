@@ -2,7 +2,6 @@
 
     python tools/build_views.py heights              # once: public AWS Terrain Tiles, zoom 11, kept in data/terrain
     python tools/build_views.py views [--only slug]  # one picture per place with a map point, and web/content/views.json
-    python tools/build_views.py hero                 # the landing page's range, as data the browser lights by itself
     python tools/build_views.py road                 # the Karakoram Highway's climb (one routing request)
 
 No photos and no model calls. The camera stands a little above the place and looks where the skyline is richest; a peak is
@@ -285,39 +284,12 @@ def views(only=()):
     keep = {p["slug"] for p in rows}
     path.write_text(json.dumps({s: done[s] for s in sorted(done) if s in keep}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for picture in VIEWS.glob("*.webp"):  # Pictures of places that no longer have a page.
-        if picture.stem.removesuffix("-small") not in keep | {"hero", "hero-data"}:
+        if picture.stem.removesuffix("-small") not in keep:
             picture.unlink()
     print(f"{len(todo)} views in {time.time() - start:.0f} s")
 
 
 # ---------- the landing page ----------
-HERO = {"lat": 35.3880, "lon": 74.5780, "azimuth": 170, "fov": 78, "lift": 330, "horizon": 0.86}  # Nanga Parbat from Fairy Meadows.
-
-
-def hero():
-    """The view as data, not as a picture: surface direction, height, haze and outline, so the page can move the sun."""
-    where = {k: v for k, v in HERO.items() if k not in ("lat", "lon", "azimuth")}
-    view = look(HERO["lat"], HERO["lon"], HERO["azimuth"], size=(3200, 1800), step=0.002, near=60, **where)
-    ink(view, "dusk", 278).resize((1600, 900), Image.LANCZOS).save(VIEWS / "hero.webp", quality=76, method=6)
-    land = ~view["sky"]
-    haze = np.digitize(np.nan_to_num(view["depth"], nan=1e6), [3500, 9000, 18000, 32000, 55000, 90000]) / 6
-    snow, green = cover(view)
-    layers = [view["normal"][0] / 2 + 0.5, view["normal"][1] / 2 + 0.5, snow.astype(float), green.astype(float), haze * 0.8 + 0.1, land.astype(float)]
-    top = int(np.floor(view["skyline"].min() / 1800 * 20)) / 20  # The rows above the highest summit are only sky.
-    rows = slice(int(top * 1800), None)
-    sheets = []
-    for layer in layers[:-1]:  # Carry the land's edge values up into the sky, so nothing bleeds across the outline.
-        layer = np.where(land, layer, np.take_along_axis(layer, np.clip(np.ceil(view["skyline"]), 0, 1799).astype(int)[None, :], 0))
-        sheets.append(layer[rows])
-    sheets.append(layers[-1][rows])
-    images = [Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize((1600, round(a.shape[0] / 2)), Image.LANCZOS) for a in sheets]
-    atlas = Image.new("L", (1600, sum(i.height for i in images)))
-    for n, image in enumerate(images):
-        atlas.paste(image, (0, n * image.height))
-    atlas.save(VIEWS / "hero-data.webp", quality=93, method=6)
-    data = {"azimuth": HERO["azimuth"], "latitude": HERO["lat"], "top": top, "peaks": named(view, peaks_once()), "light": LIGHT}
-    (CONTENT / "hero.json").write_text(json.dumps(data) + "\n", encoding="utf-8")
-    print("hero:", atlas.size, (VIEWS / "hero-data.webp").stat().st_size // 1024, "KB,", (VIEWS / "hero.webp").stat().st_size // 1024, "KB", data["peaks"])
 
 
 def road():
@@ -354,7 +326,7 @@ def road():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("step", choices=("heights", "views", "hero", "road"))
+    parser.add_argument("step", choices=("heights", "views", "road"))
     parser.add_argument("--only", nargs="*", default=())
     args = parser.parse_args()
-    {"heights": heights, "views": lambda: views(args.only), "hero": hero, "road": road}[args.step]()
+    {"heights": heights, "views": lambda: views(args.only), "road": road}[args.step]()

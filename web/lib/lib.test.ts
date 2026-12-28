@@ -6,7 +6,8 @@ import content from "../content/places.json" with { type: "json" };
 import photos from "../content/photos.json" with { type: "json" };
 import names from "../content/names.json" with { type: "json" };
 import { monthsIn } from "./season.ts";
-import { clock, sunAt } from "./sun.ts";
+import { airAt, boilsAt } from "./height.ts";
+import { find, spans } from "./wishes.ts";
 import { clientAddress, isAllowed, isSameOrigin, safeNext } from "./routes.ts";
 import { Problem, run, takeEvents } from "./stream.ts";
 
@@ -91,12 +92,22 @@ test("seasons in words become months", () => {
   for (const none of [null, "Summer only", "Spring, summer or autumn"]) assert.deepEqual(monthsIn(none), []);
 });
 
-test("the sun rises in the north-east, stands south at noon and sets in the north-west in June", () => {
-  const at = (hour: number) => sunAt(hour, 35.4), noon = at(12.05);
-  assert.ok(Math.abs(noon.height - 78) < 1 && Math.abs(noon.azimuth - 180) < 2);
-  assert.ok(at(5.2).azimuth > 55 && at(5.2).azimuth < 75 && at(19).azimuth > 285 && at(19).azimuth < 305);
-  assert.ok(at(3).height < 0 && at(6).height > 0 && at(18.5).height > 0 && at(21).height < 0);
-  assert.equal(clock(18.75), "6:45 pm"); assert.equal(clock(12.99), "1:00 pm"); assert.equal(clock(4.2), "4:10 am");
+test("the climb's air and boiling points match the standard atmosphere", () => {
+  assert.equal(Math.round(airAt(0) * 100), 100);
+  assert.ok(Math.abs(airAt(5000) - 0.533) < 0.002 && Math.abs(airAt(8611) - 0.325) < 0.004);
+  assert.ok(Math.abs(boilsAt(0) - 100) < 0.01 && Math.abs(boilsAt(3000) - 90) < 0.6);
+});
+
+test("the trip sentence finds places in season, says when more days are needed, and offers something else out of season", () => {
+  const place = (slug: string, days: number, months: number[]) => ({ slug, name: slug, to: slug, days, months, words: "", picture: "", focus: 50, credit: null });
+  const wishes = { "a lake": [place("near", 3, [5, 6, 7]), place("far", 10, [4, 5, 6])], "a glacier": [place("ice", 7, [0, 1, 11])] };
+  const names = (f: ReturnType<typeof find>) => (f.kind === "yes" ? f.places.map((p) => p.slug) : f.kind);
+  assert.deepEqual(names(find(wishes, "a lake", 5, 10)), ["near", "far"]);
+  assert.deepEqual(names(find(wishes, "a lake", 5, 5)), ["near"]);
+  const short = find(wishes, "a lake", 4, 5), winter = find(wishes, "a lake", 0, 5);
+  assert.ok(short.kind === "days" && short.place.slug === "far");
+  assert.ok(winter.kind === "month" && winter.instead[0]!.place.slug === "ice" && spans(winter.months) === "May to August");
+  assert.equal(spans([0, 1, 4, 11]), "May, December to February");
 });
 
 test("every place page has its text, a known region, and a picture when it is on the map", () => {

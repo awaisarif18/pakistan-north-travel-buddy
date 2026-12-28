@@ -73,8 +73,7 @@ Text and pictures are made offline and committed, so the site needs no model to 
 | 3. Check | `python tools/build_place_pages.py check` | No calls; run it after any hand edit |
 | 4. Heights | `python tools/build_views.py heights` | Once: public height tiles in `data/terrain` (about 200 MB, not committed) |
 | 5. Views | `python tools/build_views.py views` | One picture per place that has a map point, and `views.json` |
-| 6. Landing | `python tools/build_views.py hero`, then `road` | The range the sun moves over, and the highway's climb |
-
+| 6. Landing | `python tools/build_truck.py`, and once `python tools/build_views.py road` | The painted truck, with where its windows are, and the heights of the towns on the highway |
 | 7. Photos | `python tools/get_photos.py find`, `sheets`, `keep` | `web/public/photos`, `photos.json` with credits |
 
 **Photos** come from Wikimedia Commons, only under CC0, CC BY, CC BY-SA or public domain. Search results are often of a
@@ -100,7 +99,8 @@ keeps its drawn view.
 - **Counting.** The landing page shows usable answers and plans since the old app (`/api/stats`; its last totals are in
   `api/store.py`). Confirmed sign-ups are counted per day in `signups`, without who, so deleting an account changes nothing.
 - **Who is here.** `components/account-menu.tsx` sits in every header with Sign out, or Sign in and Sign up. Pages built
-  ahead ask `/api/viewer`, which answers with a name and nothing else. `components/welcome.tsx` invites a new visitor once.
+  ahead ask `/api/viewer`, which answers with a name and nothing else. `components/welcome.tsx` invites a guest to join, but only after
+  a first answer or trip in that browser, and never over the answer.
 - **Accounts.** `lib/auth.ts` sets up Better Auth with Google. It stores a name, an email address and the Google account
   number, and drops Google's tokens, the photo, and the address and browser of each session. Sessions last 30 days.
 - **The visitor's address** comes from the last `X-Forwarded-For` entry, so the site must sit behind our own web server.
@@ -115,5 +115,22 @@ keeps its drawn view.
 
 A print of the mountains in a few flat inks: night navy, glacier lilac, alpenglow apricot, valley green and snow, with
 Mona Sans set wide for headings. The views are computed from terrain heights, not photos. Light always comes from where
-the sun or moon can stand. On the landing page `components/hero-range.tsx` lights the same terrain in the browser, so
-the sun can be moved; without WebGL the still picture stays. Colours and shapes are defined in `app/globals.css`.
+the sun or moon can stand. Colours and shapes are defined in `app/globals.css`.
+
+The landing page is one journey behind one pinned screen (`components/journey.tsx`). Scrolling is the only thing that moves it:
+
+1. **The truck** (`components/truck.tsx`). You are behind a painted truck at night and the pointer is your headlights.
+   Scrolling makes it drive off down the road in the photo, whose vanishing point is at 50% 54% on any screen. The art is
+   one SVG for wide screens and one for tall ones, with holes where photos show through. Edit `tools/build_truck.py`, not
+   the SVGs or `app/truck.css`. The Urdu is Noto Nastaliq Urdu (SIL Open Font License) cut down to the letters of that one
+   line: other words need a new cut. The Ratti Gali photo is the owner's own.
+2. **The climb.** The same truck becomes the marker on the height ruler, from Islamabad to Khunjerab Pass, where the road
+   ends and a walker goes on to K2. Air and boiling point come from the standard atmosphere (`lib/height.ts`).
+3. **The trip sentence** (`components/your-trip.tsx`, `lib/wishes.ts`) arrives over K2, then its own picture opens. It
+   answers without a model call. Months come from each place's season in `places.json`; the number of days is our own
+   estimate, set by hand in `app/(site)/page.tsx`.
+4. **An answer with its source** (`components/example.tsx`). The trip's picture shrinks into a painted frame there.
+
+There is one question box. It is painted on the bumper, then stays at the foot of the screen and suggests a question about
+what is on it. Pressing Ask glides it into place on `/ask` (React's `ViewTransition`, name `question`). With reduced motion
+each part switches instead of moving. A thin strip of the truck's tape under the header is all the other pages have of it.
