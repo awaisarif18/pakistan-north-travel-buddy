@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { commas } from "@/lib/text";
 
@@ -42,6 +44,11 @@ export function Working({ label }: { label: string }) {
 export function Notice({ tone = "info", children }: { tone?: "info" | "warning" | "error"; children: React.ReactNode }) {
   const look = { info: "border-sign bg-sign-soft", warning: "border-stone bg-stone-soft", error: "border-route bg-[#fbe9e7]" }[tone];
   return <div role={tone === "error" ? "alert" : undefined} className={`rounded-md border-l-[6px] px-4 pb-2.5 pt-3 text-[0.98rem] leading-snug ${look}`}>{children}</div>;
+}
+
+export function SignInLink({ children, className }: { children: React.ReactNode; className?: string }) {
+  const path = usePathname();
+  return <Link className={className} href={path.startsWith("/signin") ? "/signin" : `/signin?next=${encodeURIComponent(path)}`}>{children}</Link>;
 }
 
 const query = "(min-width: 1180px)";

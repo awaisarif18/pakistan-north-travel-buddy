@@ -16,3 +16,12 @@ export function isSameOrigin(headers: Headers): boolean {
   const origin = headers.get("origin");
   return origin !== null && URL.canParse(origin) && new URL(origin).host === headers.get("host");
 }
+
+/** The visitor's address as our own web server saw it: the last entry, since a visitor can invent the earlier ones. */
+export function clientAddress(forwarded: string | null): string | null {
+  const last = forwarded?.split(",").at(-1)?.trim().replace(/^::ffff:/, "") ?? "";
+  return !last || last === "::1" || last.startsWith("127.") ? null : last;
+}
+
+/** Where to go after signing in: only a page of this site. */
+export const safeNext = (next: string | null | undefined) => (next && /^\/(?![/\\])[^\s\\]*$/.test(next) && next.length < 300 ? next : "/ask");

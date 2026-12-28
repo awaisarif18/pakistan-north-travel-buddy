@@ -202,6 +202,39 @@ def limits(url):
         error(ask(client, who("quick")), 429, "cooldown")
 
 
+def accounts(url):
+    """Signing in brings a guest's things along; one internet address cannot reset its allowance with new cookies."""
+    with service(url) as (client, _):
+        guest_id, user, other = str(uuid4()), who("anna"), who("ben")
+        guest = who(guest_id, "guest")
+        thread = events(ask(client, guest))[-1][1]["conversation_id"]
+        trip = events(client.post("/v1/trips", headers=guest, json=TRIP))[-1][1]["id"]
+        error(client.post("/v1/claim", headers=guest, json={"guest_id": guest_id}), 403, "forbidden")
+        error(client.post("/v1/claim", headers=user, json={"guest_id": "user:ben"}), 422, "invalid")
+        assert client.post("/v1/claim", headers=user, json={"guest_id": guest_id}).json() == {"conversations": 1, "trips": 1}
+        assert client.get(f"/v1/conversations/{thread}", headers=user).status_code == client.get(f"/v1/trips/{trip}", headers=user).status_code == 200
+        error(client.get(f"/v1/conversations/{thread}", headers=guest), 404, "not_found")
+        assert client.post("/v1/claim", headers=other, json={"guest_id": guest_id}).json() == {"conversations": 0, "trips": 0}  # Already taken.
+        assert client.get("/v1/usage", headers=user).json()["chat"] == {"limit": 20, "remaining": 19}
+        assert events(ask(client, user, "How long does it take?", conversation_id=thread))[-1][1]["conversation_id"] == thread
+    with patch.dict(os.environ, {"GUEST_REQUESTS_PER_ADDRESS": "2"}), service(url) as (client, _):
+        at = lambda ip, name=None, kind="guest": {**who(name or str(uuid4()), kind), "X-Client-Ip": ip}
+        for ip in ("203.0.113.5", "2001:db8:1:2::9"):
+            events(ask(client, at(ip))); events(ask(client, at(ip)))
+            error(ask(client, at(ip)), 429, "quota")
+        error(ask(client, at("2001:db8:1:2:ffff::1")), 429, "quota")  # The same home or phone.
+        events(ask(client, at("203.0.113.6"))); events(ask(client, at("2001:db8:1:3::9")))
+        events(ask(client, at("203.0.113.5", "carl", "user")))  # Signed-in people are not held back by their neighbours.
+        events(ask(client, at("not-an-address")))
+        store = app.state.store
+        rows = store._all("SELECT address_hash FROM requests WHERE address_hash IS NOT NULL")
+        assert len(rows) == 6 and all(len(r["address_hash"]) == 64 for r in rows)
+        with store.pool.connection() as db:
+            db.execute("UPDATE requests SET created_at = now() - interval '25 hours' WHERE address_hash IS NOT NULL")
+        events(ask(client, at("203.0.113.5")))
+        assert len(store._all("SELECT 1 FROM requests WHERE address_hash IS NOT NULL")) == 1  # Forgotten after a day.
+
+
 def concurrency(url):
     with service(url, concurrent_workflows=1) as (client, control), ThreadPoolExecutor(8) as pool:
         control["hold"] = Event()
@@ -333,7 +366,7 @@ def main():
     with psycopg.connect(BASE, autocommit=True) as db:
         db.execute(f"CREATE SCHEMA {schema}")
         try:
-            for check in (access, conversation, limits, concurrency, daily_allowance, trips, heights, same_as_streamlit, packaging):
+            for check in (access, conversation, limits, accounts, concurrency, daily_allowance, trips, heights, same_as_streamlit, packaging):
                 check(url)
                 print(f"ok  {check.__name__}", flush=True)
         finally:

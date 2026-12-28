@@ -10,6 +10,7 @@ from usage_limits import COOLDOWN, QUOTA, UsageLimitError
 
 MIGRATIONS = Path(__file__).with_name("migrations")
 DUPLICATE = "This question has already been submitted."
+SHARED_QUOTA = "Many guests on your connection have used the guide this hour. Sign in, or try again a little later."
 MIGRATION_LOCK = 7_301_001  # Any fixed number: two starting processes never migrate at once.
 
 
@@ -58,8 +59,12 @@ class Store:
         return self._one("SELECT 1 AS ok")["ok"] == 1
 
     # ---------- limits ----------
-    def claim(self, request_id, subject, action, *, limit, window_seconds, cooldown_seconds):
-        """Count one request against a person's allowance, or raise with the message to show them."""
+    def claim(self, request_id, subject, action, *, limit, window_seconds, cooldown_seconds, address=None, address_limit=0):
+        """Count one request against a person's allowance, or raise with the message to show them.
+
+        address (a hash, guests only) also counts everyone at one internet address, so clearing cookies does not
+        give an unlimited allowance.
+        """
         with self.pool.connection() as db:
             db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (subject,))  # One claim per person at a time.
             if db.execute("SELECT 1 FROM requests WHERE id = %s", (request_id,)).fetchone():
@@ -73,7 +78,15 @@ class Store:
                 raise UsageLimitError(QUOTA)
             if row["idle"] is not None and row["idle"] < cooldown_seconds:
                 raise UsageLimitError(COOLDOWN)
-            db.execute("INSERT INTO requests (id, subject, action) VALUES (%s, %s, %s)", (request_id, subject, action))
+            if address:
+                db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 1))", (address,))
+                db.execute("UPDATE requests SET address_hash = NULL WHERE address_hash IS NOT NULL AND created_at < now() - interval '1 day'")
+                shared = db.execute("SELECT count(*) AS n FROM requests WHERE address_hash = %s AND created_at > now() - make_interval(secs => %s)",
+                                    (address, window_seconds)).fetchone()["n"]
+                if shared >= address_limit:
+                    raise UsageLimitError(SHARED_QUOTA)
+            db.execute("INSERT INTO requests (id, subject, action, address_hash) VALUES (%s, %s, %s, %s)",
+                       (request_id, subject, action, address))
 
     def release(self, request_id):
         """Give the allowance back when the service was busy and nothing ran."""
@@ -159,9 +172,16 @@ class Store:
             db.execute("INSERT INTO feedback (turn_id, rating, reason, flags) VALUES (%s, %s, %s, %s) ON CONFLICT (turn_id) "
                        "DO UPDATE SET rating = excluded.rating, reason = excluded.reason", (turn_id, rating, reason, flags))
 
+    def adopt(self, guest, user):
+        """Move what someone did as a guest into the account they just signed in to."""
+        with self.pool.connection() as db:
+            moved = {table: db.execute(f"UPDATE {table} SET subject = %s WHERE subject = %s", (user, guest)).rowcount
+                     for table in ("conversations", "trips", "requests")}
+        return {"conversations": moved["conversations"], "trips": moved["trips"]}
+
     def delete_subject(self, subject):
         """Delete everything a person saved; their request rows stay for the totals, without whose they were."""
         with self.pool.connection() as db:
             db.execute("DELETE FROM conversations WHERE subject = %s", (subject,))
             db.execute("DELETE FROM trips WHERE subject = %s", (subject,))
-            db.execute("UPDATE requests SET subject = 'deleted' WHERE subject = %s", (subject,))
+            db.execute("UPDATE requests SET subject = 'deleted', address_hash = NULL WHERE subject = %s", (subject,))

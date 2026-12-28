@@ -9,6 +9,9 @@
   See [the API guide](docs/API.md).
 - Add the website (`web/`, Next.js): asking questions and planning trips with a live 3D map beside the text, sources
   that open from each citation, saved questions and trips, and phone layouts. See [the website guide](docs/WEB.md).
+- Add accounts: sign in with Google, keep questions and trips on every device, a higher hourly allowance, and an account
+  page that can delete everything. What a guest saved moves into the account on sign-in.
+- Guests at one internet address share an hourly cap, so clearing cookies does not give an unlimited allowance.
 - Trips show an altitude chart: the highest place each day names, any pass on the road, and the 3,000 m line. There is
   no chart when a height is unknown.
 - The last day of a trip is pinned at the departure city when its title says so ("Naran to Islamabad").

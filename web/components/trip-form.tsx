@@ -5,13 +5,13 @@ import { Problem, run } from "@/lib/stream";
 import type { Config, Live, Preferences, Trip } from "@/lib/types";
 import { LiveDetails, MapView } from "./live-panel";
 import { useSaved } from "./saved";
-import { Notice, useWide, Working } from "./ui";
+import { Notice, SignInLink, useWide, Working } from "./ui";
 
 const iso = (days: number) => new Date(Date.now() + days * 864e5).toLocaleDateString("en-CA");
 
 export function TripForm({ config, query }: { config: Config; query: Record<string, string | string[] | undefined> }) {
   const { trip: options } = config, router = useRouter(), wide = useWide();
-  const { usage, reload } = useSaved();
+  const { usage, reload, viewer, canSignIn } = useSaved();
   const [preview, setPreview] = useState<{ preferences: Preferences; live: Live } | null>(null);
   const [step, setStep] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -98,7 +98,7 @@ export function TripForm({ config, query }: { config: Config; query: Record<stri
             </fieldset>
             {!step && <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <button className="solid-button text-lg" disabled={left === 0}>Plan this trip</button>
-              <p className="text-[0.97rem] text-muted">{left === 0 ? "No trips left this hour. Try again a little later." : left === undefined ? "" : `${left} ${left === 1 ? "trip" : "trips"} left this hour.`}</p>
+              <p className="text-[0.97rem] text-muted">{left === 0 && canSignIn && !viewer ? <>No trips left this hour. <SignInLink className="font-bold text-ink underline underline-offset-4">Sign in to plan more</SignInLink>, or wait a little.</> : left === 0 ? "No trips left this hour. Try again a little later." : left === undefined ? "" : `${left} ${left === 1 ? "trip" : "trips"} left this hour.`}</p>
             </div>}
           </fieldset>
         </form>

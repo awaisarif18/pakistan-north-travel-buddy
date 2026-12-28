@@ -7,14 +7,14 @@ import { CitedText, Sources } from "./cited-text";
 import { Feedback } from "./feedback";
 import { LiveDetails, MapView } from "./live-panel";
 import { remove, useSaved } from "./saved";
-import { Arrow, DeleteButton, Notice, useWide, Working } from "./ui";
+import { Arrow, DeleteButton, Notice, SignInLink, useWide, Working } from "./ui";
 
 type Conversation = { id: string | null; turns: Turn[] };
 const EMPTY: Conversation = { id: null, turns: [] };
 
 export function AskScreen({ config, initial = EMPTY }: { config: Config; initial?: Conversation }) {
   const path = usePathname(), router = useRouter(), wide = useWide();
-  const { usage, reload } = useSaved();
+  const { usage, reload, viewer, canSignIn } = useSaved();
   const [conversation, setConversation] = useState(initial);
   const [pending, setPending] = useState<{ question: string; step: string } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -145,7 +145,7 @@ export function AskScreen({ config, initial = EMPTY }: { config: Config; initial
               <button className="solid-button min-h-[2.9rem]" disabled={!!pending || !draft.trim()}>Ask</button>
             </div>
             <div className="flex items-baseline justify-between gap-4 text-[0.9rem] leading-snug text-muted">
-              <p>{left === 0 ? "No questions left this hour. More open up as the hour passes." : left === undefined ? "" : `${left} ${left === 1 ? "question" : "questions"} left this hour. `}{left !== 0 && "Check road and weather locally before you go."}</p>
+              <p>{left === 0 && canSignIn && !viewer ? <>No questions left this hour. <SignInLink className="font-bold text-ink underline underline-offset-4">Sign in to ask more</SignInLink>, or wait a little.</> : left === 0 ? "No questions left this hour. More open up as the hour passes." : left === undefined ? "" : `${left} ${left === 1 ? "question" : "questions"} left this hour. `}{left !== 0 && "Check road and weather locally before you go."}</p>
               {id && !pending && <DeleteButton label="Delete this conversation" className="shrink-0 underline underline-offset-4 hover:text-ink"
                 onDelete={async () => { if (await remove(`conversations/${id}`)) { reload(); router.push("/ask"); } else setProblem("It could not be deleted. Please try again."); }} />}
             </div>

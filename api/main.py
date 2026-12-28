@@ -1,14 +1,17 @@
 """Private HTTP API for the website: uvicorn api.main:app --host 127.0.0.1 --port 8100 --workers 1
 
 Only the website's server calls it. Every /v1 request carries X-Internal-Key (the shared secret) and X-Subject
-("user:<id>" or "guest:<id>"), which the website sets after checking the session; never forward either from a browser.
+("user:<id>" or "guest:<id>"), which the website sets after checking the session, and for guests X-Client-Ip. Never
+forward any of them from a browser.
 """
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from datetime import date
-from hmac import compare_digest
+from hashlib import sha256
+from hmac import compare_digest, new as hmac
+from ipaddress import ip_address, ip_network
 import json
 import logging
 import os
@@ -74,7 +77,18 @@ def identity(request: Request, x_internal_key: Annotated[str, Header()] = "", x_
     return x_subject
 
 
+def client_address(request: Request, x_client_ip: Annotated[str, Header(max_length=64)] = ""):
+    """A keyed hash, so stored addresses cannot be read back; an IPv6 home or phone counts as its whole /64."""
+    try:
+        ip = ip_address(x_client_ip)
+    except ValueError:
+        return None
+    network = ip_network((ip, 64), strict=False) if ip.version == 6 else ip
+    return hmac(request.app.state.key.encode(), str(network).encode(), sha256).hexdigest()
+
+
 Subject = Annotated[str, Depends(identity)]
+Address = Annotated[str | None, Depends(client_address)]
 
 
 @app.exception_handler(HTTPException)
@@ -174,6 +188,10 @@ class Rating(Body):
     reason: Literal["", "incorrect", "missing", "irrelevant", "citations", "other"] = ""
 
 
+class Claim(Body):
+    guest_id: UUID
+
+
 # ---------- routes ----------
 @app.get("/health")
 def health(request: Request):
@@ -195,9 +213,9 @@ def usage(request: Request, subject: Subject):
 
 
 @app.post("/v1/chat")
-async def chat(request: Request, subject: Subject, body: Ask):
+async def chat(request: Request, subject: Subject, address: Address, body: Ask):
     engine = request.app.state.engine
-    return await stream(request, lambda emit: engine.ask(subject, body.question, body.request_id, body.conversation_id, emit))
+    return await stream(request, lambda emit: engine.ask(subject, address, body.question, body.request_id, body.conversation_id, emit))
 
 
 @app.get("/v1/conversations")
@@ -224,9 +242,9 @@ def rate(request: Request, subject: Subject, body: Rating):
 
 
 @app.post("/v1/trips")
-async def plan_trip(request: Request, subject: Subject, body: Trip):
+async def plan_trip(request: Request, subject: Subject, address: Address, body: Trip):
     engine, preferences = request.app.state.engine, body.model_dump(exclude={"start_date", "request_id"})
-    return await stream(request, lambda emit: engine.plan(subject, preferences, body.start_date, body.request_id, emit))
+    return await stream(request, lambda emit: engine.plan(subject, address, preferences, body.start_date, body.request_id, emit))
 
 
 @app.get("/v1/trips")
@@ -253,6 +271,13 @@ def export(request: Request, subject: Subject, trip_id: UUID, kind: Literal["md"
 @app.delete("/v1/trips/{trip_id}", status_code=204)
 def delete_trip(request: Request, subject: Subject, trip_id: UUID):
     found(request.app.state.store.delete_trip(subject, trip_id), "trip")
+
+
+@app.post("/v1/claim")
+def claim(request: Request, subject: Subject, body: Claim):
+    if not subject.startswith("user:"):
+        raise ApiError(403, "forbidden", "Sign in first.")
+    return request.app.state.store.adopt(f"guest:{body.guest_id}", subject)
 
 
 @app.delete("/v1/me", status_code=204)

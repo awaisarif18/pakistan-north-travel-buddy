@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { citationLinks } from "./text.ts";
-import { isAllowed, isSameOrigin } from "./routes.ts";
+import { clientAddress, isAllowed, isSameOrigin, safeNext } from "./routes.ts";
 import { Problem, run, takeEvents } from "./stream.ts";
 
 const id = "7f7dc4a4-2f6f-4b57-9f0b-0a1b2c3d4e5f";
@@ -60,10 +60,21 @@ test("a quick follow-up waits out the pause between questions, but not forever",
 
 test("only the listed API calls pass, and only from this site", () => {
   for (const [method, path] of [["GET", "config"], ["POST", "chat"], ["DELETE", `trips/${id}`], ["GET", `trips/${id}/export/ics`]] as const) assert.ok(isAllowed(method, path), path);
-  for (const [method, path] of [["DELETE", "me"], ["GET", "../health"], ["POST", `trips/${id}`], ["GET", `trips/${id}/../../health`], ["GET", `trips/${id}/export/exe`], ["GET", "config/x"], ["GET", ""]] as const) assert.ok(!isAllowed(method, path), path);
+  for (const [method, path] of [["DELETE", "me"], ["POST", "claim"], ["GET", "../health"], ["POST", `trips/${id}`], ["GET", `trips/${id}/../../health`], ["GET", `trips/${id}/export/exe`], ["GET", "config/x"], ["GET", ""]] as const) assert.ok(!isAllowed(method, path), path);
   assert.ok(isSameOrigin(new Headers({ "sec-fetch-site": "same-origin" })));
   assert.ok(isSameOrigin(new Headers({ origin: "https://a.test", host: "a.test" })));
   for (const h of [{ "sec-fetch-site": "cross-site" }, { "sec-fetch-site": "same-site" }, { origin: "https://b.test", host: "a.test" }, { origin: "null", host: "a.test" }, {}]) assert.ok(!isSameOrigin(new Headers(h as Record<string, string>)));
+});
+
+test("the visitor's address is the one our web server saw", () => {
+  assert.equal(clientAddress("1.2.3.4, 203.0.113.9"), "203.0.113.9"); // The first part can be invented by the visitor.
+  assert.equal(clientAddress("::ffff:203.0.113.9"), "203.0.113.9");
+  for (const local of [null, "", "::1", "127.0.0.1", "::ffff:127.0.0.1"]) assert.equal(clientAddress(local), null);
+});
+
+test("signing in only ever returns to this site", () => {
+  for (const ok of ["/ask", "/trips?days=4&to=Naran", "/trips/7f7d"]) assert.equal(safeNext(ok), ok);
+  for (const bad of [undefined, null, "", "ask", "//evil.test", "/\\evil.test", "https://evil.test", "/a b", "/a\nSet-Cookie:x", `/${"a".repeat(400)}`]) assert.equal(safeNext(bad), "/ask");
 });
 
 test("citations become links; other brackets and prices stay text", () => {

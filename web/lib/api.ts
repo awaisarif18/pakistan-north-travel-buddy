@@ -1,25 +1,25 @@
-// Server only: calls the private API as the current visitor. The key and the subject never reach a browser.
-import { cookies } from "next/headers";
+// Server only: calls the private API as the current visitor, signed in or guest.
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { getViewer } from "./auth";
 import { GUEST_COOKIE, isGuestId } from "./guest";
+import { clientAddress } from "./routes";
+import { apiRequest, unavailable } from "./upstream";
 
 export async function callApi(path: string, init: RequestInit = {}): Promise<Response> {
-  const guest = (await cookies()).get(GUEST_COOKIE)?.value;
-  const { API_URL, INTERNAL_API_KEY } = process.env;
-  if (!API_URL || !INTERNAL_API_KEY || !isGuestId(guest)) return unavailable();
+  const request = await headers(); // Outside the try: during a build this is how Next.js learns the page is live.
+  let viewer;
   try {
-    return await fetch(`${API_URL}/v1/${path}`, {
-      ...init,
-      cache: "no-store",
-      headers: { ...init.headers, "X-Internal-Key": INTERNAL_API_KEY, "X-Subject": `guest:${guest}` },
-    });
+    viewer = await getViewer();
   } catch {
-    return unavailable();
+    return unavailable(); // Never fall back to a guest: a signed-in person would seem to have lost everything.
   }
+  if (viewer) return apiRequest(path, `user:${viewer.id}`, init);
+  const guest = (await cookies()).get(GUEST_COOKIE)?.value;
+  if (!isGuestId(guest)) return unavailable();
+  const address = clientAddress(request.get("x-forwarded-for"));
+  return apiRequest(path, `guest:${guest}`, { ...init, headers: { ...init.headers, ...(address && { "X-Client-Ip": address }) } });
 }
-
-const unavailable = () =>
-  Response.json({ error: { code: "unavailable", message: "The guide is offline right now. Please try again in a minute." } }, { status: 503 });
 
 export async function load<T>(path: string): Promise<T> {
   const response = await callApi(path);

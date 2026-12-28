@@ -25,6 +25,7 @@ Every `/v1` request needs two headers, set by the website's server after it has 
 |---|---|
 | `X-Internal-Key` | `INTERNAL_API_KEY` |
 | `X-Subject` | `user:<account id>` or `guest:<random id>` |
+| `X-Client-Ip` | The visitor's internet address (guests only). Kept as a keyed hash for about a day, to cap guests who clear their cookies |
 
 People only ever see their own conversations and trips; anyone else's ID answers 404.
 
@@ -41,6 +42,7 @@ People only ever see their own conversations and trips; anyone else's ID answers
 | `POST /v1/trips` | Plan a trip (stream) |
 | `GET /v1/trips`, `GET` or `DELETE /v1/trips/{id}` | Saved trips |
 | `GET /v1/trips/{id}/export/{md, html, ics}` | Downloads |
+| `POST /v1/claim` | Move a guest's saved items into the signed-in account: `{"guest_id": "..."}` |
 | `DELETE /v1/me` | Delete everything a person saved |
 
 ## Streams

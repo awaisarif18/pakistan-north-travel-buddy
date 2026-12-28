@@ -19,12 +19,12 @@ from usage_limits import (BUSY, COOLDOWN, DAILY_LIMIT, KINDS, PROVIDER_BUSY, QUO
 from workflow import build_workflow, chat_model, needs_rewrite, open_retriever, run_question
 
 from . import views
-from .store import DUPLICATE
+from .store import DUPLICATE, SHARED_QUOTA
 
 log = logging.getLogger("north.api")
 FAILED = "The answer could not be completed. Please try again later."
 TRIP_FAILED = "The trip could not be completed. Please try again later."
-CODES = {QUOTA: (429, "quota"), COOLDOWN: (429, "cooldown"), DAILY_LIMIT: (503, "daily_limit"), BUSY: (503, "busy"),
+CODES = {QUOTA: (429, "quota"), SHARED_QUOTA: (429, "quota"), COOLDOWN: (429, "cooldown"), DAILY_LIMIT: (503, "daily_limit"), BUSY: (503, "busy"),
          PROVIDER_BUSY: (503, "provider_busy"), UNCONFIGURED: (503, "unavailable"), DUPLICATE: (409, "duplicate")}
 
 
@@ -76,6 +76,7 @@ class Engine:
         self.policy = policy or Policy.from_env()
         self.allowances = allowances(self.policy)
         self.limiter = SharedLimiter(self.policy, store)
+        self.guests_per_address = int(os.getenv("GUEST_REQUESTS_PER_ADDRESS") or 30)  # Mobile networks share addresses.
         self.embeds = os.getenv("RETRIEVAL_MODE", "dense") != "bm25"
         self.chat_graph = chat_graph or self._chat_graph()
         self.trip_graph = trip_graph or self._trip_graph()
@@ -100,11 +101,12 @@ class Engine:
                 **{action: {"limit": limit, "remaining": max(0, limit - used.get(action, 0))} for action, limit in limits.items()}}
 
     @contextmanager
-    def _admitted(self, subject, action, request_id, text, budget, failed):
+    def _admitted(self, subject, address, action, request_id, text, budget, failed):
         """Personal allowance first, then the shared limits; refunds it only when nothing was started."""
         try:
             self.store.claim(request_id, subject, action, limit=self.allowances[subject.split(":", 1)[0]][action],
-                             window_seconds=self.policy.window_seconds, cooldown_seconds=self.policy.cooldown_seconds)
+                             window_seconds=self.policy.window_seconds, cooldown_seconds=self.policy.cooldown_seconds,
+                             address=address if subject.startswith("guest:") else None, address_limit=self.guests_per_address)
         except UsageLimitError as error:
             raise limit_error(error) from None
         admitted, outcome, providers, start = False, "failed", [], time.perf_counter()
@@ -131,7 +133,7 @@ class Engine:
                 self.store.release(request_id)
 
     # ---------- chat ----------
-    def ask(self, subject, question, request_id, conversation_id, emit):
+    def ask(self, subject, address, question, request_id, conversation_id, emit):
         """Emits "step" events, then one "answer". A repeated request ID returns the saved answer."""
         saved = self.store.turn(subject, request_id)
         if saved:
@@ -144,7 +146,7 @@ class Engine:
             turns = [row["turn"] for row in self.store.turns(subject, conversation_id)]
         conversation_id = conversation_id or uuid4()
         budget = {"generation": 1 + needs_rewrite({"question": question, "turns": turns}), "embedding": int(self.embeds)}
-        with self._admitted(subject, "chat", request_id, question, budget, FAILED):
+        with self._admitted(subject, address, "chat", request_id, question, budget, FAILED):
             emit("step", {"label": "Understanding your question…"})
             result = run_question(self.chat_graph, question, turns=turns, trace=False,
                                   on_step=lambda node: emit("step", {"node": node, "label": STEP.get(node, "Working…")}))
@@ -154,7 +156,7 @@ class Engine:
                         "turn": views.turn_view({"id": request_id, "turn": turn, "created_at": datetime.now(timezone.utc)})})
 
     # ---------- trips ----------
-    def plan(self, subject, preferences, start_date, request_id, emit):
+    def plan(self, subject, address, preferences, start_date, request_id, emit):
         """Emits "step", an early "preview" (route, map, weather) and then the "trip"."""
         saved = self.store.trip(subject, request_id)
         if saved:
@@ -177,7 +179,7 @@ class Engine:
                 emit("preview", {"preferences": preferences, "live": views.live_view(live)})
 
         text = f"{preferences['departure']} to {preferences['destination']}"
-        with self._admitted(subject, "trip_plan", request_id, text, planner.API_BUDGET, TRIP_FAILED):
+        with self._admitted(subject, address, "trip_plan", request_id, text, planner.API_BUDGET, TRIP_FAILED):
             emit("step", {"label": "Finding routes, stays, and a little inspiration…"})
             plan = planner.run_trip(self.trip_graph, preferences, trace=False, on_update=progress)["plan"]
             if start_date:

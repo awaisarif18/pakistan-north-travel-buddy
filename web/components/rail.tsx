@@ -3,10 +3,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSaved } from "./saved";
+import { SignInLink } from "./ui";
 
 export function Rail() {
   const path = usePathname();
-  const { conversations, trips } = useSaved();
+  const { conversations, trips, viewer, canSignIn } = useSaved();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
   const tab = (href: string, label: string) => {
@@ -28,7 +29,7 @@ export function Rail() {
           <span className="pt-1 text-xl font-extrabold leading-none max-[420px]:sr-only">North Tours</span>
         </Link>
         <nav aria-label="Main" className="flex gap-1 lg:flex-col">{tab("/ask", "Ask")}{tab("/trips", "Plan a trip")}</nav>
-        <button type="button" className="rounded-md px-3 pb-1.5 pt-2.5 font-bold leading-tight hover:bg-white/15 lg:hidden" aria-expanded={open} aria-controls="saved" onClick={() => setOpen(!open)}>Saved</button>
+        <button type="button" className="rounded-md px-3 pb-1.5 pt-2.5 font-bold leading-tight hover:bg-white/15 lg:hidden" aria-expanded={open} aria-controls="saved" onClick={() => setOpen(!open)}>Menu</button>
       </div>
       <div id="saved" className={`${open ? "block" : "hidden"} max-h-[70dvh] overflow-y-auto border-t border-white/25 px-4 pb-5 lg:block lg:max-h-none lg:flex-1 lg:border-0`}>
         {items.map(({ title, empty, rows }) => (
@@ -46,6 +47,13 @@ export function Rail() {
           </section>
         ))}
       </div>
+      {(viewer || canSignIn) && (
+        <div className={`${open ? "block" : "hidden"} border-t border-white/25 px-4 pb-3 pt-4 lg:block`}>
+          {viewer
+            ? <Link href="/account" aria-current={path === "/account" ? "page" : undefined} className={`-mx-2 block truncate rounded px-2 pb-1.5 pt-2.5 font-bold leading-tight hover:bg-white/15 ${path === "/account" ? "bg-white/20" : ""}`}>{viewer.name}<span className="block pt-0.5 text-[0.92rem] font-normal text-white/80">Account</span></Link>
+            : <><p className="mb-2.5 text-[0.95rem] leading-snug text-white/85">You’re a guest. Sign in to keep these on every device.</p><SignInLink className="block rounded-md border-[1.5px] border-white px-3 pb-1.5 pt-2.5 text-center font-bold leading-tight hover:bg-white hover:text-sign">Sign in</SignInLink></>}
+        </div>
+      )}
     </header>
   );
 }
