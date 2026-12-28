@@ -1,0 +1,20 @@
+[Unit]
+Description=Back up the North Tours database
+Wants=network-online.target
+After=network-online.target postgresql.service
+OnFailure=awais-tech-alert@%n.service
+
+[Service]
+Type=oneshot
+# The same storage and key as the blog's backups, in its own folder.
+EnvironmentFile=/etc/awais-tech/backup-target.env
+EnvironmentFile=/etc/awais-tech/backup.env
+ExecStart=/usr/local/sbin/north-tours-backup
+TimeoutStartSec=30min
+Nice=10
+IOSchedulingClass=idle
+PrivateTmp=yes
+StateDirectory=north-tours-backup
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/tmp

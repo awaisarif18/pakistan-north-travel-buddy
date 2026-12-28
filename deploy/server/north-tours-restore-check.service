@@ -1,0 +1,17 @@
+[Unit]
+Description=Test restore of the North Tours backup
+Wants=network-online.target
+After=network-online.target postgresql.service
+OnFailure=awais-tech-alert@%n.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/awais-tech/backup-target.env
+EnvironmentFile=/etc/awais-tech/backup.env
+ExecStart=/usr/local/sbin/north-tours-restore-check
+TimeoutStartSec=30min
+Nice=10
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/tmp

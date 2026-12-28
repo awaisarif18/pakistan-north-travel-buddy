@@ -57,7 +57,7 @@ The API creates the account tables when it starts, so start it before the site.
 | `SITE_URL` | The live address, for the sitemap and shared links |
 | `SITE_LIVE=yes` | Lets search engines in; without it every page says `noindex` |
 
-Set `LANGSMITH_TRACING=false` for the live API. The privacy page lists every service that sees a question, and
+The live API runs with `LANGSMITH_TRACING=false` ([DEPLOY.md](DEPLOY.md)). The privacy page lists every service that sees a question, and
 LangSmith is not one of them.
 
 ## Place pages

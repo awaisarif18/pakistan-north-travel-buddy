@@ -1,0 +1,10 @@
+[Unit]
+Description=Check that North Tours is up
+OnFailure=awais-tech-alert@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/north-tours-watch
+StateDirectory=north-tours-watch
+ProtectHome=yes
+ProtectSystem=strict

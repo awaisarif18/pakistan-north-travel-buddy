@@ -1,0 +1,15 @@
+http://north.awaisarif.tech {
+	bind 10.0.0.115
+	redir https://north.awaisarif.tech{uri} 308
+}
+
+# Next.js compresses pages itself. Compressing here would hold back the live progress of an answer.
+north.awaisarif.tech {
+	bind 10.0.0.115
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+	reverse_proxy 127.0.0.1:3411
+}

@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Builds and activates one release: north-tours-release <commit>, as root, with the source archive on stdin.
+# If the new release is not healthy, the previous one goes back.
+set -euo pipefail
+commit=${1:-}
+[[ $commit =~ ^[0-9a-f]{40}$ ]] || { echo "Bad commit id" >&2; exit 2; }
+APP=/srv/north-tours
+SITE=https://north.awaisarif.tech
+release=$APP/releases/$commit
+exec 9> /run/lock/north-tours-release
+flock -n 9 || { echo "Another release is running" >&2; exit 1; }
+previous=$(readlink -e "$APP/current" || true)
+[[ $release != "$previous" ]] || { cat > /dev/null; echo "$commit is already live"; exit 0; }
+
+as_app() { runuser -u north-tours -- env HOME="$APP" XDG_CACHE_HOME="$APP/.cache" npm_config_cache="$APP/.cache/npm" PATH=/opt/north-tours-node/bin:/usr/bin:/bin NEXT_TELEMETRY_DISABLED=1 nice -n 10 "$@"; }
+rm -rf -- "$release"
+install -d -o north-tours -g north-tours "$release"
+as_app tar -xf - -C "$release"
+
+echo "== Python packages"
+venv=$APP/venvs/$(sha256sum "$release/requirements-api.txt" | cut -c1-16)
+if [[ ! -f $venv/ready ]]; then
+  rm -rf -- "$venv"
+  as_app python3 -m venv "$venv"
+  as_app "$venv/bin/pip" install -q --disable-pip-version-check --prefer-binary -r "$release/requirements-api.txt"
+  as_app touch "$venv/ready"
+fi
+as_app ln -s "$venv" "$release/.venv"
+
+echo "== Website"
+cd "$release/web"
+as_app npm ci --no-audit --no-fund --loglevel=error
+as_app env SITE_URL="$SITE" SITE_LIVE="$(cat /etc/north-tours/site-live 2>/dev/null || echo no)" npm run build
+as_app cp -r public .next/standalone/public
+as_app cp -r .next/static .next/standalone/.next/static
+rm -rf -- node_modules .next/cache
+cd /
+
+healthy() {
+  for _ in $(seq 60); do
+    if curl -fso /dev/null -m 5 http://127.0.0.1:3410/health && curl -fso /dev/null -m 5 http://127.0.0.1:3411/ask; then return 0; fi
+    sleep 1
+  done
+  return 1
+}
+activate() { ln -sfn "$1" "$APP/current.new"; mv -T "$APP/current.new" "$APP/current"; systemctl restart north-tours-api north-tours-web; }
+
+[[ -z $previous ]] || { echo "== Backup first"; systemctl start north-tours-backup.service; }
+echo "== Switching over"
+activate "$release"
+if ! healthy; then
+  journalctl -u north-tours-api -u north-tours-web -n 40 --no-pager >&2
+  if [[ -n $previous ]]; then activate "$previous"; echo "The new release is not healthy. The previous one is back." >&2; else echo "The release is not healthy." >&2; fi
+  exit 1
+fi
+systemctl enable -q north-tours-api north-tours-web
+# Keep this release and the one before it, and only the Python packages they use.
+for old in "$APP"/releases/*; do [[ $old == "$release" || $old == "$previous" ]] || rm -rf -- "$old"; done
+for old in "$APP"/venvs/*; do
+  used=no; for kept in "$release" "$previous"; do [[ -n $kept && $(readlink -f "$kept/.venv") == "$old" ]] && used=yes; done
+  [[ $used == yes ]] || rm -rf -- "$old"
+done
+echo "Live: $commit"

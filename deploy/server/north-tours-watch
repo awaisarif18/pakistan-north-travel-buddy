@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Every five minutes: is the site answering, and is the last backup recent? Fails, which emails the owner, once per
+# problem: on the second bad check in a row, and not again until it has recovered.
+set -uo pipefail
+state=${STATE_DIRECTORY:?}
+problem=""
+curl -fsS -o /dev/null -m 15 https://north.awaisarif.tech/ || problem="the website does not answer"
+[[ -n $problem ]] || curl -fsS -o /dev/null -m 15 http://127.0.0.1:3410/health || problem="the assistant's API does not answer"
+if [[ -z $problem && -f /var/lib/north-tours-backup/last-success ]]; then
+  age=$(( ($(date +%s) - $(stat -c %Y /var/lib/north-tours-backup/last-success)) / 3600 ))
+  (( age <= 36 )) || problem="the last backup is $age hours old"
+fi
+if [[ -z $problem ]]; then rm -f "$state/bad"; exit 0; fi
+bad=$(( $(cat "$state/bad" 2>/dev/null || echo 0) + 1 ))
+echo "$bad" > "$state/bad"
+echo "Check $bad: $problem"
+(( bad != 2 ))

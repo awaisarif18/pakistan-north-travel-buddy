@@ -2,6 +2,8 @@
 
 ## Unreleased - The new website and its API
 
+- Add the deployment for north.awaisarif.tech (`deploy/`): releases that roll back by themselves, nightly backups with a
+  monthly test restore, and an email when the site stops answering. See [the operating guide](docs/DEPLOY.md).
 - Add a private HTTP API (`api/`) over the existing chat and trip graphs: streamed progress, saved conversations and
   trips, feedback, exports, and per-person limits in Postgres. The daily paid-call allowance now survives restarts.
 - Move what an answer or trip shows (citation numbers, facts, map data, day details, checklist, exports) out of the

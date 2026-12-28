@@ -1,0 +1,30 @@
+[Unit]
+Description=North Tours website
+After=network.target north-tours-api.service
+ConditionPathExists=/srv/north-tours/current/web/.next/standalone/server.js
+
+[Service]
+User=north-tours
+Group=north-tours
+WorkingDirectory=/srv/north-tours/current/web/.next/standalone
+ExecStart=/opt/north-tours-node/bin/node server.js
+EnvironmentFile=/etc/north-tours/web.env
+Environment=HOSTNAME=127.0.0.1 PORT=3411 NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+Restart=on-failure
+RestartSec=2s
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryHigh=512M
+MemoryMax=768M
+
+[Install]
+WantedBy=multi-user.target

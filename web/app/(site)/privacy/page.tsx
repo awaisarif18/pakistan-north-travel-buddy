@@ -23,6 +23,7 @@ export default function Page() {
       </ul>
       <H>Deleting it</H>
       <p>You can delete any question or trip where you read it. If you have an account, <Link href="/account" className="link">your account page</Link> deletes your name, email, questions and trips together. We keep a count of requests without whose they were.</p>
+      <p>The site and its database run on our server at Oracle Cloud. We back up the database every night and keep each backup for about two weeks, so something you delete is gone from the backups after that.</p>
     </div>
   );
 }

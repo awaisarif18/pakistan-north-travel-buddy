@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Restores the newest backup into a spare database, compares it, and removes it again. The live database is only read.
+set -euo pipefail
+umask 077
+remote="ocibackup:${BACKUP_BUCKET:?}/north-tours/daily"
+work=$(mktemp -d /var/tmp/north-tours-restore.XXXXXX)
+spare=north_tours_restore_check
+sql() { runuser -u postgres -- psql -Atq "$@"; }
+trap 'rm -rf -- "$work"; sql -c "DROP DATABASE IF EXISTS $spare"' EXIT
+
+newest=$(rclone lsf "$remote" | sort | tail -1)
+[[ -n $newest ]] || { echo "There is no backup to restore." >&2; exit 1; }
+rclone copyto "$remote/$newest" "$work/db.dump"
+sql -c "DROP DATABASE IF EXISTS $spare" -c "CREATE DATABASE $spare"
+runuser -u postgres -- pg_restore --no-owner --exit-on-error -d "$spare" < "$work/db.dump"
+live=$(sql -d north_tours -c "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public'")
+restored=$(sql -d "$spare" -c "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public'")
+[[ $restored == "$live" ]] || { echo "Restored $restored tables, expected $live." >&2; exit 1; }
+echo "Restored $newest: $restored tables, $(sql -d "$spare" -c "SELECT count(*) FROM conversations") conversations"

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Nightly backup of accounts, conversations and trips to Oracle Object Storage, beside the blog's, under north-tours/.
+set -euo pipefail
+umask 077
+
+remote="ocibackup:${BACKUP_BUCKET:?}/north-tours"
+stamp=$(date -u +%Y-%m-%dT%H%M%SZ)
+work=$(mktemp -d /var/tmp/north-tours-backup.XXXXXX)
+trap 'rm -rf -- "$work"' EXIT
+
+runuser -u postgres -- pg_dump --format=custom north_tours > "$work/db.dump"
+# A dump that cannot list its own tables is not a backup.
+tables=$(pg_restore --list "$work/db.dump" | grep -c "TABLE DATA")
+(( tables >= 8 )) || { echo "Only $tables tables in the dump." >&2; exit 1; }
+
+rclone copyto "$work/db.dump" "$remote/daily/$stamp.dump"
+rclone delete "$remote/daily" --min-age 15d
+touch "${STATE_DIRECTORY:?}/last-success"
+echo "Backed up $stamp.dump, $tables tables, $(stat -c %s "$work/db.dump") bytes"

@@ -1,0 +1,9 @@
+[Unit]
+Description=Monthly test restore of the North Tours backup
+
+[Timer]
+OnCalendar=*-*-05 04:15:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

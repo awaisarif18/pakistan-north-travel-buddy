@@ -1,0 +1,36 @@
+[Unit]
+Description=North Tours API
+After=network-online.target postgresql.service
+Wants=network-online.target
+ConditionPathExists=/srv/north-tours/current/api/main.py
+
+[Service]
+User=north-tours
+Group=north-tours
+WorkingDirectory=/srv/north-tours/current
+# One worker only: the burst and provider limits live in this process.
+ExecStart=/srv/north-tours/current/.venv/bin/python -m uvicorn api.main:app --host 127.0.0.1 --port 3410 --workers 1 --no-access-log --timeout-graceful-shutdown 60
+EnvironmentFile=/etc/north-tours/api.env
+Environment=PYTHONDONTWRITEBYTECODE=1 ANONYMIZED_TELEMETRY=False LANGSMITH_TRACING=false HOME=/tmp
+Restart=on-failure
+RestartSec=3s
+# A trip already being written may finish before the restart.
+TimeoutStopSec=70s
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+# The weather and route cache, and the search index's own lock files.
+ReadWritePaths=/srv/north-tours/releases
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryHigh=1200M
+MemoryMax=1600M
+
+[Install]
+WantedBy=multi-user.target
