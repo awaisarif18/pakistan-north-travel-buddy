@@ -144,7 +144,7 @@ The published `v1.1.0` tag and frozen evaluation results remain unchanged.
 
 ## Live demo and source code
 
-**[Open the live demo](https://pakistan-north-travel-ai.streamlit.app/)** · **[View the source on GitHub](https://github.com/awaisarif18/pakistan-north-travel-buddy)**
+**[Open North Tours](https://north.awaisarif.tech)** · **[View the source on GitHub](https://github.com/awaisarif18/pakistan-north-travel-buddy)**
 
 ## Technology badges
 

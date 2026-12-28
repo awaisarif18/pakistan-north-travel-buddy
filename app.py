@@ -9,6 +9,11 @@ from uuid import uuid4
 
 import streamlit as st
 
+if os.getenv("OLD_APP") != "1":  # The app moved. OLD_APP=1 still runs it, for local work and the checks.
+    from moved import show
+    show()
+    st.stop()
+
 import runtime_bootstrap
 
 RUNTIME_VERSION = "1.6.3"  # Must equal workflow.RUNTIME_VERSION.
