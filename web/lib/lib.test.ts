@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { citationLinks } from "./text.ts";
+import { citationLinks, opensAt } from "./text.ts";
 import { existsSync } from "node:fs";
 import content from "../content/places.json" with { type: "json" };
 import photos from "../content/photos.json" with { type: "json" };
@@ -119,6 +119,13 @@ test("every photo is there, credited, and under a licence that allows reuse", ()
     assert.ok(p.artist.length > 1 && !/[<>]/.test(p.artist) && p.alt.length > 2 && p.page.startsWith("https://commons.wikimedia.org/wiki/File:"), p.file);
     assert.ok(slugs.has(slug) || slug === "islamabad", slug);
   }
+});
+
+test("someone who ran out is told when to come back", () => {
+  const now = new Date(2026, 5, 1, 15, 0);
+  assert.equal(opensAt(new Date(2026, 5, 1, 16, 15).toISOString(), now), "at 4:15 pm");
+  assert.equal(opensAt(new Date(2026, 5, 2, 9, 5).toISOString(), now), "tomorrow at 9:05 am");
+  assert.equal(opensAt(null, now), "within a day");
 });
 
 test("citations become links; other brackets and prices stay text", () => {

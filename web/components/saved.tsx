@@ -1,5 +1,5 @@
 "use client";
-// Who is here, their saved questions and trips, and what is left of this hour, shared by the rail and both screens.
+// Who is here, their saved questions and trips, and what is left today, shared by the rail and both screens.
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { ConversationItem, TripItem, Usage } from "@/lib/types";
 

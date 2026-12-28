@@ -44,7 +44,7 @@ The API creates the account tables when it starts, so start it before the site.
 | `/privacy` | What is kept, who processes it, how to delete it |
 | `/ask`, `/ask/<id>` | Ask a question; a saved conversation |
 | `/trips`, `/trips/<id>` | Plan a trip; a saved trip |
-| `/signup`, `/signin` | Join or come back, both with Google. The hourly numbers they promise are in `lib/allowance.ts` |
+| `/signup`, `/signin` | Join or come back, both with Google. The daily numbers they promise are in `lib/allowance.ts` |
 | `/welcome` | Brief stop after signing in that moves guest items into the account |
 | `/account` | Name, email, what is left this hour, sign out, delete |
 

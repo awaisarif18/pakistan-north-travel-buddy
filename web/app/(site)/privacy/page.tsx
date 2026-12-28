@@ -22,6 +22,8 @@ export default function Page() {
         <li>Place names and coordinates go to Geoapify for roads and to Open-Meteo for weather.</li>
         <li>Your browser loads maps from OpenFreeMap and terrain from Amazon Web Services, which see your internet address as any website does.</li>
       </ul>
+      <H>Making the guide better</H>
+      <p>We may read saved questions, answers and trips to find mistakes and gaps, and to test improvements. When we do, we look at them without names or email addresses. Deleting something removes it from this too.</p>
       <H>Deleting it</H>
       <p>You can delete any question or trip where you read it. If you have an account, <Link href="/account" className="link">your account page</Link> deletes your name, email, questions and trips together. We keep a count of requests without whose they were.</p>
       <p>The site and its database run on our server at Oracle Cloud. We back up the database every night and keep each backup for about two weeks, so something you delete is gone from the backups after that.</p>

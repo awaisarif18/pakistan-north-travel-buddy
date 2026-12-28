@@ -12,7 +12,7 @@ export default async function Page() {
   if (!viewer) redirect("/signin?next=/account");
   const usage = await load<Usage>("usage");
   const rows = [["Name", viewer.name], ["Email", viewer.email],
-    ["Questions", `${usage.chat.remaining} of ${usage.chat.limit} left this hour`], ["Trips", `${usage.trip_plan.remaining} of ${usage.trip_plan.limit} left this hour`]] as const;
+    ["Questions", `${usage.chat.remaining} of ${usage.chat.limit} left today`], ["Trips", `${usage.trip_plan.remaining} of ${usage.trip_plan.limit} left today`]] as const;
   return (
     <div className="mx-auto max-w-[38rem] px-5 py-12 lg:py-20">
       <h1 className="text-[clamp(2.2rem,5vw,3.1rem)] display">Your account</h1>

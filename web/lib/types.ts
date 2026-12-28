@@ -51,7 +51,7 @@ export type Config = {
   trip: { places: string[]; transport: string[]; budgets: string[]; months: string[]; interests: string[]; max_days: number };
   notices: { travel: string; alpha: string };
 };
-type Allowance = { limit: number; remaining: number };
+type Allowance = { limit: number; remaining: number; next_at: string | null };
 export type Usage = { window_seconds: number; chat: Allowance; trip_plan: Allowance };
 export type ConversationItem = { id: string; title: string; updated_at: string };
 export type TripItem = { id: string; status: Trip["status"]; preferences: Preferences; start_date: string | null; created_at: string };

@@ -79,7 +79,7 @@ const checks = {
     assert.deepEqual([welcome.status, welcome.headers.get("location")], [303, "/trips?days=4"]);
     assert.deepEqual(await titles(browser), [saved]);
     assert.equal(await count("conversations", "subject = $1", `guest:${guest}`), 0);
-    assert.equal((await (await browser.go("/api/usage")).json()).chat.limit, 20);
+    assert.equal((await (await browser.go("/api/usage")).json()).chat.limit, 10);
     const page = await (await browser.go("/account")).text();
     assert.ok(page.includes(anna.email) && page.includes("Anna"));
     // Another browser, same person: same things. Someone else: nothing.

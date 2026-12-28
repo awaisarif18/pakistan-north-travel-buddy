@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const place = findPlace((await params).slug);
   if (!place) return {};
   const lead = units(place.lead), description = lead.length > 158 ? `${lead.slice(0, 155).replace(/\s+\S*$/, "")}…` : lead;
-  return { title: `${place.name}: how to get there and when to go`, description, alternates: { canonical: `/places/${place.slug}` }, openGraph: { title: place.name, description, images: viewOf(place.slug) ? [`/views/${place.slug}.webp`] : ["/views/share.jpg"] } };
+  return { robots: { index: false }, title: `${place.name}: how to get there and when to go`, description, alternates: { canonical: `/places/${place.slug}` }, openGraph: { title: place.name, description, images: viewOf(place.slug) ? [`/views/${place.slug}.webp`] : ["/views/share.jpg"] } };
 }
 
 const SECTIONS = [["getting_there", "Getting there"], ["visit", "What you’ll see and do"], ["stay", "Staying, food and fuel"], ["tips", "Before you go"]] as const;

@@ -9,7 +9,7 @@ import os
 os.environ.update(LIVE_DATA="off", LANGSMITH_TRACING="false", RETRIEVAL_MODE="dense")
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
@@ -26,7 +26,7 @@ from langchain_core.runnables import RunnableLambda
 from langgraph.checkpoint.memory import InMemorySaver
 import psycopg
 
-from api.engine import Engine
+from api.engine import Engine, allowances, site_policy
 from api.main import app
 from api.store import Store
 from planner import build_planner
@@ -35,7 +35,7 @@ from workflow import build_workflow, run_question
 
 BASE = os.getenv("TEST_DATABASE_URL", "postgresql://postgres:test@127.0.0.1:55432/north_test")
 KEY = "k" * 40
-POLICY = dict(chat_requests=3, trip_requests=1, cooldown_seconds=0, workflows_per_minute=1000, generation_calls_per_minute=1000,
+POLICY = dict(chat_requests=3, trip_requests=1, window_seconds=86400, cooldown_seconds=0, workflows_per_minute=1000, generation_calls_per_minute=1000,
               embedding_calls_per_minute=1000, generation_calls_per_day=1000, embedding_calls_per_day=1000, concurrent_workflows=4)
 TRIP = {"departure": "Gilgit", "destination": "Hunza", "days": 2, "transport": "Car", "budget": "Budget", "interests": ["Nature"]}
 
@@ -167,8 +167,8 @@ def conversation(url):
 def limits(url):
     with service(url) as (client, control):
         me = who("guest1", "guest")
-        assert client.get("/v1/usage", headers=me).json()["chat"] == {"limit": 3, "remaining": 3}
-        assert client.get("/v1/usage", headers=who("signed")).json()["chat"]["limit"] == 20
+        assert client.get("/v1/usage", headers=me).json()["chat"] == {"limit": 3, "remaining": 3, "next_at": None}
+        assert client.get("/v1/usage", headers=who("signed")).json()["chat"]["limit"] == 10
         request_id = str(uuid4())
         first = events(ask(client, me, request_id=request_id))[-1][1]
         runs = len(control["contexts"])
@@ -178,14 +178,22 @@ def limits(url):
         error(ask(client, who("thief"), request_id=request_id), 409, "duplicate")
         events(ask(client, me)); events(ask(client, me))
         error(ask(client, me), 429, "quota")
-        assert client.get("/v1/usage", headers=me).json() == {"window_seconds": 3600, "chat": {"limit": 3, "remaining": 0}, "trip_plan": {"limit": 1, "remaining": 1}}
+        usage = client.get("/v1/usage", headers=me).json()
+        opens = datetime.fromisoformat(usage["chat"].pop("next_at")) - datetime.now(timezone.utc)
+        assert usage == {"window_seconds": 86400, "chat": {"limit": 3, "remaining": 0}, "trip_plan": {"limit": 1, "remaining": 1, "next_at": None}}
+        assert timedelta(hours=23, minutes=58) < opens < timedelta(hours=24)
+        with app.state.store.pool.connection() as db:  # The day rolls: 23 hours on it is still closed, a day on it is open.
+            db.execute("UPDATE requests SET created_at = created_at - interval '23 hours'")
+            assert client.get("/v1/usage", headers=me).json()["chat"]["remaining"] == 0
+        with app.state.store.pool.connection() as db:
+            db.execute("UPDATE requests SET created_at = created_at + interval '23 hours'")
         # Refused questions cost nothing.
         fresh = who("fresh")
         error(ask(client, fresh, "x" * 701), 422, "invalid")
         error(ask(client, fresh, "   "), 422, "invalid")
         error(ask(client, fresh, ""), 422, "invalid")
         error(client.post("/v1/chat", headers=fresh, json={"question": "a", "admin": True}), 422, "invalid")
-        assert client.get("/v1/usage", headers=fresh).json()["chat"]["remaining"] == 20
+        assert client.get("/v1/usage", headers=fresh).json()["chat"]["remaining"] == 10
         # Failures are generic to the reader and recorded.
         control["fail"] = RuntimeError("secret provider detail")
         failed = events(ask(client, fresh))
@@ -204,6 +212,11 @@ def limits(url):
 
 def accounts(url):
     """Signing in brings a guest's things along; one internet address cannot reset its allowance with new cookies."""
+    with patch.dict(os.environ):  # What the live site promises (web/lib/allowance.ts), with nothing set.
+        for name in ("CHAT_REQUESTS_PER_WINDOW", "TRIP_REQUESTS_PER_WINDOW", "USER_CHAT_REQUESTS_PER_WINDOW", "USER_TRIP_REQUESTS_PER_WINDOW", "USAGE_WINDOW_SECONDS"):
+            os.environ.pop(name, None)
+        assert site_policy().window_seconds == 24 * 3600
+        assert allowances(site_policy()) == {"guest": {"chat": 3, "trip_plan": 1}, "user": {"chat": 10, "trip_plan": 3}}
     with service(url) as (client, _):
         guest_id, user, other = str(uuid4()), who("anna"), who("ben")
         guest = who(guest_id, "guest")
@@ -215,7 +228,7 @@ def accounts(url):
         assert client.get(f"/v1/conversations/{thread}", headers=user).status_code == client.get(f"/v1/trips/{trip}", headers=user).status_code == 200
         error(client.get(f"/v1/conversations/{thread}", headers=guest), 404, "not_found")
         assert client.post("/v1/claim", headers=other, json={"guest_id": guest_id}).json() == {"conversations": 0, "trips": 0}  # Already taken.
-        assert client.get("/v1/usage", headers=user).json()["chat"] == {"limit": 20, "remaining": 19}
+        assert client.get("/v1/usage", headers=user).json()["chat"] == {"limit": 10, "remaining": 9, "next_at": None}
         assert events(ask(client, user, "How long does it take?", conversation_id=thread))[-1][1]["conversation_id"] == thread
     with patch.dict(os.environ, {"GUEST_REQUESTS_PER_ADDRESS": "2"}), service(url) as (client, _):
         at = lambda ip, name=None, kind="guest": {**who(name or str(uuid4()), kind), "X-Client-Ip": ip}
@@ -241,7 +254,7 @@ def concurrency(url):
         running = pool.submit(ask, client, who("slow"))
         assert control["started"].wait(20)
         error(ask(client, who("waiting")), 503, "busy")  # At once, not queued, and the allowance is returned.
-        assert client.get("/v1/usage", headers=who("waiting")).json()["chat"]["remaining"] == 20
+        assert client.get("/v1/usage", headers=who("waiting")).json()["chat"]["remaining"] == 10
         control["hold"].set()
         assert events(running.result())[-1][0] == "answer"
     with service(url) as (client, _):
@@ -294,7 +307,7 @@ def trips(url):
         me, start = who("planner"), (datetime.now(ZoneInfo("Asia/Karachi")).date() + timedelta(days=3)).isoformat()
         for change in ({"days": 0}, {"transport": "Rocket"}, {"interests": []}, {"departure": " "}, {"start_date": "2020-01-01"}):
             error(client.post("/v1/trips", headers=me, json={**TRIP, **change}), 422, "invalid")
-        assert client.get("/v1/usage", headers=me).json()["trip_plan"]["remaining"] == 5
+        assert client.get("/v1/usage", headers=me).json()["trip_plan"]["remaining"] == 3
         got = events(client.post("/v1/trips", headers=me, json={**TRIP, "start_date": start}))
         name, trip = got[-1]
         assert name == "trip" and trip["status"] == "complete" and trip["start_date"] == start, trip["limitations"]

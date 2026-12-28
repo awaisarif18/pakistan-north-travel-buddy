@@ -2,6 +2,7 @@
 
 import calendar
 from contextlib import contextmanager
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 import logging
 import os
@@ -24,6 +25,8 @@ from .store import DUPLICATE, SHARED_QUOTA
 log = logging.getLogger("north.api")
 FAILED = "The answer could not be completed. Please try again later."
 TRIP_FAILED = "The trip could not be completed. Please try again later."
+DAY = 24 * 3600
+USED_UP = "You have used up today's allowance. It opens up again within 24 hours."
 CODES = {QUOTA: (429, "quota"), SHARED_QUOTA: (429, "quota"), COOLDOWN: (429, "cooldown"), DAILY_LIMIT: (503, "daily_limit"), BUSY: (503, "busy"),
          PROVIDER_BUSY: (503, "provider_busy"), UNCONFIGURED: (503, "unavailable"), DUPLICATE: (409, "duplicate")}
 
@@ -36,7 +39,7 @@ class ApiError(Exception):
 
 def limit_error(error):
     status, code = CODES.get(str(error), (422, "invalid"))
-    return ApiError(status, code, str(error))
+    return ApiError(status, code, USED_UP if str(error) == QUOTA else str(error))
 
 
 class SharedLimiter(ProcessLimiter):
@@ -61,11 +64,16 @@ class SharedLimiter(ProcessLimiter):
             yield
 
 
+def site_policy():
+    """The shared limits, counted over a day."""
+    return replace(Policy.from_env(), window_seconds=int(os.getenv("USAGE_WINDOW_SECONDS") or DAY))
+
+
 def allowances(policy):
-    """Per-window limits: guests keep the demo policy, signed-in people get more."""
+    """What each person may ask in one window, a day unless USAGE_WINDOW_SECONDS says otherwise."""
     return {"guest": {"chat": policy.chat_requests, "trip_plan": policy.trip_requests},
-            "user": {"chat": int(os.getenv("USER_CHAT_REQUESTS_PER_WINDOW") or 20),
-                     "trip_plan": int(os.getenv("USER_TRIP_REQUESTS_PER_WINDOW") or 5)}}
+            "user": {"chat": int(os.getenv("USER_CHAT_REQUESTS_PER_WINDOW") or 10),
+                     "trip_plan": int(os.getenv("USER_TRIP_REQUESTS_PER_WINDOW") or 3)}}
 
 
 class Engine:
@@ -73,10 +81,10 @@ class Engine:
 
     def __init__(self, store, *, chat_graph=None, trip_graph=None, policy=None):
         self.store = store
-        self.policy = policy or Policy.from_env()
+        self.policy = policy or site_policy()
         self.allowances = allowances(self.policy)
         self.limiter = SharedLimiter(self.policy, store)
-        self.guests_per_address = int(os.getenv("GUEST_REQUESTS_PER_ADDRESS") or 30)  # Mobile networks share addresses.
+        self.guests_per_address = int(os.getenv("GUEST_REQUESTS_PER_ADDRESS") or 60)  # Mobile networks share addresses.
         self.embeds = os.getenv("RETRIEVAL_MODE", "dense") != "bm25"
         self.chat_graph = chat_graph or self._chat_graph()
         self.trip_graph = trip_graph or self._trip_graph()
@@ -97,8 +105,11 @@ class Engine:
     def usage(self, subject):
         used = self.store.used(subject, self.policy.window_seconds)
         limits = self.allowances[subject.split(":", 1)[0]]
+        left = {action: max(0, limit - used.get(action, 0)) for action, limit in limits.items()}
         return {"window_seconds": self.policy.window_seconds,
-                **{action: {"limit": limit, "remaining": max(0, limit - used.get(action, 0))} for action, limit in limits.items()}}
+                **{action: {"limit": limit, "remaining": left[action],
+                            "next_at": None if left[action] else self.store.opens_at(subject, action, limit, self.policy.window_seconds)}
+                   for action, limit in limits.items()}}
 
     @contextmanager
     def _admitted(self, subject, address, action, request_id, text, budget, failed):

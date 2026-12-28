@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Problem, run } from "@/lib/stream";
 import type { Config, Live, Preferences, Trip } from "@/lib/types";
 import { lookUp } from "@/lib/lookup";
+import { opensAt } from "@/lib/text";
 import { LiveDetails, MapView } from "./live-panel";
 import { View } from "./view";
 import { useSaved } from "./saved";
@@ -88,7 +89,7 @@ export function TripForm({ config, query }: { config: Config; query: Record<stri
             </label>
             {!step && <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <button className="solid-button min-h-14 px-8 text-xl" disabled={left === 0}>Plan this trip</button>
-              <p className="text-[0.97rem] text-muted">{left === 0 && canSignIn && !viewer ? <>No trips left this hour. <SignInLink className="link">Sign in to plan more</SignInLink>, or wait a little.</> : left === 0 ? "No trips left this hour. Try again a little later." : left === undefined ? "" : `${left} ${left === 1 ? "trip" : "trips"} left this hour.`}</p>
+              <p className="text-[0.97rem] text-muted">{left === 0 && canSignIn && !viewer ? <>No trips left today. <SignInLink className="link">Sign up to plan more</SignInLink>, or come back {opensAt(usage!.trip_plan.next_at)}.</> : left === 0 ? `No trips left today. You can plan again ${opensAt(usage!.trip_plan.next_at)}.` : left === undefined ? "" : `${left} ${left === 1 ? "trip" : "trips"} left today.`}</p>
             </div>}
           </fieldset>
         </form>

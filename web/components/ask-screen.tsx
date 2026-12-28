@@ -7,6 +7,7 @@ import { CitedText, Sources } from "./cited-text";
 import { Feedback } from "./feedback";
 import { HANDOFF } from "@/lib/handoff";
 import { lookUp } from "@/lib/lookup";
+import { opensAt } from "@/lib/text";
 import { LiveDetails, MapView } from "./live-panel";
 import { PlaceBanner } from "./place-banner";
 import { remove, useSaved } from "./saved";
@@ -106,7 +107,7 @@ export function AskScreen({ config, initial = EMPTY }: { config: Config; initial
         <button className="solid-button px-6 text-lg" disabled={!!pending || !draft.trim()}>Ask</button>
       </div>
       <div className={`flex items-baseline justify-between gap-4 px-2 text-[0.92rem] leading-snug ${fresh ? "text-white" : "text-muted"}`}>
-        <p>{left === 0 && canSignIn && !viewer ? <>No questions left this hour. <SignInLink className="link">Sign in to ask more</SignInLink>, or wait a little.</> : left === 0 ? "No questions left this hour. More open up as the hour passes." : left === undefined ? "" : `${left} ${left === 1 ? "question" : "questions"} left this hour. `}{left !== 0 && "Check road and weather locally before you go."}</p>
+        <p>{left === 0 && canSignIn && !viewer ? <>No questions left today. <SignInLink className="link">Sign up to ask more</SignInLink>, or come back {opensAt(usage!.chat.next_at)}.</> : left === 0 ? `No questions left today. You can ask again ${opensAt(usage!.chat.next_at)}.` : left === undefined ? "" : `${left} ${left === 1 ? "question" : "questions"} left today. `}{left !== 0 && "Check road and weather locally before you go."}</p>
         {id && !pending && <DeleteButton label="Delete this conversation" className="shrink-0 underline underline-offset-4 hover:text-ink"
           onDelete={async () => { if (await remove(`conversations/${id}`)) { reload(); router.push("/ask"); } else setProblem("It could not be deleted. Please try again."); }} />}
       </div>

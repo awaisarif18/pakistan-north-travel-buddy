@@ -23,7 +23,7 @@ export async function Join({ mode, query }: { mode: "up" | "in"; query: Promise<
         <p className="mt-4 text-lg text-muted">{up ? canMail ? "Use Google, or your email address and a password." : "One click with Google. No new password, no forms." : "Sign in to pick up your questions and trips."}</p>
         {up && (
           <ul className="mt-7 space-y-3 text-lg">
-            {[`${member.questions} questions and ${member.trips} trips an hour, instead of ${guest.questions} and ${guest.trips}`, "Your questions and trips on every phone and computer", "What you’ve already saved in this browser comes along"].map((line) => <li key={line} className="flex gap-3"><Tick />{line}</li>)}
+            {[`${member.questions} questions and ${member.trips} trips a day, instead of ${guest.questions} and ${guest.trips}`, "Your questions and trips on every phone and computer", "What you’ve already saved in this browser comes along"].map((line) => <li key={line} className="flex gap-3"><Tick />{line}</li>)}
           </ul>
         )}
         {error && <div className="mt-6"><Notice tone="error">{error === "link" ? "That link is too old or was already used. Sign in, and we’ll send a new one if you need it." : `Signing ${mode} didn’t work. Nothing was changed, so you can try again.`}</Notice></div>}

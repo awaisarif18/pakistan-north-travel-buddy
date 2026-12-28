@@ -4,7 +4,7 @@ import { Credit } from "@/components/photo";
 import { allPhotos } from "@/lib/photos";
 import { findPlace } from "@/lib/places";
 
-export const metadata: Metadata = { title: "Photo credits", description: "The photographers whose pictures of Pakistan’s north appear on this site, with the licence of each photo.", alternates: { canonical: "/photos" } };
+export const metadata: Metadata = { robots: { index: false }, title: "Photo credits", description: "The photographers whose pictures of Pakistan’s north appear on this site, with the licence of each photo.", alternates: { canonical: "/photos" } };
 
 export default function Page() {
   return (

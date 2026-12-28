@@ -2,6 +2,9 @@
 
 ## Unreleased - The new website and its API
 
+- Limits now count a rolling day: 3 questions and 1 trip for guests, 10 and 3 with an account. Someone who runs out is told
+  when they can ask again.
+- Only the home, Ask and trip pages are offered to search engines; the place pages say `noindex`.
 - Add sign-up with an email address and password, with confirmation and password reset by email.
 - Add sign-up and sign-in pages, an account menu with Sign out on every page, and an invitation to join for new visitors.
 - Add the deployment for north.awaisarif.tech (`deploy/`): releases that roll back by themselves, nightly backups with a

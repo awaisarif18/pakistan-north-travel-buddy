@@ -3,7 +3,7 @@ import { PlaceList } from "@/components/place-list";
 import { places, regions, viewOf } from "@/lib/places";
 import { monthsIn } from "@/lib/season";
 
-export const metadata: Metadata = { title: "Places", description: `${places.length} valleys, lakes, passes, treks and towns in Pakistan’s north: how to get there, when to go and what to watch for.`, alternates: { canonical: "/places" } };
+export const metadata: Metadata = { robots: { index: false }, title: "Places", description: `${places.length} valleys, lakes, passes, treks and towns in Pakistan’s north: how to get there, when to go and what to watch for.`, alternates: { canonical: "/places" } };
 
 export default function Page() {
   const rows = places.map((p) => ({ slug: p.slug, name: p.name, kind: p.kind, region: p.region, height: p.height, months: monthsIn(p.season), view: !!viewOf(p.slug) }));

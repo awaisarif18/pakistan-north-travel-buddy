@@ -34,7 +34,7 @@ export function Welcome() {
       <button type="button" onClick={close} aria-label="Close" className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-night-deep/70 text-white hover:bg-night-deep"><svg viewBox="0 0 24 24" className="size-4" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden><path d="M5 5l14 14M19 5 5 19" /></svg></button>
       <div className="p-5 pt-4 sm:p-6 sm:pt-5">
         <h2 className="display text-[1.45rem]">Take the north with you</h2>
-        <p className="mt-2 leading-snug">Join free to keep your questions and trips on every device, and ask {ALLOWANCE.member.questions} questions an hour instead of {ALLOWANCE.guest.questions}.</p>
+        <p className="mt-2 leading-snug">Join free to keep your questions and trips on every device, and ask {ALLOWANCE.member.questions} questions a day instead of {ALLOWANCE.guest.questions}.</p>
         <div className="mt-4"><SignIn next={path} label="Sign up with Google" wide /></div>
         <button type="button" onClick={close} className="mt-2 w-full rounded-lg py-2 font-semibold text-muted hover:text-ink">Continue as a guest</button>
       </div>

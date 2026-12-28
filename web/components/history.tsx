@@ -39,7 +39,7 @@ export function History() {
           <div className="bg-ice px-6 py-5">
             {viewer
               ? <div className="flex items-center justify-between gap-4"><Link href="/account" className="min-w-0 truncate font-bold hover:underline">{viewer.name}</Link><button type="button" className="quiet-button shrink-0" onClick={() => void signOut()}>Sign out</button></div>
-              : <><p className="mb-3">You’re a guest. Sign in to keep these on every device and ask more each hour.</p><SignInLink className="solid-button w-full">Sign up or sign in</SignInLink></>}
+              : <><p className="mb-3">You’re a guest. Sign in to keep these on every device and ask more each day.</p><SignInLink className="solid-button w-full">Sign up or sign in</SignInLink></>}
           </div>
         )}
       </dialog>

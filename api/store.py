@@ -10,7 +10,7 @@ from usage_limits import COOLDOWN, QUOTA, UsageLimitError
 
 MIGRATIONS = Path(__file__).with_name("migrations")
 DUPLICATE = "This question has already been submitted."
-SHARED_QUOTA = "Many guests on your connection have used the guide this hour. Sign in, or try again a little later."
+SHARED_QUOTA = "Many guests on your connection have used the guide today. Sign in, or try again a little later."
 MIGRATION_LOCK = 7_301_001  # Any fixed number: two starting processes never migrate at once.
 
 
@@ -103,6 +103,12 @@ class Store:
                          "AND created_at > now() - make_interval(secs => %s) GROUP BY action", (subject, window_seconds))
         return {row["action"]: row["n"] for row in rows}
 
+    def opens_at(self, subject, action, limit, window_seconds):
+        """When someone who has used everything may ask again: a window after the oldest request that still counts against them."""
+        rows = self._all("SELECT created_at + make_interval(secs => %s) AS at FROM requests WHERE subject = %s AND action = %s "
+                         "ORDER BY created_at DESC OFFSET %s LIMIT 1", (window_seconds, subject, action, limit - 1))
+        return rows[0]["at"].isoformat() if rows else None
+
     def provider_calls(self, day):
         return {row["kind"]: row["calls"] for row in self._all("SELECT kind, calls FROM provider_calls WHERE day = %s", (day,))}
 
@@ -142,7 +148,7 @@ class Store:
 
     def conversations(self, subject):
         return self._all("SELECT id, title, created_at, updated_at FROM conversations WHERE subject = %s "
-                         "ORDER BY updated_at DESC LIMIT 100", (subject,))
+                         "ORDER BY updated_at DESC LIMIT 1000", (subject,))
 
     def delete_conversation(self, subject, conversation_id):
         return self._one("DELETE FROM conversations WHERE id = %s AND subject = %s RETURNING id", (conversation_id, subject)) is not None
@@ -158,7 +164,7 @@ class Store:
     def trips(self, subject):
         return self._all("SELECT id, plan->'preferences' AS preferences, plan->>'status' AS status, "
                          "plan->>'start_date' AS start_date, created_at FROM trips WHERE subject = %s "
-                         "ORDER BY created_at DESC LIMIT 100", (subject,))
+                         "ORDER BY created_at DESC LIMIT 1000", (subject,))
 
     def delete_trip(self, subject, trip_id):
         return self._one("DELETE FROM trips WHERE id = %s AND subject = %s RETURNING id", (trip_id, subject)) is not None
