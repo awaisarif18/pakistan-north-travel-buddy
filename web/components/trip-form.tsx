@@ -6,6 +6,7 @@ import type { Config, Live, Preferences, Trip } from "@/lib/types";
 import { markUsed } from "@/lib/handoff";
 import { lookUp } from "@/lib/lookup";
 import { opensAt } from "@/lib/text";
+import { Limit } from "./invite";
 import { LiveDetails, MapView } from "./live-panel";
 import { View } from "./view";
 import { useSaved } from "./saved";
@@ -19,7 +20,8 @@ export function TripForm({ config, query }: { config: Config; query: Record<stri
   const [preview, setPreview] = useState<{ preferences: Preferences; live: Live } | null>(null);
   const [step, setStep] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [date, setDate] = useState("");
+  const [date, setDate] = useState(() => (typeof query.start_date === "string" && /^\d{4}-\d\d-\d\d$/.test(query.start_date) && query.start_date >= iso(0) ? query.start_date : ""));
+  const [stopped, setStopped] = useState<string | null>(null); // Where to come back to when the daily limit is met: this page, filled in the same way.
   const [to, setTo] = useState(() => (typeof query.destination === "string" ? query.destination : "Hunza"));
   const status = useRef<HTMLDivElement>(null);
   const one = (name: string, fallback: string, allowed?: string[]) => {
@@ -27,7 +29,7 @@ export function TripForm({ config, query }: { config: Config; query: Record<stri
     return typeof value === "string" && (!allowed || allowed.includes(value)) ? value : fallback;
   };
   const interests = one("interests", "Nature,Sightseeing").split(",");
-  const left = usage?.trip_plan.remaining;
+  const left = usage?.trip_plan.remaining, mayJoin = canSignIn && !viewer;
 
   const submit = async (form: FormData) => {
     const body = {
@@ -36,6 +38,10 @@ export function TripForm({ config, query }: { config: Config; query: Record<stri
       month: String(form.get("month") ?? "Not specified"), start_date: date || null, request_id: crypto.randomUUID(),
     };
     if (!body.interests.length) return setProblem("Choose at least one interest.");
+    if (left === 0 && mayJoin) {
+      const { request_id: _, start_date, ...trip } = body;
+      return setStopped(`/trips?${new URLSearchParams(Object.entries({ ...trip, ...(start_date && { start_date }) }).map(([k, v]) => [k, String(v)]))}`);
+    }
     setProblem(null);
     setPreview(null);
     setStep("Sending your trip…");
@@ -90,8 +96,8 @@ export function TripForm({ config, query }: { config: Config; query: Record<stri
               <span className="mt-1.5 block text-[0.95rem] text-muted">Within a week, you also get the forecast for each day.</span>
             </label>
             {!step && <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <button className="solid-button min-h-14 px-8 text-xl" disabled={left === 0}>Plan this trip</button>
-              <p className="text-[0.97rem] text-muted">{left === 0 && canSignIn && !viewer ? <>No trips left today. <SignInLink className="link">Sign up to plan more</SignInLink>, or come back {opensAt(usage!.trip_plan.next_at)}.</> : left === 0 ? `No trips left today. You can plan again ${opensAt(usage!.trip_plan.next_at)}.` : left === undefined ? "" : `${left} ${left === 1 ? "trip" : "trips"} left today.`}</p>
+              <button className="solid-button min-h-14 px-8 text-xl" disabled={left === 0 && !mayJoin}>Plan this trip</button>
+              <p className="text-[0.97rem] text-muted">{left === 0 && mayJoin ? <>No trips left today. <SignInLink className="link">Sign up to plan more</SignInLink>, or come back {opensAt(usage!.trip_plan.next_at)}.</> : left === 0 ? `No trips left today. You can plan again ${opensAt(usage!.trip_plan.next_at)}.` : left === undefined ? "" : `${left} ${left === 1 ? "trip" : "trips"} left today.`}</p>
             </div>}
           </fieldset>
         </form>
@@ -111,6 +117,7 @@ export function TripForm({ config, query }: { config: Config; query: Record<stri
           </div>
         </aside>
       )}
+      {stopped && <Limit moment="trips" kept wait={opensAt(usage!.trip_plan.next_at)} next={stopped} close={() => setStopped(null)} />}
     </div>
   );
 }

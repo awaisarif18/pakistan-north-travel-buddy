@@ -121,9 +121,12 @@ class Store:
         speed = {r["action"]: r["seconds"] for r in self._all(
             "SELECT action, round(percentile_cont(0.5) WITHIN GROUP (ORDER BY total_ms)::numeric / 1000, 1)::float AS seconds "
             "FROM requests WHERE counted AND total_ms IS NOT NULL AND created_at > now() - interval '30 days' GROUP BY action")}
+        invites = {}
+        for r in self._all("SELECT moment, step, sum(times)::int AS n FROM invites WHERE day > (now() AT TIME ZONE 'Asia/Karachi')::date - %s GROUP BY moment, step", (days,)):
+            invites.setdefault(r["moment"], {})[r["step"]] = r["n"]
         accounts = self._all('SELECT count(*) AS n FROM auth_users WHERE "emailVerified"')[0]["n"]
         return {"totals": self.totals(), "accounts": accounts, "signups": {"google": methods.get("google", 0), "email": methods.get("email", 0)},
-                "ratings": {"up": ratings.get("up", 0), "down": ratings.get("down", 0)},
+                "invites": invites, "ratings": {"up": ratings.get("up", 0), "down": ratings.get("down", 0)},
                 "typical_seconds": {"questions": speed.get("chat"), "trips": speed.get("trip_plan")}, "days": daily}
 
     def used(self, subject, window_seconds):

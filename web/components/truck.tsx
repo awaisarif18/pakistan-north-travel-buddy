@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { PhotoInfo } from "@/lib/photos";
+import { pictureOf, TruckBody } from "./truck-body";
 
 /** `file` is where the picture is, without "-small" and the ending. A photo of our own has no page or licence to link to. */
 export type Painting = { slug: string; name: string; ask: string; file: string; photo: Pick<PhotoInfo, "width" | "height" | "alt" | "focus" | "artist"> & Partial<Pick<PhotoInfo, "page" | "licence">> };
-const CHAINS = 25, SWEEP = 5200; // How long the headlights look around before they rest on the painting.
+const SWEEP = 5200; // How long the headlights look around before they rest on the painting.
 
 /** The back of a painted truck, at night on the Karakoram Highway. The pointer is your headlights; a round window puts its place in the painting.
  *  components/journey.tsx drives it away. */
@@ -45,26 +46,19 @@ export function Truck({ paintings, urdu, now, onPaint }: { paintings: Painting[]
   }, []);
 
   const painting = paintings[now]!;
-  const src = (p: Painting) => ({ src: `${p.file}.webp`, width: p.photo.width, height: p.photo.height, style: { objectPosition: `50% ${p.photo.focus}%` } });
   return (
     <section ref={scene} className="truck-scene" aria-label="A painted truck on the Karakoram Highway">
       {/* eslint-disable @next/next/no-img-element */}
       <img src="/photos/sost.webp" alt="" className="truck-road" />
-      <div className="truck-drive"><div className="truck">
-        <div className="truck-part truck-chains" aria-hidden>{Array.from({ length: CHAINS }, (_, i) => <i key={i} />)}</div>
-        <div className="truck-part truck-painting bg-night">
-          {was !== null && <img {...src(paintings[was]!)} alt="" className="absolute inset-0 size-full object-cover" />}
-          <img key={painting.slug} {...src(painting)} alt={painting.photo.alt} fetchPriority="high" className={`absolute inset-0 size-full object-cover ${was === null ? "" : "truck-painted"}`} />
-        </div>
-        {paintings.map((p, i) => <img key={p.slug} src={`${p.file}-small.webp`} alt="" className={`truck-part truck-window-${i} object-cover`} />)}
-        <picture><source srcSet="/truck/tall.svg" media="(max-aspect-ratio: 1/1)" /><img src="/truck/wide.svg" alt="" className="absolute inset-0 size-full" /></picture>
-        <p className={`truck-part truck-crown ${urdu}`} lang="ur" dir="rtl" title="Look, but with love">دیکھ مگر پیار سے</p>
-        <div className="truck-part truck-board">
+      <div className="truck-drive">
+        <TruckBody paintings={paintings} urdu={urdu} picture={<>
+          {was !== null && <img {...pictureOf(paintings[was]!)} alt="" className="absolute inset-0 size-full object-cover" />}
+          <img key={painting.slug} {...pictureOf(painting)} alt={painting.photo.alt} fetchPriority="high" className={`absolute inset-0 size-full object-cover ${was === null ? "" : "truck-painted"}`} />
+        </>}>
           <h1>Follow me <span>north</span></h1>
           <p>Ask about roads, seasons, treks and stays in Pakistan’s mountains, or get a trip planned day by day.</p>
-        </div>
-        <p className="truck-part truck-plate" aria-hidden>K2 · 8611</p>
-      </div></div>
+        </TruckBody>
+      </div>
       <div className="truck-night" /><div className="truck-beam" />
       <div className="truck truck-hands">
         {paintings.map((p, i) => <button key={p.slug} type="button" aria-label={`Paint ${p.name} on the truck`} aria-pressed={i === now} title={p.name} onClick={() => { if (i === now) return; setWas(now); onPaint(i); }} className={`truck-part truck-window-${i} rounded-full hover:ring-4 hover:ring-white aria-pressed:ring-4 aria-pressed:ring-glow`} />)}

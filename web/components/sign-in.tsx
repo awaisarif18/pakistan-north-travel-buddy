@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { landing, type Moment } from "@/lib/invite";
 import { DeleteButton, Notice } from "./ui";
 
 export const post = (path: string, body: object = {}) =>
@@ -12,11 +13,12 @@ export async function signOut() {
   return !!response?.ok;
 }
 
-export function SignIn({ next, label = "Continue with Google", wide = false }: { next: string; label?: string; wide?: boolean }) {
+/** Google signs in and signs up with the same button. Someone new is met by the truck. */
+export function SignIn({ next, from, label = "Continue with Google", wide = false }: { next: string; from?: Moment; label?: string; wide?: boolean }) {
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
   const start = async () => {
     setState("busy");
-    const response = await post("sign-in/social", { provider: "google", callbackURL: `/welcome?next=${encodeURIComponent(next)}`, errorCallbackURL: window.location.pathname === "/signup" ? "/signup" : "/signin" }).catch(() => null);
+    const response = await post("sign-in/social", { provider: "google", callbackURL: landing(next), newUserCallbackURL: landing(next, { fresh: true, from }), errorCallbackURL: window.location.pathname === "/signup" ? "/signup" : "/signin" }).catch(() => null);
     const url = response?.ok ? (await response.json()).url : null;
     if (url) window.location.assign(url);
     else setState("failed");

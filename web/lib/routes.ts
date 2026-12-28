@@ -24,4 +24,4 @@ export function clientAddress(forwarded: string | null): string | null {
 }
 
 /** Where to go after signing in: only a page of this site. */
-export const safeNext = (next: string | null | undefined) => (next && /^\/(?![/\\])[^\s\\]*$/.test(next) && next.length < 300 ? next : "/ask");
+export const safeNext = (next: string | null | undefined) => (next && /^\/(?![/\\])[^\s\\]*$/.test(next) && next.length < 600 ? next : "/ask");

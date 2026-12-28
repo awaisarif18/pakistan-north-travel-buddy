@@ -81,7 +81,7 @@ test("the visitor's address is the one our web server saw", () => {
 
 test("signing in only ever returns to this site", () => {
   for (const ok of ["/ask", "/trips?days=4&to=Naran", "/trips/7f7d"]) assert.equal(safeNext(ok), ok);
-  for (const bad of [undefined, null, "", "ask", "//evil.test", "/\\evil.test", "https://evil.test", "/a b", "/a\nSet-Cookie:x", `/${"a".repeat(400)}`]) assert.equal(safeNext(bad), "/ask");
+  for (const bad of [undefined, null, "", "ask", "//evil.test", "/\\evil.test", "https://evil.test", "/a b", "/a\nSet-Cookie:x", `/${"a".repeat(700)}`]) assert.equal(safeNext(bad), "/ask");
 });
 
 test("seasons in words become months", () => {

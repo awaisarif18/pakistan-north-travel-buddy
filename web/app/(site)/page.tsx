@@ -1,26 +1,13 @@
 import Link from "next/link";
-import localFont from "next/font/local";
+import { nastaliq } from "@/app/fonts/nastaliq";
 import { Example } from "@/components/example";
 import { Journey, type Camp } from "@/components/journey";
-import type { Painting } from "@/components/truck";
+import { paintings } from "@/lib/paintings";
 import { photosOf } from "@/lib/photos";
 import { findPlace } from "@/lib/places";
 import { monthsIn } from "@/lib/season";
 import type { Wish, Wishes } from "@/lib/wishes";
 import road from "@/content/road.json";
-
-// Noto Nastaliq Urdu (SIL Open Font License), cut down to the letters painted on the truck.
-const nastaliq = localFont({ src: "../fonts/nastaliq-truck.woff2", weight: "700", display: "block" });
-
-// The owner's own photo comes first; it is on the truck only.
-const RATTI_GALI: Painting = {
-  slug: "ratti-gali-lake", name: "Ratti Gali Lake", ask: "How do I get to Ratti Gali Lake?", file: "/truck/ratti-gali",
-  photo: { width: 1600, height: 901, focus: 62, artist: "Awais Arif", alt: "Ratti Gali Lake under low cloud, its cliffs and snow mirrored in the water" },
-};
-const PAINTINGS: [slug: string, ask: string][] = [
-  ["mahodand-lake", "How do I get to Mahodand Lake?"], ["attabad-lake", "What is there to do at Attabad Lake?"], ["fairy-meadows", "How hard is the walk to Fairy Meadows?"],
-  ["passu", "Where can I stay in Passu?"], ["deosai", "Do I need a jeep for Deosai?"],
-];
 
 const onRoad = (town: string) => road.towns.find((t) => t.name === town)!.height;
 const heightOf = (slug: string) => findPlace(slug)!.height!;
@@ -73,7 +60,6 @@ const WISHES: Record<string, [slug: string, days: number, words: string, name?: 
 };
 
 export default function Page() {
-  const paintings = [RATTI_GALI, ...PAINTINGS.map(([slug, ask]): Painting => { const photo = photosOf(slug)[0]!; return { slug, ask, name: findPlace(slug)!.name, file: `/photos/${photo.file}`, photo }; })];
   const camps: Camp[] = CAMPS.map(([slug, which, name, m, words, ask]) => ({ name, m, words, ask, href: findPlace(slug) ? `/places/${slug}` : null, photo: photosOf(slug)[which]! }));
   const wish = ([slug, days, words, name, from = slug]: (typeof WISHES)[string][number]): Wish => {
     const place = findPlace(slug)!, photo = photosOf(from)[0], months = monthsIn(place.season);

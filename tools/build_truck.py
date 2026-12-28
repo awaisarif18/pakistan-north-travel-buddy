@@ -2,7 +2,7 @@
 
     python tools/build_truck.py
 
-Writes web/public/truck/{wide,tall,frame,tape}.svg and web/app/truck.css, which holds where each window, sign and the bumper is.
+Writes web/public/truck/{wide,tall,frame,tape,board}.svg and web/app/truck.css, which holds where each window, sign and the bumper is.
 """
 from math import cos, pi, sin
 from pathlib import Path
@@ -167,21 +167,36 @@ def tall():
     return width, height, out, places
 
 
+def board():
+    """The name board by itself, for narrow places: the top of the sign-up page on a phone, and the invitations."""
+    width, height = 400, 92
+    out = box(0, 0, width, height, BLUE) + tape("gem", 0, 0, width, 13, [NIGHT, YELLOW, RED, GREEN, WHITE]) + tape("tooth", 0, height - 9, width, 9, [YELLOW, RED])
+    out += sign(62, 20, 276, 56)
+    for x in (31, 369):
+        out += flower(x, 48, 24, [PINK, YELLOW, ORANGE])
+    return width, height, out
+
+
 def main():
     (WEB / "public/truck").mkdir(parents=True, exist_ok=True)
     rules = ["/* Written by tools/build_truck.py: where each window, sign and the bumper is on the drawn truck. */"]
     for name, (width, height, art, places) in (("wide", wide()), ("tall", tall())):
         (WEB / f"public/truck/{name}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}">{art}</svg>\n', encoding="utf-8")
         x, y, w, h = places["plate"]
-        block = [f".journey {{ --truck: {width / height:.4f}; --plate-top: {y / height:.4f}; --plate-width: {w / width:.4f}; --plate-height: {h / height:.4f}; }}"]
+        scope = ".journey, .aboard"
+        block = [f"{scope} {{ --truck: {width / height:.4f}; --plate-top: {y / height:.4f}; --plate-width: {w / width:.4f}; --plate-height: {h / height:.4f}; }}"]
         block += [f".truck-{key} {{ left: {x / width:.3%}; top: {y / height:.3%}; width: {w / width:.3%}; height: {h / height:.3%}; }}" for key, (x, y, w, h) in places.items()]
         rules += block if name == "wide" else ["@media (max-aspect-ratio: 1/1) {", *("  " + line for line in block), "  .truck-window-5 { display: none; }", "}"]
+        if name == "tall":  # The tall truck wherever it is asked for, whatever the shape of the screen.
+            rules += [".truck-tall" + line.removeprefix(scope) if line.startswith(scope) else f".truck-tall {line}" for line in block] + [".truck-tall .truck-window-5 { display: none; }"]
         print(name, (WEB / f"public/truck/{name}.svg").stat().st_size // 1024, "KB")
     (WEB / "app/truck.css").write_text("\n".join(rules) + "\n", encoding="utf-8")
     art, _ = painting(18, 0, 604, 362, 20, 9)  # The same painted frame by itself, for the trip's picture to land in.
     art += tape("leaf", 0, 0, 18, 380, [WHITE, GREEN, ORANGE, PINK]) + tape("leaf", 622, 0, 18, 380, [WHITE, GREEN, ORANGE, PINK]) + tape("arrow", 18, 362, 604, 18, [NIGHT, YELLOW, WHITE])
     (WEB / "public/truck/frame.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" preserveAspectRatio="none">{art}</svg>\n', encoding="utf-8")
     (WEB / "public/truck/tape.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 14" width="64" height="14">{tape("gem", 0, 0, 64, 14, [NIGHT, YELLOW, RED, GREEN, WHITE])}</svg>\n', encoding="utf-8")
+    width, height, art = board()
+    (WEB / "public/truck/board.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}">{art}</svg>\n', encoding="utf-8")
 
 
 if __name__ == "__main__":

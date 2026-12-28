@@ -1,14 +1,17 @@
 import { notFound } from "next/navigation";
 import { Daily, type Day } from "@/components/daily";
 import { load } from "@/lib/api";
+import type { Moment } from "@/lib/invite";
 import { getViewer } from "@/lib/auth";
 import { isOwner } from "@/lib/owner";
 
 export const metadata = { title: "Numbers", robots: { index: false } };
 type Numbers = {
   totals: { questions: number; trips: number }; accounts: number; signups: { google: number; email: number }; ratings: { up: number; down: number };
-  typical_seconds: { questions: number | null; trips: number | null }; ai_calls_today: { used: number; limit: number }; days: Day[];
+  typical_seconds: { questions: number | null; trips: number | null }; invites: Partial<Record<Moment, { shown?: number; clicked?: number; joined?: number }>>; ai_calls_today: { used: number; limit: number }; days: Day[];
 };
+
+const INVITES: [Moment, string][] = [["answer", "After an answer"], ["trip", "After a trip"], ["start", "Back on a starting page"], ["questions", "Out of free questions"], ["trips", "Out of free trips"]];
 
 /** For the owner only; to anyone else this address does not exist. */
 export default async function Page() {
@@ -30,6 +33,14 @@ export default async function Page() {
         {tiles.map(([label, value, note]) => <div key={label} className="border-t-2 border-ink pt-3"><dt className="font-semibold text-muted">{label}</dt><dd><span className="mt-1 block text-[2.1rem] font-extrabold leading-tight tracking-tight">{typeof value === "number" ? value.toLocaleString("en") : value}</span><span className="block text-[0.95rem] text-muted">{note}</span></dd></div>)}
       </dl>
       <div className="mt-12 grid gap-5 lg:grid-cols-3"><Daily title="Sign-ups" days={n.days} of="signups" /><Daily title="Questions" days={n.days} of="questions" /><Daily title="Trips" days={n.days} of="trips" /></div>
+      <section className="mt-12 max-w-[44rem]">
+        <h2 className="text-lg font-bold">Pop-ups that ask people to join</h2>
+        <p className="text-muted">The last 30 days. “Joined” counts new accounts that came from that pop-up.</p>
+        <table className="mt-3 w-full text-right tabular-nums">
+          <thead><tr className="border-b-2 border-ink">{["When", "Shown", "Clicked", "Joined"].map((h, i) => <th key={h} scope="col" className={`py-2 font-bold ${i ? "" : "text-left"}`}>{h}</th>)}</tr></thead>
+          <tbody>{INVITES.map(([moment, when]) => <tr key={moment} className="border-b border-line"><th scope="row" className="py-1.5 text-left font-medium">{when}</th>{(["shown", "clicked", "joined"] as const).map((step) => { const v = n.invites[moment]?.[step] ?? 0; return <td key={step} className={v ? "" : "text-muted"}>{v}</td>; })}</tr>)}</tbody>
+        </table>
+      </section>
       <details className="mt-8">
         <summary className="link w-fit">Every day as a table</summary>
         <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[40rem] text-right tabular-nums">

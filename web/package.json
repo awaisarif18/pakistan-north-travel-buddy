@@ -12,7 +12,8 @@
     "test": "node --test \"lib/*.test.ts\"",
     "test:accounts": "node test/accounts.mjs",
     "test:site": "node test/site.mjs",
-    "test:phone": "node test/phone.mjs"
+    "test:phone": "node test/phone.mjs",
+    "test:invites": "node test/invites.mjs"
   },
   "dependencies": {
     "better-auth": "^1.7.32",

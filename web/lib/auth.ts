@@ -4,7 +4,7 @@ import { betterAuth } from "better-auth";
 import { createAuthMiddleware } from "better-auth/api";
 import { headers } from "next/headers";
 import { cache } from "react";
-import { Pool } from "pg";
+import { countSignUp, pool as db } from "./db";
 import { canMail, mail } from "./mail";
 import { apiRequest } from "./upstream";
 
@@ -12,14 +12,9 @@ const { DATABASE_URL, BETTER_AUTH_SECRET, BETTER_AUTH_URL, GOOGLE_CLIENT_ID, GOO
 
 function create() {
   const noTokens = async (account: object) => ({ data: { ...account, accessToken: null, refreshToken: null, idToken: null } });
-  const pool = new Pool({ connectionString: DATABASE_URL, max: 4 });
+  const pool = db!;
   /** A registration nobody confirmed has never been signed in to, so nothing is lost with it. It must not stand in the owner's way. */
   const dropUnconfirmed = (email: string) => pool.query(`DELETE FROM auth_users WHERE NOT "emailVerified" AND (email = $1 OR "createdAt" < now() - interval '7 days')`, [email.toLowerCase()]);
-  /** One more confirmed sign-up today, for the owner's numbers: a count, not who. Never a reason for a sign-up to fail. */
-  const countSignUp = async (method: "google" | "email") => {
-    await pool.query(`INSERT INTO signups (day, method, people) VALUES ((now() AT TIME ZONE 'Asia/Karachi')::date, $1, 1)
-      ON CONFLICT (day, method) DO UPDATE SET people = signups.people + 1`, [method]).catch((error) => console.error("A sign-up was not counted:", error.message));
-  };
   return betterAuth({
     appName: "North Tours",
     baseURL: BETTER_AUTH_URL,

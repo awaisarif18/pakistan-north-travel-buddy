@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "./sign-in";
-import { Welcome } from "./welcome";
+import { BackAgain } from "./invite";
 
 export type Visitor = { name: string | null; canSignIn: boolean };
 const PAGES = /^\/(?:sign(?:in|up)|forgot|reset)/;
@@ -35,7 +35,7 @@ export function AccountMenu({ known, compact = false }: { known?: Visitor; compa
       <Link href={`/signin${next}`} className={`whitespace-nowrap rounded-lg px-2.5 py-2 font-semibold leading-none hover:bg-white/15 max-sm:hidden sm:ml-1 sm:px-3.5`}>Sign in</Link>
       <Link href={`/signup${next}`} className={`ml-1 whitespace-nowrap rounded-lg bg-glow px-3 py-2.5 font-bold leading-none text-night-deep hover:bg-[#ffb184] sm:px-4 ${compact ? "max-sm:hidden" : ""}`}>Sign up</Link>
       {compact && <Link href={`/signup${next}`} aria-label="Sign in or sign up" className="ml-1.5 grid size-9 shrink-0 place-items-center rounded-full bg-glow text-night-deep sm:hidden"><svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4.500 20.500c1-4 4-6 7.500-6s6.500 2 7.500 6" /></svg></Link>}
-      <Welcome />
+      <BackAgain />
     </>
   );
 }

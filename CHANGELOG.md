@@ -7,7 +7,11 @@
   you all the way and glides into the Ask page. It replaces the mountain with the movable sun, the highway carousel, the region cards
   and the month picker.
 - Fix place pages and the header being wider than a phone, and make the landing page scroll smoothly on phones.
-- The invitation to join now waits until someone has had an answer or a trip.
+- Ask guests to join when it helps them: a card after they have read an answer or trip, and a box when the day's free questions
+  or trips are used up. A question that met the limit is asked for them once they have joined.
+- New sign-up and sign-in pages: the name someone types is painted on the truck, which drives off with it when they join. Google
+  comes first, the email form opens on request, and the page says what they are joining for.
+- The numbers page shows how often each invitation was shown, clicked and led to an account.
 - Bring back the public count of questions answered and trips planned, carrying on from the old app, and count sign-ups on a
   numbers page only the owner can open.
 - Limits now count a rolling day: 3 questions and 1 trip for guests, 10 and 3 with an account. Someone who runs out is told

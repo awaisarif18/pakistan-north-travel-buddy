@@ -39,12 +39,12 @@ class Browser {
   }
   get guest() { return this.cookies.get("north_guest"); }
   async start(next = "/ask") {
-    const response = await this.go("/api/auth/sign-in/social", { method: "POST", body: { provider: "google", callbackURL: `/welcome?next=${encodeURIComponent(next)}`, errorCallbackURL: "/signin" } });
+    const response = await this.go("/api/auth/sign-in/social", { method: "POST", body: { provider: "google", callbackURL: `/welcome?next=${encodeURIComponent(next)}`, newUserCallbackURL: `/welcome?new=1&next=${encodeURIComponent(next)}`, errorCallbackURL: "/signin" } });
     assert.equal(response.status, 200, await response.clone().text());
     return new URL((await response.json()).url);
   }
   post(path, body) { return this.go(`/api/auth/${path}`, { method: "POST", body }); }
-  signUp({ email, name }, password = PASSWORD, next = "/ask") { return this.post("sign-up/email", { name, email, password, callbackURL: `/welcome?next=${encodeURIComponent(next)}` }); }
+  signUp({ email, name }, password = PASSWORD, next = "/ask") { return this.post("sign-up/email", { name, email, password, callbackURL: `/welcome?new=1&next=${encodeURIComponent(next)}` }); }
   enter({ email }, password = PASSWORD) { return this.post("sign-in/email", { email, password, callbackURL: "/welcome" }); }
   async who() { return (await (await this.go("/api/viewer")).json()).name; }
   async signIn(person, next) {
@@ -77,14 +77,17 @@ const checks = {
     assert.match(await (await browser.go("/ask")).text(), /You’re a guest/);
     assert.equal((await browser.go("/account")).headers.get("location"), "/signin?next=/account");
     const welcome = await browser.signIn(anna, "/trips?days=4");
-    assert.deepEqual([welcome.status, welcome.headers.get("location")], [303, "/trips?days=4"]);
+    assert.deepEqual([welcome.status, welcome.headers.get("location")], [303, "/aboard?next=%2Ftrips%3Fdays%3D4"]); // Someone new rides along once.
+    assert.ok((await (await browser.go(welcome.headers.get("location"))).text()).includes("Welcome, Anna"));
+    assert.equal((await new Browser().go(welcome.headers.get("location"))).headers.get("location"), "/trips?days=4"); // Nobody without an account does.
     assert.deepEqual(await titles(browser), [saved]);
     assert.equal(await count("conversations", "subject = $1", `guest:${guest}`), 0);
     assert.equal((await (await browser.go("/api/usage")).json()).chat.limit, 10);
     const page = await (await browser.go("/account")).text();
     assert.ok(page.includes(anna.email) && page.includes("Anna"));
     // Another browser, same person: same things. Someone else: nothing.
-    const phone = new Browser(); await phone.go("/ask"); await phone.signIn(anna);
+    const phone = new Browser(); await phone.go("/ask");
+    assert.equal((await phone.signIn(anna, "/trips")).headers.get("location"), "/trips"); // Coming back goes straight there.
     assert.deepEqual(await titles(phone), [saved]);
     const stranger = new Browser(); await stranger.go("/ask"); await stranger.signIn(person("Ben"));
     assert.deepEqual(await titles(stranger), []);
@@ -122,7 +125,7 @@ const checks = {
     const confirmed = await browser.go(linkIn(first));
     assert.equal(confirmed.status, 302);
     const welcome = await browser.go(confirmed.headers.get("location"));
-    assert.deepEqual([welcome.headers.get("location"), await browser.who(), await titles(browser)], ["/trips?days=4", "Hina", [saved]]);
+    assert.deepEqual([welcome.headers.get("location"), await browser.who(), await titles(browser)], ["/aboard?next=%2Ftrips%3Fdays%3D4", "Hina", [saved]]);
     const phone = new Browser(); await phone.go("/ask");
     assert.deepEqual([(await phone.enter(hina, "wrong password")).status, await phone.who()], [401, null]);
     assert.deepEqual([(await phone.enter({ email: hina.email.toUpperCase() })).status, await phone.who()], [200, "Hina"]);

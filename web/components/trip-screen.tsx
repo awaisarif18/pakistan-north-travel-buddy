@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { commas } from "@/lib/text";
 import type { Preferences, Trip } from "@/lib/types";
 import { CitedText, Sources } from "./cited-text";
+import { AfterReading } from "./invite";
 import { LiveDetails, MapView } from "./live-panel";
 import { Profile } from "./profile";
 import { remove, useSaved } from "./saved";
@@ -39,7 +40,7 @@ function Checklist({ trip }: { trip: Trip }) {
 }
 
 export function TripScreen({ trip }: { trip: Trip }) {
-  const wide = useWide(), router = useRouter(), { reload } = useSaved();
+  const wide = useWide(), router = useRouter(), { reload, viewer, canSignIn } = useSaved(), end = useRef<HTMLDivElement>(null);
   const [problem, setProblem] = useState(false);
   const { preferences: p, live } = trip, sources = `s-${trip.id}`;
   const cited = (text: string) => <CitedText text={text} citations={trip.citations} sourcesId={sources} />;
@@ -129,7 +130,7 @@ export function TripScreen({ trip }: { trip: Trip }) {
           </div>
           {problem && <div className="mt-3"><Notice tone="error">It could not be deleted. Please try again.</Notice></div>}
         </section>
-        <div className="space-y-4">
+        <div ref={end} className="space-y-4">
           <Sources id={sources} citations={trip.citations} passages={trip.passages} />
           {trip.notes.map((n) => <p key={n} className="text-[0.95rem] text-muted">{n}</p>)}
         </div>
@@ -143,6 +144,7 @@ export function TripScreen({ trip }: { trip: Trip }) {
         </aside>
       )}
     </div>
+    {canSignIn && !viewer && <AfterReading moment="trip" ready end={end} board={p.destination} next={`/trips/${trip.id}`} />}
     </>
   );
 }

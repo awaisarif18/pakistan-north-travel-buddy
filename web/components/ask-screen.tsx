@@ -6,8 +6,10 @@ import type { Config, Turn } from "@/lib/types";
 import { CitedText, Sources } from "./cited-text";
 import { Feedback } from "./feedback";
 import { HANDOFF, markUsed } from "@/lib/handoff";
+import { keepQuestion, takeQuestion } from "@/lib/invite";
 import { lookUp } from "@/lib/lookup";
 import { opensAt } from "@/lib/text";
+import { AfterReading, Limit } from "./invite";
 import { LiveDetails, MapView } from "./live-panel";
 import { PlaceBanner } from "./place-banner";
 import { remove, useSaved } from "./saved";
@@ -29,7 +31,9 @@ export function AskScreen({ config, initial = EMPTY }: { config: Config; initial
   const [problem, setProblem] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [shown, setShown] = useState<string | null>(null); // The answer whose map is open; the latest one by default.
-  const latest = useRef<HTMLDivElement>(null);
+  const latest = useRef<HTMLDivElement>(null), end = useRef<HTMLDivElement>(null);
+  const [stopped, setStopped] = useState<string | null>(null); // A question that met the daily limit.
+  const left = usage?.chat.remaining, mayJoin = canSignIn && !viewer, next = `/ask${conversation.id ? `/${conversation.id}` : ""}`;
   const { id, turns } = conversation;
 
   // The first answer gives this page its own address without a reload, so the address decides what is open:
@@ -56,6 +60,7 @@ export function AskScreen({ config, initial = EMPTY }: { config: Config; initial
   const send = useCallback(async (text: string) => {
     const question = text.trim();
     if (!question || pending) return;
+    if (left === 0 && mayJoin) { setDraft(question); keepQuestion(question); return setStopped(question); }
     setProblem(null);
     setPending({ question, step: "Sending your question…" });
     requestAnimationFrame(() => latest.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
@@ -79,22 +84,27 @@ export function AskScreen({ config, initial = EMPTY }: { config: Config; initial
       setPending(null);
       reload();
     }
-  }, [pending, reload]);
+  }, [pending, reload, left, mayJoin]);
 
   // A question typed on another page arrives in this tab's storage and is asked once.
   const arrived = useRef(false);
   useEffect(() => {
     if (arrived.current) return;
     arrived.current = true;
+    if (new URLSearchParams(window.location.search).has("go")) { // Back from joining, with the question that had to wait.
+      window.history.replaceState(null, "", window.location.pathname);
+      const kept = takeQuestion();
+      if (kept) return viewer ? void send(kept) : setDraft(kept);
+    }
     let question: string | null = null;
     try { question = sessionStorage.getItem(HANDOFF); sessionStorage.removeItem(HANDOFF); } catch { /* No storage: the address carries it. */ }
     if (question && !wanted) void send(question);
     else { const typed = new URLSearchParams(window.location.search).get("q"); if (typed) setDraft(typed.slice(0, config.max_question_chars)); }
-  }, [send, wanted, config.max_question_chars]);
+  }, [send, wanted, viewer, config.max_question_chars]);
 
   const withMap = turns.filter((t) => t.live);
   const active = withMap.find((t) => t.id === shown) ?? withMap.at(-1) ?? null;
-  const left = usage?.chat.remaining, fresh = !turns.length && !pending && !wanted;
+  const fresh = !turns.length && !pending && !wanted;
 
   const composer = (
     <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); send(draft); }}>
@@ -117,6 +127,7 @@ export function AskScreen({ config, initial = EMPTY }: { config: Config; initial
     </form>
   );
 
+  const limit = stopped !== null && <Limit moment="questions" kept={stopped} wait={opensAt(usage!.chat.next_at)} next={`${next}?go=1`} close={() => setStopped(null)} />;
   if (fresh)
     return (
       <div data-sky className="relative isolate min-h-dvh overflow-hidden bg-[#fbcb98]">
@@ -138,6 +149,7 @@ export function AskScreen({ config, initial = EMPTY }: { config: Config; initial
             </ul>
           </div>
         </div>
+        {limit}
       </div>
     );
 
@@ -175,6 +187,7 @@ export function AskScreen({ config, initial = EMPTY }: { config: Config; initial
                   </ul>
                 </div>
               )}
+              {i === turns.length - 1 && <div ref={end} />}
             </article>
           ))}
           {pending && (
@@ -195,6 +208,7 @@ export function AskScreen({ config, initial = EMPTY }: { config: Config; initial
           </div>
         </aside>
       )}
+      {limit || (mayJoin && <AfterReading key={id} moment="answer" ready={!!turns.length && !pending && !draft} end={end} board="Follow me north" next={next} out={left === 0 ? opensAt(usage!.chat.next_at) : null} />)}
     </div>
   );
 }

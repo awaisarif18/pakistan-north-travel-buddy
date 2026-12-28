@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { landing, type Moment } from "@/lib/invite";
 import { post } from "./sign-in";
 import { Notice } from "./ui";
 
@@ -20,9 +21,9 @@ function Password({ label, fresh }: { label: string; fresh: boolean }) {
 }
 
 /** Sign up or sign in with an email address. The answer never says whether an address has an account. */
-export function EmailForm({ mode, next }: { mode: "up" | "in"; next: string }) {
+export function EmailForm({ mode, next, from, onName }: { mode: "up" | "in"; next: string; from?: Moment; onName?: (name: string, writing: boolean) => void }) {
   const [busy, setBusy] = useState(false), [problem, setProblem] = useState<string | null>(null), [waiting, setWaiting] = useState<string | null>(null);
-  const up = mode === "up", callbackURL = `/welcome?next=${encodeURIComponent(next)}`;
+  const up = mode === "up", callbackURL = landing(next, { fresh: up, from });
   const submit = async (form: FormData) => {
     const email = String(form.get("email")).trim(), password = String(form.get("password"));
     setBusy(true); setProblem(null);
@@ -35,8 +36,8 @@ export function EmailForm({ mode, next }: { mode: "up" | "in"; next: string }) {
   };
   if (waiting) return <CheckMail email={waiting} callbackURL={callbackURL} back={() => setWaiting(null)} />;
   return (
-    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void submit(new FormData(e.currentTarget)); }}>
-      {up && <Field label="Your name" name="name" autoComplete="name" maxLength={60} />}
+    <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void submit(new FormData(e.currentTarget)); }}>
+      {up && <Field label="Your name" name="name" autoComplete="name" maxLength={60} autoFocus onChange={(e) => onName?.(e.currentTarget.value, true)} onFocus={(e) => onName?.(e.currentTarget.value, true)} onBlur={(e) => onName?.(e.currentTarget.value, false)} />}
       <Field label="Email" name="email" type="email" autoComplete="email" maxLength={200} />
       <Password label="Password" fresh={up} />
       {problem && <Notice tone="error">{problem}</Notice>}

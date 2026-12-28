@@ -11,7 +11,7 @@ export default function Page() {
       <p className="text-muted">Last changed 28 December 2026.</p>
       <p>We keep what the site needs to work and nothing for advertising. There are no advertising or analytics trackers.</p>
       <H>If you use the site as a guest</H>
-      <p>When you open Ask or Plan a trip, your browser gets a cookie with a random number. Your questions, answers and trips are saved under that number so you can come back to them. The cookie lasts 180 days. Reading the home page and place pages sets no cookie. If you close the invitation to join, your browser remembers that so it doesn’t ask again for a month.</p>
+      <p>When you open Ask or Plan a trip, your browser gets a cookie with a random number. Your questions, answers and trips are saved under that number so you can come back to them. The cookie lasts 180 days. Reading the home page and place pages sets no cookie. When an invitation to join is shown, your browser remembers it so it doesn’t ask again for a while. If you join to ask one more question, your browser keeps that question for up to a day until you’re back.</p>
       <p>To stop one person using up everyone’s share, we count requests from each internet address. We store a scrambled form of the address, not the address itself, and clear it after about a day.</p>
       <H>If you create an account</H>
       <p>We keep your name and email address, so your saved items follow you to other devices. With Google, we also keep your Google account number; we don’t keep your photo, and we never see your Google password, mail or contacts. With a password, we keep only a scrambled form that can’t be turned back into it. A cookie keeps you signed in for up to 30 days.</p>
@@ -25,7 +25,7 @@ export default function Page() {
       <H>Making the guide better</H>
       <p>We may read saved questions, answers and trips to find mistakes and gaps, and to test improvements. When we do, we look at them without names or email addresses. Deleting something removes it from this too.</p>
       <H>Deleting it</H>
-      <p>You can delete any question or trip where you read it. If you have an account, <Link href="/account" className="link">your account page</Link> deletes your name, email, questions and trips together. We keep a count of requests and of sign-ups without whose they were.</p>
+      <p>You can delete any question or trip where you read it. If you have an account, <Link href="/account" className="link">your account page</Link> deletes your name, email, questions and trips together. We keep a count of requests, of sign-ups and of how often an invitation to join was shown or used, without whose they were.</p>
       <p>The site and its database run on our server at Oracle Cloud. We back up the database every night and keep each backup for about two weeks, so something you delete is gone from the backups after that.</p>
     </div>
   );

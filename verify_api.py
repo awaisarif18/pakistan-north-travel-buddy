@@ -266,6 +266,9 @@ def numbers(url):
         assert page["totals"] == now and len(page["days"]) == 30 and page["ai_calls_today"]["limit"] == 1000
         assert page["days"][-1]["questions"] == day["questions"] + 1 and page["days"][-1]["people"] == day["people"] + 1
         assert "-of-numbers" not in json.dumps(page)
+        with psycopg.connect(url) as db:  # The website writes these; the last 30 days are added up.
+            db.execute("INSERT INTO invites VALUES (now()::date - 2, 'trip', 'shown', 4), (now()::date - 3, 'trip', 'shown', 1), (now()::date - 2, 'trip', 'joined', 2), (now()::date - 40, 'trip', 'shown', 9)")
+        assert client.get("/v1/numbers", headers=ben).json()["invites"] == {"trip": {"shown": 5, "joined": 2}}
 
 
 def concurrency(url):

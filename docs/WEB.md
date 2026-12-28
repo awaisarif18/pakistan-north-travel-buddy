@@ -44,9 +44,10 @@ The API creates the account tables when it starts, so start it before the site.
 | `/privacy` | What is kept, who processes it, how to delete it |
 | `/ask`, `/ask/<id>` | Ask a question; a saved conversation |
 | `/trips`, `/trips/<id>` | Plan a trip; a saved trip |
-| `/signup`, `/signin` | Join or come back, both with Google. The daily numbers they promise are in `lib/allowance.ts` |
+| `/signup`, `/signin` | Join or come back, with Google or an email address. The name someone types is painted on the truck beside the form. The daily numbers they promise are in `lib/allowance.ts` |
 | `/welcome` | Brief stop after signing in that moves guest items into the account |
-| `/numbers` | Sign-ups, questions, trips and people per day, for the addresses in `OWNER_EMAILS` only; 404 to anyone else |
+| `/aboard` | Once, for a new account: the truck with their name drives off to the page they came from. About four seconds, with Skip |
+| `/numbers` | Sign-ups, questions, trips and people per day, and how well each invitation to join works, for the addresses in `OWNER_EMAILS` only; 404 to anyone else |
 | `/account` | Name, email, what is left this hour, sign out, delete |
 
 `app/(site)` holds the public pages. They are built ahead, set no cookies and keep working when the API is down.
@@ -99,8 +100,13 @@ keeps its drawn view.
 - **Counting.** The landing page shows usable answers and plans since the old app (`/api/stats`; its last totals are in
   `api/store.py`). Confirmed sign-ups are counted per day in `signups`, without who, so deleting an account changes nothing.
 - **Who is here.** `components/account-menu.tsx` sits in every header with Sign out, or Sign in and Sign up. Pages built
-  ahead ask `/api/viewer`, which answers with a name and nothing else. `components/welcome.tsx` invites a guest to join, but only after
-  a first answer or trip in that browser, and never over the answer.
+  ahead ask `/api/viewer`, which answers with a name and nothing else.
+- **Invitations to join** (`components/invite.tsx`, `lib/invite.ts`). A card opens once the end of an answer or trip has been
+  reached (at least 8 seconds in) or after 20 seconds, and not again for 7 days. Someone who left sooner sees it back on a
+  starting page. When the day's free questions or trips are used up a box opens instead: always when they try one more, and
+  by itself at most once a day. The question that had to wait stays in the browser for a day and is asked once after joining
+  (`?go=1`); a trip form comes back filled in. Each invitation counts how often it was shown, clicked and led to an account in
+  `invites`, without who. `npm run test:invites` walks through all of it in a real browser without calling the AI.
 - **Accounts.** `lib/auth.ts` sets up Better Auth with Google. It stores a name, an email address and the Google account
   number, and drops Google's tokens, the photo, and the address and browser of each session. Sessions last 30 days.
 - **The visitor's address** comes from the last `X-Forwarded-For` entry, so the site must sit behind our own web server.
