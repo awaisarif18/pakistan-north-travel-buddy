@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.7.0 - Moved to north.awaisarif.tech
+
+- The Streamlit address now shows one page that leads to the new website. Set `OLD_APP=1` to run the old app.
+
 ## v1.6.3 - Motorbike plans no longer come back empty
 
 - One sentence about the guide's motorway, or even "motorway-grade road", removed a whole motorbike plan. With a checked
