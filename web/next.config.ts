@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   output: "standalone",
+  // Fixed when the site is built, so pages drawn on request agree with the ones built ahead.
+  env: { SITE_URL: process.env.SITE_URL ?? "http://localhost:3100", SITE_LIVE: process.env.SITE_LIVE ?? "no" },
   poweredByHeader: false,
   turbopack: { root: path.resolve(".") },
   async headers() {
