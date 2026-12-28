@@ -30,7 +30,7 @@ try {
     if (html.length > heaviest[0]) heaviest = [html.length, path];
   };
   for (let i = 0; i < pages.length; i += 12) await Promise.all(pages.slice(i, i + 12).map(visit));
-  const signedOut = /^\/(?:ask|trips|account)(?:$|\?)/; // These need the API; the sign-in tests and the browser cover them.
+  const signedOut = /^\/(?:ask|trips|account|signin|signup)(?:$|\?)/; // These need the API; the sign-in tests and the browser cover them.
   await Promise.all([...links].filter((l) => !signedOut.test(l)).map(async (link) => {
     const [path, id] = link.split("#"), response = await fetch(SITE + path);
     if (response.status !== 200) problems.push(`link ${link} answers ${response.status}`);

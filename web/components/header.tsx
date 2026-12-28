@@ -10,12 +10,12 @@ export function Header({ children }: { children?: React.ReactNode }) {
   const path = usePathname();
   const tab = (href: string, label: string, short = label) => {
     const on = path.startsWith(href);
-    return <Link href={href} aria-current={on ? "page" : undefined} className={`whitespace-nowrap rounded-lg px-2.5 py-2 font-semibold leading-none hover:bg-white/15 sm:px-3.5 ${on ? "underline decoration-glow decoration-[3px] underline-offset-[0.45em]" : ""}`}>{short === label ? label : <><span className="max-sm:hidden">{label}</span><span className="sm:hidden">{short}</span></>}</Link>;
+    return <Link href={href} aria-current={on ? "page" : undefined} className={`whitespace-nowrap rounded-lg px-2 py-2 font-semibold leading-none hover:bg-white/15 sm:px-3.5 ${on ? "underline decoration-glow decoration-[3px] underline-offset-[0.45em]" : ""}`}>{short === label ? label : <><span className="max-sm:hidden">{label}</span><span className="sm:hidden">{short}</span></>}</Link>;
   };
   return (
     <header className="site-header">
       <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-0.5 px-3 sm:gap-1 sm:px-6">
-        <Link href="/" className="mr-auto flex items-center gap-2.5 rounded-lg py-2 pr-2" aria-label="North Tours, home">
+        <Link href="/" className="mr-auto flex items-center gap-2.5 shrink-0 rounded-lg py-2 pr-1" aria-label="North Tours, home">
           <Mark /><span className="display text-[1.15rem] max-[520px]:sr-only">North Tours</span>
         </Link>
         <nav aria-label="Main" className="flex sm:gap-1">{tab("/ask", "Ask")}{tab("/trips", "Plan a trip", "Trips")}{tab("/places", "Places")}</nav>

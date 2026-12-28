@@ -39,7 +39,7 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "warning" 
 
 export function SignInLink({ children, className }: { children: React.ReactNode; className?: string }) {
   const path = usePathname();
-  return <Link className={className} href={path.startsWith("/signin") ? "/signin" : `/signin?next=${encodeURIComponent(path)}`}>{children}</Link>;
+  return <Link className={className} href={/^\/sign(?:in|up)/.test(path) ? "/signup" : `/signup?next=${encodeURIComponent(path)}`}>{children}</Link>;
 }
 
 const query = "(min-width: 1180px)";

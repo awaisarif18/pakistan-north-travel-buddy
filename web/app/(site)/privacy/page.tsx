@@ -11,7 +11,7 @@ export default function Page() {
       <p className="text-muted">Last changed 28 December 2026.</p>
       <p>We keep what the site needs to work and nothing for advertising. There are no advertising or analytics trackers.</p>
       <H>If you use the site as a guest</H>
-      <p>When you open Ask or Plan a trip, your browser gets a cookie with a random number. Your questions, answers and trips are saved under that number so you can come back to them. The cookie lasts 180 days. Reading the home page and place pages sets no cookie.</p>
+      <p>When you open Ask or Plan a trip, your browser gets a cookie with a random number. Your questions, answers and trips are saved under that number so you can come back to them. The cookie lasts 180 days. Reading the home page and place pages sets no cookie. If you close the invitation to join, your browser remembers that so it doesn’t ask again for a month.</p>
       <p>To stop one person using up everyone’s share, we count requests from each internet address. We store a scrambled form of the address, not the address itself, and clear it after about a day.</p>
       <H>If you sign in with Google</H>
       <p>We keep your name, email address and Google account number, so your saved items follow you to other devices. We don’t keep your photo, and we never see your Google password, mail or contacts. A cookie keeps you signed in for up to 30 days.</p>

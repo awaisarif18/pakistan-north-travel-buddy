@@ -43,7 +43,7 @@ The API creates the account tables when it starts, so start it before the site.
 | `/privacy` | What is kept, who processes it, how to delete it |
 | `/ask`, `/ask/<id>` | Ask a question; a saved conversation |
 | `/trips`, `/trips/<id>` | Plan a trip; a saved trip |
-| `/signin` | Continue with Google |
+| `/signup`, `/signin` | Join or come back, both with Google. The hourly numbers they promise are in `lib/allowance.ts` |
 | `/welcome` | Brief stop after signing in that moves guest items into the account |
 | `/account` | Name, email, what is left this hour, sign out, delete |
 
@@ -91,6 +91,8 @@ keeps its drawn view.
 
 - **Guests.** `proxy.ts` gives each browser that opens Ask or Plan a trip a random ID in an HTTP-only cookie. Clearing cookies loses the saved items.
   It does not give an unlimited allowance: the API also counts all guests at one internet address together.
+- **Who is here.** `components/account-menu.tsx` sits in every header with Sign out, or Sign in and Sign up. Pages built
+  ahead ask `/api/viewer`, which answers with a name and nothing else. `components/welcome.tsx` invites a new visitor once.
 - **Accounts.** `lib/auth.ts` sets up Better Auth with Google. It stores a name, an email address and the Google account
   number, and drops Google's tokens, the photo, and the address and browser of each session. Sessions last 30 days.
 - **The visitor's address** comes from the last `X-Forwarded-For` entry, so the site must sit behind our own web server.

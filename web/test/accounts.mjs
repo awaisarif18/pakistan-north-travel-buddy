@@ -46,7 +46,7 @@ class Browser {
   }
 }
 const person = (name) => {
-  const it = { sub: randomBytes(8).toString("hex"), name, email: `${name.toLowerCase()}-${randomBytes(4).toString("hex")}@example.test` };
+  const it = { sub: randomBytes(8).toString("hex"), name, email: `${name.toLowerCase().replace(/\W/g, "")}-${randomBytes(4).toString("hex")}@example.test` };
   people.push(it.email);
   return it;
 };
@@ -96,6 +96,24 @@ const checks = {
     assert.equal((await thief.go("/account")).headers.get("location"), "/signin?next=/account"); // The old cookie is dead.
     await browser.signIn(dan);
     assert.deepEqual(await titles(browser), [saved]);
+  },
+  async "every page can say who is here and sign them out, and tells nobody more than a name"() {
+    const browser = new Browser(), gita = person("Gita Rai");
+    const guest = await browser.go("/api/viewer");
+    assert.deepEqual([await guest.json(), guest.headers.getSetCookie().length], [{ name: null, canSignIn: true }, 0]);
+    const page = await (await browser.go("/ask")).text();
+    assert.ok(page.includes('href="/signup?next=%2Fask"') && page.includes('href="/signin?next=%2Fask"'));
+    for (const [path, words] of [["/signup?next=/trips", "Create your free account"], ["/signin?next=/trips", "Welcome back"]]) {
+      const html = await (await browser.go(path)).text();
+      assert.ok(html.includes(words) && html.includes("Google") && html.includes("Continue as a guest") && html.includes("next=%2Ftrips"), path);
+    }
+    await browser.signIn(gita);
+    assert.deepEqual(await (await browser.go("/api/viewer")).json(), { name: "Gita Rai", canSignIn: true });
+    const mine = await (await browser.go("/ask")).text();
+    assert.ok(mine.includes("Sign out") && mine.includes("Your account") && !mine.includes("/signup"));
+    assert.equal((await browser.go("/signup?next=/trips")).headers.get("location"), "/trips"); // Already in.
+    await browser.go("/api/auth/sign-out", { method: "POST", body: {} });
+    assert.equal((await (await browser.go("/api/viewer")).json()).name, null);
   },
   async "deleting the account removes everything"() {
     const browser = new Browser(), saved = await guestSaves(browser), eve = person("Eve");

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useSaved } from "./saved";
+import { signOut } from "./sign-in";
 import { SignInLink } from "./ui";
 
 /** Everything a person has saved, in a drawer, with their account at the foot. */
@@ -16,7 +17,7 @@ export function History() {
   ];
   return (
     <>
-      <button type="button" className="ml-1 rounded-lg border-[1.5px] border-white/60 px-3 py-2 font-semibold leading-none hover:border-white hover:bg-white/15 sm:ml-3" onClick={() => drawer.current?.showModal()}>Saved</button>
+      <button type="button" className="ml-1 rounded-lg border-[1.5px] border-white/60 px-2 py-2 sm:px-3 font-semibold leading-none hover:border-white hover:bg-white/15 sm:ml-3" onClick={() => drawer.current?.showModal()}>Saved</button>
       <dialog ref={drawer} aria-label="Saved" onClick={(e) => e.target === drawer.current && drawer.current?.close()}
         className="m-0 ml-auto h-dvh max-h-none w-[min(25rem,92vw)] max-w-none bg-sheet text-ink shadow-lift backdrop:bg-night-deep/55 open:flex open:flex-col starting:open:translate-x-8 starting:open:opacity-0 transition-[translate,opacity] duration-300 motion-reduce:transition-none">
         <div className="flex items-center justify-between px-6 pb-2 pt-5">
@@ -37,8 +38,8 @@ export function History() {
         {(viewer || canSignIn) && (
           <div className="bg-ice px-6 py-5">
             {viewer
-              ? <Link href="/account" className="flex items-center justify-between gap-4 font-bold"><span className="truncate">{viewer.name}</span><span className="link shrink-0 text-[0.95rem]">Account</span></Link>
-              : <><p className="mb-3">You’re a guest. Sign in to keep these on every device and ask more each hour.</p><SignInLink className="solid-button w-full">Sign in with Google</SignInLink></>}
+              ? <div className="flex items-center justify-between gap-4"><Link href="/account" className="min-w-0 truncate font-bold hover:underline">{viewer.name}</Link><button type="button" className="quiet-button shrink-0" onClick={() => void signOut()}>Sign out</button></div>
+              : <><p className="mb-3">You’re a guest. Sign in to keep these on every device and ask more each hour.</p><SignInLink className="solid-button w-full">Sign up or sign in</SignInLink></>}
           </div>
         )}
       </dialog>

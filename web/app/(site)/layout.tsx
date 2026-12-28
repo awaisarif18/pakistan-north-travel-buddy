@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AccountMenu } from "@/components/account-menu";
 import { Header, Mark } from "@/components/header";
 import { regions } from "@/lib/places";
 
@@ -6,7 +7,7 @@ import { regions } from "@/lib/places";
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <Header />
+      <Header><AccountMenu /></Header>
       <main id="main">{children}</main>
       <footer className="bg-night-deep text-white">
         <div className="mx-auto grid max-w-[80rem] gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
