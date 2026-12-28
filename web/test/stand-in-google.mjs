@@ -1,12 +1,15 @@
-// Loaded into the test server only (NODE_OPTIONS=--import): answers in place of Google's token endpoint.
+// Loaded into the test server only (NODE_OPTIONS=--import): answers in place of Google's token endpoint, and keeps the
+// emails that would go through Resend in the file TEST_MAILBOX.
 // The "code" of a sign-in is the person's profile, so a test decides who signs in.
 import { createSign, generateKeyPairSync } from "node:crypto";
+import { appendFileSync } from "node:fs";
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const encode = (value) => Buffer.from(typeof value === "string" ? value : JSON.stringify(value)).toString("base64url");
 const real = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = String(input instanceof Request ? input.url : input);
+  if (url.startsWith("https://api.resend.com/")) { appendFileSync(process.env.TEST_MAILBOX, `${init.body}\n`); return Response.json({ id: "test" }); }
   if (url.startsWith("https://www.googleapis.com/oauth2/v3/certs")) return Response.json({ keys: [{ ...publicKey.export({ format: "jwk" }), kid: "test", alg: "RS256", use: "sig" }] });
   if (!url.startsWith("https://oauth2.googleapis.com/token")) return real(input, init);
   const form = new URLSearchParams(String(init?.body ?? (await input.text())));

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { DeleteButton, Notice } from "./ui";
 
-const post = (path: string, body: object = {}) =>
+export const post = (path: string, body: object = {}) =>
   fetch(`/api/auth/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 /** Ends the session here and on the server, then loads a fresh page so nothing of the account stays on screen. */

@@ -3,6 +3,9 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import pg from "pg";
 
 process.loadEnvFile(new URL("../.env.local", import.meta.url));
@@ -10,6 +13,11 @@ const PORT = 3102, SITE = `http://localhost:${PORT}`;
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const count = async (table, where, ...values) => Number((await db.query(`SELECT count(*) FROM ${table} WHERE ${where}`, values)).rows[0].count);
 const people = [];
+const MAILBOX = join(mkdtempSync(join(tmpdir(), "north-")), "mail.jsonl");
+writeFileSync(MAILBOX, "");
+const mails = (to) => readFileSync(MAILBOX, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((m) => m.to[0] === to);
+const linkIn = (mail) => { const url = new URL(/https?:\/\/\S+/.exec(mail.text)[0]); return url.pathname + url.search; };
+const PASSWORD = "four quiet yaks walking";
 
 /** A browser: keeps cookies, does not follow redirects. */
 class Browser {
@@ -34,6 +42,10 @@ class Browser {
     assert.equal(response.status, 200, await response.clone().text());
     return new URL((await response.json()).url);
   }
+  post(path, body) { return this.go(`/api/auth/${path}`, { method: "POST", body }); }
+  signUp({ email, name }, password = PASSWORD, next = "/ask") { return this.post("sign-up/email", { name, email, password, callbackURL: `/welcome?next=${encodeURIComponent(next)}` }); }
+  enter({ email }, password = PASSWORD) { return this.post("sign-in/email", { email, password, callbackURL: "/welcome" }); }
+  async who() { return (await (await this.go("/api/viewer")).json()).name; }
   async signIn(person, next) {
     const google = await this.start(next);
     assert.equal(google.origin, "https://accounts.google.com");
@@ -97,6 +109,73 @@ const checks = {
     await browser.signIn(dan);
     assert.deepEqual(await titles(browser), [saved]);
   },
+  async "an email account works only after its address is confirmed"() {
+    const browser = new Browser(), saved = await guestSaves(browser), hina = person("Hina");
+    assert.equal((await browser.signUp(hina, "short12")).status, 400);
+    const answer = await browser.signUp(hina, PASSWORD, "/trips?days=4");
+    assert.deepEqual([answer.status, (await answer.json()).token, await browser.who()], [200, null, null]);
+    assert.deepEqual([(await browser.enter(hina)).status, await browser.who()], [403, null]); // The right password is not enough yet.
+    const [first, second] = mails(hina.email);
+    assert.ok(first.subject === "Confirm your email address" && second.subject === first.subject); // Trying to sign in sends a new link.
+    assert.ok(!JSON.stringify(first).includes("Hina"), "an email carries something a visitor typed");
+    const confirmed = await browser.go(linkIn(first));
+    assert.equal(confirmed.status, 302);
+    const welcome = await browser.go(confirmed.headers.get("location"));
+    assert.deepEqual([welcome.headers.get("location"), await browser.who(), await titles(browser)], ["/trips?days=4", "Hina", [saved]]);
+    const phone = new Browser(); await phone.go("/ask");
+    assert.deepEqual([(await phone.enter(hina, "wrong password")).status, await phone.who()], [401, null]);
+    assert.deepEqual([(await phone.enter({ email: hina.email.toUpperCase() })).status, await phone.who()], [200, "Hina"]);
+    const { rows: [row] } = await db.query(`SELECT a.password FROM auth_accounts a JOIN auth_users u ON u.id = a."userId" WHERE u.email = $1`, [hina.email]);
+    assert.ok(row.password.length > 100 && !row.password.includes(PASSWORD));
+  },
+  async "nobody can learn who has an account, or change it by signing up again"() {
+    const owner = new Browser(), ivan = person("Ivan"), other = person("Jana"), stranger = new Browser();
+    await owner.go("/ask"); await owner.signIn(ivan);
+    const [taken, free] = [await stranger.signUp({ ...ivan, name: "X" }), await stranger.signUp({ ...other, name: "X" })];
+    const shape = async (r) => { const b = await r.json(); return [r.status, b.token, Object.keys(b.user).sort().join(), b.user.name]; };
+    assert.deepEqual(await shape(taken), await shape(free));
+    assert.equal(mails(ivan.email)[0].subject, "You already have an account");
+    assert.equal((await stranger.enter(ivan)).status, 401); // The stranger's password was not added.
+    const bodies = [];
+    for (const email of [ivan.email, "nobody@example.test"]) bodies.push(await (await stranger.post("request-password-reset", { email, redirectTo: "/reset" })).text());
+    assert.equal(bodies[0], bodies[1]);
+    assert.equal(mails("nobody@example.test").length, 0);
+  },
+  async "registering someone else's address does not get in their way"() {
+    const squatter = new Browser(), kiran = person("Kiran"), lena = person("Lena");
+    await squatter.signUp(kiran, "squatters password"); await squatter.signUp(lena, "squatters password");
+    const viaGoogle = new Browser(); await viaGoogle.go("/ask"); await viaGoogle.signIn(kiran);
+    assert.equal(await viaGoogle.who(), "Kiran");
+    assert.equal((await squatter.enter(kiran, "squatters password")).status, 401);
+    assert.match((await squatter.go(linkIn(mails(kiran.email)[0]))).headers.get("location"), /error=/); // The old link is dead too.
+    const viaEmail = new Browser(); await viaEmail.signUp(lena);
+    await viaEmail.go(linkIn(mails(lena.email).at(-1)));
+    assert.equal(await viaEmail.who(), "Lena");
+    assert.equal((await squatter.enter(lena, "squatters password")).status, 401);
+  },
+  async "a forgotten password is replaced once, and everyone is signed out"() {
+    const browser = new Browser(), mona = person("Mona");
+    await browser.go("/ask"); await browser.signIn(mona); // Joined with Google, now wants a password as well.
+    await browser.post("request-password-reset", { email: mona.email, redirectTo: "/reset" });
+    const page = await browser.go(linkIn(mails(mona.email)[0])), to = new URL(page.headers.get("location"), SITE), token = to.searchParams.get("token");
+    assert.equal(to.pathname, "/reset");
+    assert.equal((await browser.post("reset-password", { token, newPassword: PASSWORD })).status, 200);
+    assert.equal(await browser.who(), null);
+    assert.equal((await browser.post("reset-password", { token, newPassword: "a second try here" })).status, 400);
+    assert.deepEqual([(await browser.enter(mona)).status, await browser.who()], [200, "Mona"]);
+    const again = new Browser(); await again.go("/ask"); await again.signIn(mona);
+    assert.equal(await again.who(), "Mona"); // Google still works.
+    const away = await browser.post("request-password-reset", { email: mona.email, redirectTo: "https://evil.test/" });
+    assert.equal(away.status, 403);
+  },
+  async "nobody's inbox can be flooded, and passwords cannot be guessed at speed"() {
+    const omar = person("Omar");
+    for (let i = 0; i < 7; i++) await new Browser().signUp(omar);
+    assert.equal(mails(omar.email).length, 4);
+    const guesser = new Browser(), answers = [];
+    for (let i = 0; i < 16; i++) answers.push((await guesser.enter(omar, `guess number ${i}`)).status);
+    assert.deepEqual([answers[0], answers[15]], [401, 429]);
+  },
   async "every page can say who is here and sign them out, and tells nobody more than a name"() {
     const browser = new Browser(), gita = person("Gita Rai");
     const guest = await browser.go("/api/viewer");
@@ -157,7 +236,7 @@ const checks = {
 
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--port", String(PORT)], {
   stdio: ["ignore", "ignore", "pipe"],
-  env: { ...process.env, NODE_OPTIONS: "--import ./test/stand-in-google.mjs", BETTER_AUTH_URL: SITE, BETTER_AUTH_SECRET: randomBytes(32).toString("hex"), GOOGLE_CLIENT_ID: "test-client", GOOGLE_CLIENT_SECRET: "test-secret" },
+  env: { ...process.env, NODE_OPTIONS: "--import ./test/stand-in-google.mjs", BETTER_AUTH_URL: SITE, BETTER_AUTH_SECRET: randomBytes(32).toString("hex"), GOOGLE_CLIENT_ID: "test-client", GOOGLE_CLIENT_SECRET: "test-secret", RESEND_API_KEY: "test", MAIL_FROM: "North Tours <north@example.test>", TEST_MAILBOX: MAILBOX },
 });
 let log = "";
 server.stderr.on("data", (chunk) => (log += chunk));

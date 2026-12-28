@@ -2,6 +2,7 @@
 
 ## Unreleased - The new website and its API
 
+- Add sign-up with an email address and password, with confirmation and password reset by email.
 - Add sign-up and sign-in pages, an account menu with Sign out on every page, and an invitation to join for new visitors.
 - Add the deployment for north.awaisarif.tech (`deploy/`): releases that roll back by themselves, nightly backups with a
   monthly test restore, and an email when the site stops answering. See [the operating guide](docs/DEPLOY.md).

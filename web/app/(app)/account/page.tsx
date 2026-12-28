@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
+import { ChangePassword } from "@/components/email-form";
 import { AccountActions } from "@/components/sign-in";
 import { load } from "@/lib/api";
 import { getViewer } from "@/lib/auth";
+import { canMail } from "@/lib/mail";
 import type { Usage } from "@/lib/types";
 
 export const metadata = { title: "Your account" };
@@ -17,6 +19,7 @@ export default async function Page() {
       <dl className="mb-7 mt-8 border-t border-line">
         {rows.map(([label, value]) => <div key={label} className="grid grid-cols-[7rem_1fr] border-b border-line pb-2 pt-3"><dt className="text-muted">{label}</dt><dd className="min-w-0 break-words font-semibold">{value}</dd></div>)}
       </dl>
+      {canMail && <ChangePassword email={viewer.email} />}
       <AccountActions />
     </div>
   );

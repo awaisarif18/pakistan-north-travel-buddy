@@ -6,7 +6,7 @@ import { signOut } from "./sign-in";
 import { Welcome } from "./welcome";
 
 export type Visitor = { name: string | null; canSignIn: boolean };
-const PAGES = /^\/sign(?:in|up)/;
+const PAGES = /^\/(?:sign(?:in|up)|forgot|reset)/;
 export const initials = (name: string) => name.trim().split(/\s+/).map((w) => w[0]).filter((_, i, all) => i === 0 || i === all.length - 1).join("").toUpperCase();
 
 /** Signed in: your menu, with Sign out. Signed out: Sign in and Sign up. Pages built ahead ask who is here; the others already know. */

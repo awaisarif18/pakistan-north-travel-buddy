@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 dir=/etc/north-tours
 api="GEMINI_API_KEY GEMINI_CHAT_MODEL GEMINI_EMBEDDING_MODEL CORALBRICKS_API_KEY CORALBRICKS_CHAT_MODEL GEOAPIFY_API_KEY"
-web="GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET"
+web="GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET RESEND_API_KEY"
 declare -A given
 while IFS='=' read -r name value; do
   value=${value%$'\r'}; value=${value%"${value##*[![:space:]]}"}  # Line ending and trailing spaces, then one pair of quotes.
@@ -13,7 +13,7 @@ while IFS='=' read -r name value; do
   [[ $value =~ ^[A-Za-z0-9._:/@+=-]+$ ]] || { echo "$name is empty or has unexpected characters" >&2; exit 1; }
   given[$name]=$value
 done
-for name in GEMINI_API_KEY CORALBRICKS_API_KEY GEOAPIFY_API_KEY $web; do [[ -n ${given[$name]:-} ]] || { echo "$name is missing" >&2; exit 1; }; done
+for name in GEMINI_API_KEY CORALBRICKS_API_KEY GEOAPIFY_API_KEY GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET; do [[ -n ${given[$name]:-} ]] || { echo "$name is missing" >&2; exit 1; }; done
 write() { # write <file> <names>: replaces those names and keeps every other line
   local file=$dir/$1 next; next=$(mktemp "$dir/.new.XXXXXX")
   grep -vE "^(${2// /|})=" "$file" > "$next" || true

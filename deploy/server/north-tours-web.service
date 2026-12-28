@@ -10,6 +10,8 @@ WorkingDirectory=/srv/north-tours/current/web/.next/standalone
 ExecStart=/opt/north-tours-node/bin/node server.js
 EnvironmentFile=/etc/north-tours/web.env
 Environment=HOSTNAME=127.0.0.1 PORT=3411 NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+# Emails go out only once RESEND_API_KEY is in web.env; until then the site offers Google sign-in alone.
+Environment="MAIL_FROM=North Tours <north@awaisarif.tech>"
 Restart=on-failure
 RestartSec=2s
 NoNewPrivileges=yes

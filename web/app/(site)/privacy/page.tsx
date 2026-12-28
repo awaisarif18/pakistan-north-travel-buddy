@@ -13,11 +13,12 @@ export default function Page() {
       <H>If you use the site as a guest</H>
       <p>When you open Ask or Plan a trip, your browser gets a cookie with a random number. Your questions, answers and trips are saved under that number so you can come back to them. The cookie lasts 180 days. Reading the home page and place pages sets no cookie. If you close the invitation to join, your browser remembers that so it doesn’t ask again for a month.</p>
       <p>To stop one person using up everyone’s share, we count requests from each internet address. We store a scrambled form of the address, not the address itself, and clear it after about a day.</p>
-      <H>If you sign in with Google</H>
-      <p>We keep your name, email address and Google account number, so your saved items follow you to other devices. We don’t keep your photo, and we never see your Google password, mail or contacts. A cookie keeps you signed in for up to 30 days.</p>
+      <H>If you create an account</H>
+      <p>We keep your name and email address, so your saved items follow you to other devices. With Google, we also keep your Google account number; we don’t keep your photo, and we never see your Google password, mail or contacts. With a password, we keep only a scrambled form that can’t be turned back into it. A cookie keeps you signed in for up to 30 days.</p>
       <H>Who else handles your questions</H>
       <ul className="list-disc space-y-2 pl-6">
         <li>The text of your questions and trip choices goes to the AI services that find passages and write answers: Coral Bricks (running DeepSeek models) and Google Gemini. Your name and email are not sent. Please don’t put personal details in a question.</li>
+        <li>If you use email and a password, Resend delivers our confirmation and password emails to your address. We send no newsletters.</li>
         <li>Place names and coordinates go to Geoapify for roads and to Open-Meteo for weather.</li>
         <li>Your browser loads maps from OpenFreeMap and terrain from Amazon Web Services, which see your internet address as any website does.</li>
       </ul>

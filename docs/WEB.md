@@ -30,6 +30,7 @@ Checks: `npm test`, `npm run typecheck`, `npm run build`. After a build, with Po
 | `BETTER_AUTH_URL` | The site's address, `http://localhost:3100` locally |
 | `BETTER_AUTH_SECRET` | 32+ random characters; changing it signs everyone out |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From step 2 |
+| `RESEND_API_KEY`, `MAIL_FROM` | Optional: switches on email and password. The sender must be on a domain verified in Resend |
 
 The API creates the account tables when it starts, so start it before the site.
 
@@ -91,6 +92,10 @@ keeps its drawn view.
 
 - **Guests.** `proxy.ts` gives each browser that opens Ask or Plan a trip a random ID in an HTTP-only cookie. Clearing cookies loses the saved items.
   It does not give an unlimited allowance: the API also counts all guests at one internet address together.
+- **Email and password** (`lib/mail.ts`, `components/email-form.tsx`). An account works only after its address is confirmed.
+  Answers never say whether an address is registered. An unconfirmed registration gives way to the real owner, whether
+  they come with Google or sign up again. At most 4 emails an hour to one person and 60 a day in all, because the blog's
+  alerts use the same Resend account.
 - **Who is here.** `components/account-menu.tsx` sits in every header with Sign out, or Sign in and Sign up. Pages built
   ahead ask `/api/viewer`, which answers with a name and nothing else. `components/welcome.tsx` invites a new visitor once.
 - **Accounts.** `lib/auth.ts` sets up Better Auth with Google. It stores a name, an email address and the Google account
