@@ -2,6 +2,8 @@
 
 ## Unreleased - The new website and its API
 
+- Bring back the public count of questions answered and trips planned, carrying on from the old app, and count sign-ups on a
+  numbers page only the owner can open.
 - Limits now count a rolling day: 3 questions and 1 trip for guests, 10 and 3 with an account. Someone who runs out is told
   when they can ask again.
 - Only the home, Ask and trip pages are offered to search engines; the place pages say `noindex`.

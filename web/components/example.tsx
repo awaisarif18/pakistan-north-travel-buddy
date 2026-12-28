@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Counter } from "./counter";
 
 const Cite = ({ n }: { n: number }) => <span className="mx-0.5 inline-grid h-6 min-w-6 -translate-y-0.5 place-items-center rounded-full bg-glow-soft px-1.5 text-[0.82rem] font-bold leading-none text-ember">{n}</span>;
 
@@ -9,6 +10,7 @@ export function Example() {
       <div>
         <h2 className="display max-w-[12ch] text-[clamp(2rem,4.6vw,3.5rem)]">Answers you can check</h2>
         <p className="mt-5 max-w-[33em] text-lg text-muted">Each answer comes from our guide to the north and shows the passage behind it. If the guide doesn’t cover something, you’re told so.</p>
+        <div className="mt-8"><Counter /></div>
         <p className="mt-10 ml-auto w-fit max-w-[27rem] rounded-2xl rounded-br-md bg-night px-5 py-3.5 text-lg font-semibold text-white">When is Babusar Pass open, and how do I reach Hunza when it is closed?</p>
         <div className="mt-4 max-w-[36rem] space-y-3.5 text-lg">
           <p>Babusar Pass is a seasonal route: the guide lists the Naran–Babusar road as May–October only, says the pass closes with the first snow, and gives a reopening of around May. The guide also notes the pass is a serious high-altitude crossing at 4,173 m, best done in daylight. <Cite n={1} /><Cite n={2} /></p>

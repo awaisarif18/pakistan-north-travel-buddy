@@ -15,6 +15,7 @@ from gemini_protection import provider_log
 import planner
 from presentation import PLAN_STEP, STEP
 import recommendations
+from usable import usable_chat, usable_plan
 from usage_limits import (BUSY, COOLDOWN, DAILY_LIMIT, KINDS, PROVIDER_BUSY, QUOTA, UNCONFIGURED, Policy, ProcessLimiter,
                           UsageLimitError, is_rate_limit, new_usage)
 from workflow import build_workflow, chat_model, needs_rewrite, open_retriever, run_question
@@ -102,6 +103,11 @@ class Engine:
         return planner.build_planner(field_notes.wrap(guide, limit=field_notes.PLANNER_LIMIT,
                                                       area_max=field_notes.PLANNER_AREA_MAX_DISTANCE), chat_model(planning=True))
 
+    def numbers(self):
+        """The owner's page: the counts, and how much of today's shared AI allowance is gone."""
+        day = datetime.now(ZoneInfo("America/Los_Angeles")).date()  # The provider's day, as in SharedLimiter.
+        return {**self.store.numbers(), "ai_calls_today": {"used": self.store.provider_calls(day).get("generation", 0), "limit": self.policy.generation_calls_per_day}}
+
     def usage(self, subject):
         used = self.store.used(subject, self.policy.window_seconds)
         limits = self.allowances[subject.split(":", 1)[0]]
@@ -121,10 +127,11 @@ class Engine:
         except UsageLimitError as error:
             raise limit_error(error) from None
         admitted, outcome, providers, start = False, "failed", [], time.perf_counter()
+        result = {"counted": False}  # The caller says whether the person got something usable.
         try:
             with self.limiter.workflow(new_usage(subject), action, str(request_id), text, api_budget=budget), provider_log(providers):
                 admitted = True
-                yield
+                yield result
             outcome = "ok"
         except UsageLimitError as error:
             outcome = "limited"
@@ -139,7 +146,8 @@ class Engine:
             raise ApiError(502, "failed", failed) from None
         finally:
             if admitted:
-                self.store.finish(request_id, outcome, round((time.perf_counter() - start) * 1000), providers)
+                self.store.finish(request_id, outcome, round((time.perf_counter() - start) * 1000), providers,
+                                  counted=outcome == "ok" and result["counted"])
             else:
                 self.store.release(request_id)
 
@@ -157,12 +165,13 @@ class Engine:
             turns = [row["turn"] for row in self.store.turns(subject, conversation_id)]
         conversation_id = conversation_id or uuid4()
         budget = {"generation": 1 + needs_rewrite({"question": question, "turns": turns}), "embedding": int(self.embeds)}
-        with self._admitted(subject, address, "chat", request_id, question, budget, FAILED):
+        with self._admitted(subject, address, "chat", request_id, question, budget, FAILED) as request:
             emit("step", {"label": "Understanding your question…"})
             result = run_question(self.chat_graph, question, turns=turns, trace=False,
                                   on_step=lambda node: emit("step", {"node": node, "label": STEP.get(node, "Working…")}))
             turn = result["turns"][-1]
             self.store.save_turn(subject, conversation_id, request_id, turn)
+            request["counted"] = usable_chat(result)
         emit("answer", {"conversation_id": conversation_id,
                         "turn": views.turn_view({"id": request_id, "turn": turn, "created_at": datetime.now(timezone.utc)})})
 
@@ -190,10 +199,11 @@ class Engine:
                 emit("preview", {"preferences": preferences, "live": views.live_view(live)})
 
         text = f"{preferences['departure']} to {preferences['destination']}"
-        with self._admitted(subject, address, "trip_plan", request_id, text, planner.API_BUDGET, TRIP_FAILED):
+        with self._admitted(subject, address, "trip_plan", request_id, text, planner.API_BUDGET, TRIP_FAILED) as request:
             emit("step", {"label": "Finding routes, stays, and a little inspiration…"})
             plan = planner.run_trip(self.trip_graph, preferences, trace=False, on_update=progress)["plan"]
             if start_date:
                 plan["start_date"] = start_date.isoformat()
             self.store.save_trip(subject, request_id, plan)
+            request["counted"] = usable_plan(plan)
         emit("trip", views.trip_view({"id": request_id, "plan": plan, "created_at": datetime.now(timezone.utc)}))

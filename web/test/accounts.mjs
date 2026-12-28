@@ -17,6 +17,7 @@ const MAILBOX = join(mkdtempSync(join(tmpdir(), "north-")), "mail.jsonl");
 writeFileSync(MAILBOX, "");
 const mails = (to) => readFileSync(MAILBOX, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((m) => m.to[0] === to);
 const linkIn = (mail) => { const url = new URL(/https?:\/\/\S+/.exec(mail.text)[0]); return url.pathname + url.search; };
+const OWNER = `owner-${randomBytes(4).toString("hex")}@example.test`;
 const PASSWORD = "four quiet yaks walking";
 
 /** A browser: keeps cookies, does not follow redirects. */
@@ -176,6 +177,26 @@ const checks = {
     for (let i = 0; i < 16; i++) answers.push((await guesser.enter(omar, `guess number ${i}`)).status);
     assert.deepEqual([answers[0], answers[15]], [401, 429]);
   },
+  async "each confirmed sign-up is counted once, and only the owner sees the numbers"() {
+    const count = async () => Object.fromEntries((await db.query("SELECT method, sum(people)::int n FROM signups GROUP BY method")).rows.map((r) => [r.method, r.n]));
+    const before = { google: 0, email: 0, ...(await count()) }, after = async (google, email) => assert.deepEqual({ google: 0, email: 0, ...(await count()) }, { google: before.google + google, email: before.email + email });
+    const owner = new Browser(), quinn = person("Quinn"), rida = person("Rida"), visitor = new Browser();
+    await owner.go("/ask"); await owner.signIn({ ...quinn, email: OWNER }); people.push(OWNER);
+    await after(1, 0);
+    await owner.signIn({ ...quinn, email: OWNER }); // Coming back is not a new sign-up.
+    await visitor.signUp(rida); await after(1, 0); // Not confirmed yet.
+    const link = linkIn(mails(rida.email)[0]);
+    await visitor.go(link); await after(1, 1);
+    await visitor.go(link); await after(1, 1);
+    assert.equal((await owner.go("/numbers")).status, 200);
+    const page = await (await owner.go("/numbers")).text();
+    assert.ok(page.includes("Sign-ups") && !page.includes(rida.email) && !page.includes("Rida"));
+    assert.ok((await (await owner.go("/account")).text()).includes('href="/numbers"'));
+    for (const other of [visitor, new Browser()]) assert.equal((await other.go("/numbers")).status, 404);
+    for (const path of ["/api/numbers", "/api/v1/numbers"]) assert.equal((await owner.go(path)).status, 404);
+    const stats = await new Browser().go("/api/stats"), totals = await stats.json();
+    assert.ok(stats.headers.getSetCookie().length === 0 && totals.questions >= 120 && totals.trips >= 28 && totals.since === "2026-10-18");
+  },
   async "every page can say who is here and sign them out, and tells nobody more than a name"() {
     const browser = new Browser(), gita = person("Gita Rai");
     const guest = await browser.go("/api/viewer");
@@ -236,10 +257,11 @@ const checks = {
 
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--port", String(PORT)], {
   stdio: ["ignore", "ignore", "pipe"],
-  env: { ...process.env, NODE_OPTIONS: "--import ./test/stand-in-google.mjs", BETTER_AUTH_URL: SITE, BETTER_AUTH_SECRET: randomBytes(32).toString("hex"), GOOGLE_CLIENT_ID: "test-client", GOOGLE_CLIENT_SECRET: "test-secret", RESEND_API_KEY: "test", MAIL_FROM: "North Tours <north@example.test>", TEST_MAILBOX: MAILBOX },
+  env: { ...process.env, NODE_OPTIONS: "--import ./test/stand-in-google.mjs", BETTER_AUTH_URL: SITE, BETTER_AUTH_SECRET: randomBytes(32).toString("hex"), GOOGLE_CLIENT_ID: "test-client", GOOGLE_CLIENT_SECRET: "test-secret", RESEND_API_KEY: "test", MAIL_FROM: "North Tours <north@example.test>", TEST_MAILBOX: MAILBOX, OWNER_EMAILS: ` ${OWNER.toUpperCase()}, someone@example.test` },
 });
 let log = "";
 server.stderr.on("data", (chunk) => (log += chunk));
+const signedUpBefore = (await db.query("SELECT method, sum(people)::int n FROM signups GROUP BY method")).rows.map((r) => [r.method, r.n]);
 let failed = 0;
 try {
   for (let i = 0; i < 60 && !(await fetch(`${SITE}/icon.svg`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 250));
@@ -250,6 +272,8 @@ try {
   server.kill();
   await db.query(`DELETE FROM conversations WHERE subject IN (SELECT 'user:' || id FROM auth_users WHERE email = ANY($1)) OR title = 'Saved as a guest'`, [people]);
   await db.query("DELETE FROM auth_users WHERE email = ANY($1)", [people]);
+  await db.query("DELETE FROM signups"); // This database is for local tests.
+  for (const [method, n] of signedUpBefore) await db.query("INSERT INTO signups VALUES ((now() AT TIME ZONE 'Asia/Karachi')::date, $1, $2)", [method, n]);
   await db.end();
 }
 if (failed) { console.log(log.slice(-1500)); process.exit(1); }

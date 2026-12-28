@@ -46,6 +46,7 @@ The API creates the account tables when it starts, so start it before the site.
 | `/trips`, `/trips/<id>` | Plan a trip; a saved trip |
 | `/signup`, `/signin` | Join or come back, both with Google. The daily numbers they promise are in `lib/allowance.ts` |
 | `/welcome` | Brief stop after signing in that moves guest items into the account |
+| `/numbers` | Sign-ups, questions, trips and people per day, for the addresses in `OWNER_EMAILS` only; 404 to anyone else |
 | `/account` | Name, email, what is left this hour, sign out, delete |
 
 `app/(site)` holds the public pages. They are built ahead, set no cookies and keep working when the API is down.
@@ -96,6 +97,8 @@ keeps its drawn view.
   Answers never say whether an address is registered. An unconfirmed registration gives way to the real owner, whether
   they come with Google or sign up again. At most 4 emails an hour to one person and 60 a day in all, because the blog's
   alerts use the same Resend account.
+- **Counting.** The landing page shows usable answers and plans since the old app (`/api/stats`; its last totals are in
+  `api/store.py`). Confirmed sign-ups are counted per day in `signups`, without who, so deleting an account changes nothing.
 - **Who is here.** `components/account-menu.tsx` sits in every header with Sign out, or Sign in and Sign up. Pages built
   ahead ask `/api/viewer`, which answers with a name and nothing else. `components/welcome.tsx` invites a new visitor once.
 - **Accounts.** `lib/auth.ts` sets up Better Auth with Google. It stores a name, an email address and the Google account

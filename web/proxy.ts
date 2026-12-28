@@ -14,4 +14,4 @@ export function proxy(request: NextRequest) {
 }
 
 // Only where someone can ask or save something: the home page and place pages set no cookie.
-export const config = { matcher: ["/ask/:path*", "/trips/:path*", "/account", "/signin", "/signup", "/forgot", "/reset", "/welcome", "/api/((?!auth/|viewer).*)"] };
+export const config = { matcher: ["/ask/:path*", "/trips/:path*", "/account", "/numbers", "/signin", "/signup", "/forgot", "/reset", "/welcome", "/api/((?!auth/|viewer|stats).*)"] };

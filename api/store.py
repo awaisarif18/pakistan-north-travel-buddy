@@ -9,6 +9,7 @@ from psycopg_pool import ConnectionPool
 from usage_limits import COOLDOWN, QUOTA, UsageLimitError
 
 MIGRATIONS = Path(__file__).with_name("migrations")
+BEFORE = {"questions": 120, "trips": 28, "since": "2026-10-18"}  # The Streamlit app's final public totals, read on 28 December 2026.
 DUPLICATE = "This question has already been submitted."
 SHARED_QUOTA = "Many guests on your connection have used the guide today. Sign in, or try again a little later."
 MIGRATION_LOCK = 7_301_001  # Any fixed number: two starting processes never migrate at once.
@@ -93,10 +94,37 @@ class Store:
         with self.pool.connection() as db:
             db.execute("DELETE FROM requests WHERE id = %s AND outcome IS NULL", (request_id,))
 
-    def finish(self, request_id, outcome, total_ms, providers):
+    def finish(self, request_id, outcome, total_ms, providers, counted=False):
         with self.pool.connection() as db:
-            db.execute("UPDATE requests SET outcome = %s, total_ms = %s, providers = %s WHERE id = %s",
-                       (outcome, total_ms, list(providers), request_id))
+            db.execute("UPDATE requests SET outcome = %s, total_ms = %s, providers = %s, counted = %s WHERE id = %s",
+                       (outcome, total_ms, list(providers), counted, request_id))
+
+    # ---------- numbers ----------
+    def totals(self):
+        """Usable answers and plans since the first Streamlit version, for everyone to see."""
+        now = {r["action"]: r["n"] for r in self._all("SELECT action, count(*) AS n FROM requests WHERE counted GROUP BY action")}
+        return {"questions": BEFORE["questions"] + now.get("chat", 0), "trips": BEFORE["trips"] + now.get("trip_plan", 0), "since": BEFORE["since"]}
+
+    def numbers(self, days=30):
+        """For the owner: what happened each day in Pakistan. Counts only, nothing anyone wrote and nobody's identity."""
+        daily = self._all("""
+            WITH d AS (SELECT generate_series((now() AT TIME ZONE 'Asia/Karachi')::date - %(back)s, (now() AT TIME ZONE 'Asia/Karachi')::date, '1 day')::date AS day),
+                 r AS (SELECT (created_at AT TIME ZONE 'Asia/Karachi')::date AS day, * FROM requests WHERE created_at > now() - make_interval(days => %(back)s + 2))
+            SELECT d.day::text AS day, count(r.id) FILTER (WHERE counted AND action = 'chat') AS questions,
+                   count(r.id) FILTER (WHERE counted AND action = 'trip_plan') AS trips,
+                   count(r.id) FILTER (WHERE outcome = 'failed') AS failed, count(r.id) FILTER (WHERE outcome = 'limited') AS busy,
+                   count(DISTINCT r.subject) FILTER (WHERE r.subject <> 'deleted') AS people,
+                   (SELECT coalesce(sum(people), 0) FROM signups s WHERE s.day = d.day)::int AS signups
+            FROM d LEFT JOIN r USING (day) GROUP BY d.day ORDER BY d.day""", {"back": days - 1})
+        methods = {r["method"]: r["n"] for r in self._all("SELECT method, sum(people)::int AS n FROM signups GROUP BY method")}
+        ratings = {r["rating"]: r["n"] for r in self._all("SELECT rating, count(*) AS n FROM feedback GROUP BY rating")}
+        speed = {r["action"]: r["seconds"] for r in self._all(
+            "SELECT action, round(percentile_cont(0.5) WITHIN GROUP (ORDER BY total_ms)::numeric / 1000, 1)::float AS seconds "
+            "FROM requests WHERE counted AND total_ms IS NOT NULL AND created_at > now() - interval '30 days' GROUP BY action")}
+        accounts = self._all('SELECT count(*) AS n FROM auth_users WHERE "emailVerified"')[0]["n"]
+        return {"totals": self.totals(), "accounts": accounts, "signups": {"google": methods.get("google", 0), "email": methods.get("email", 0)},
+                "ratings": {"up": ratings.get("up", 0), "down": ratings.get("down", 0)},
+                "typical_seconds": {"questions": speed.get("chat"), "trips": speed.get("trip_plan")}, "days": daily}
 
     def used(self, subject, window_seconds):
         rows = self._all("SELECT action, count(*) AS n FROM requests WHERE subject = %s "

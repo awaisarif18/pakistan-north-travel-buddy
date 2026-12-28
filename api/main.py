@@ -212,6 +212,17 @@ def usage(request: Request, subject: Subject):
     return request.app.state.engine.usage(subject)
 
 
+@app.get("/v1/stats")
+def stats(request: Request, subject: Subject):
+    return request.app.state.store.totals()
+
+
+@app.get("/v1/numbers")
+def numbers(request: Request, subject: Subject):
+    """For the site's owner. The website decides who that is, and never passes this path on from a browser."""
+    return request.app.state.engine.numbers()
+
+
 @app.post("/v1/chat")
 async def chat(request: Request, subject: Subject, address: Address, body: Ask):
     engine = request.app.state.engine

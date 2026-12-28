@@ -26,6 +26,10 @@ Run these from the project folder in Git Bash.
 The server builds each release itself, backs up the database, switches over, and checks that the API and the website
 answer. If they do not, the previous release goes back and the command fails. Only committed code is published.
 
+## Who sees the numbers
+
+`OWNER_EMAILS` in `/etc/north-tours/web.env`, separated by commas, may open `/numbers`. Restart `north-tours-web` after a change.
+
 ## Backups and alerts
 
 - **Nightly** at about 03:15 UTC, to the same Oracle Object Storage bucket as the blog, in `north-tours/daily`. Kept 15 days.

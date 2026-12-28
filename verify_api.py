@@ -248,6 +248,26 @@ def accounts(url):
         assert len(store._all("SELECT 1 FROM requests WHERE address_hash IS NOT NULL")) == 1  # Forgotten after a day.
 
 
+def numbers(url):
+    """Only usable results are counted; the totals carry on from the old app and survive deletion."""
+    with service(url) as (client, control):
+        ann, ben = who("ann-of-numbers"), who("ben-of-numbers")
+        start, day = client.get("/v1/stats", headers=ann).json(), client.get("/v1/numbers", headers=ben).json()["days"][-1]
+        assert start["since"] == "2026-10-18" and start["questions"] >= 120 and start["trips"] >= 28
+        events(ask(client, ann)); events(client.post("/v1/trips", headers=ben, json=TRIP))
+        control["fail"] = RuntimeError("provider detail")
+        events(ask(client, ann))
+        control["fail"] = None
+        now = {**start, "questions": start["questions"] + 1, "trips": start["trips"] + 1}
+        assert client.get("/v1/stats", headers=ann).json() == now
+        assert client.get("/v1/numbers", headers=ben).json()["days"][-1]["people"] == day["people"] + 2
+        assert client.delete("/v1/me", headers=ann).status_code == 204
+        page = client.get("/v1/numbers", headers=ben).json()
+        assert page["totals"] == now and len(page["days"]) == 30 and page["ai_calls_today"]["limit"] == 1000
+        assert page["days"][-1]["questions"] == day["questions"] + 1 and page["days"][-1]["people"] == day["people"] + 1
+        assert "-of-numbers" not in json.dumps(page)
+
+
 def concurrency(url):
     with service(url, concurrent_workflows=1) as (client, control), ThreadPoolExecutor(8) as pool:
         control["hold"] = Event()
@@ -379,7 +399,7 @@ def main():
     with psycopg.connect(BASE, autocommit=True) as db:
         db.execute(f"CREATE SCHEMA {schema}")
         try:
-            for check in (access, conversation, limits, accounts, concurrency, daily_allowance, trips, heights, same_as_streamlit, packaging):
+            for check in (access, conversation, limits, accounts, numbers, concurrency, daily_allowance, trips, heights, same_as_streamlit, packaging):
                 check(url)
                 print(f"ok  {check.__name__}", flush=True)
         finally:
