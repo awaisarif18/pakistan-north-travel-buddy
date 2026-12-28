@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Mona_Sans } from "next/font/google";
+import { painter } from "./fonts/painter";
 import "./globals.css";
 
 const mona = Mona_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--font-mona" });
@@ -16,7 +17,7 @@ export const viewport: Viewport = { themeColor: "#14284a" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={mona.variable}>
+    <html lang="en" className={`${mona.variable} ${painter}`}>
       <body className="font-sans">
         <a href="#main" className="solid-button sr-only fixed left-3 top-3 z-50 focus:not-sr-only">Skip to the page</a>
         {children}

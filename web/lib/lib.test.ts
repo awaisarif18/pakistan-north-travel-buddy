@@ -8,6 +8,8 @@ import names from "../content/names.json" with { type: "json" };
 import { monthsIn } from "./season.ts";
 import { airAt, boilsAt } from "./height.ts";
 import { find, spans } from "./wishes.ts";
+import { forBoard, isLatin, rowsOf, widthOf } from "./lettering.ts";
+import { calledBy } from "./viewer.ts";
 import { clientAddress, isAllowed, isSameOrigin, safeNext } from "./routes.ts";
 import { Problem, run, takeEvents } from "./stream.ts";
 
@@ -141,4 +143,18 @@ test("someone who ran out is told when to come back", () => {
 
 test("citations become links; other brackets and prices stay text", () => {
   assert.equal(citationLinks("Go. [^1] [^12] Costs $15 [sic]."), "Go. [1](#cite-1)[12](#cite-12) Costs $15 [sic].");
+});
+
+test("a name is laid out for the truck", () => {
+  assert.equal(forBoard("  muhammad   awais "), "Muhammad Awais");
+  assert.equal(forBoard("McGregor de Souza"), "McGregor De Souza");
+  assert.equal(forBoard("Bartholomew Featherstonehaugh"), "Bartholomew"); // Too long to read at that size.
+  assert.equal(forBoard("x".repeat(60)).length, 22);
+  assert.deepEqual(rowsOf("Muhammad Awais Arif"), ["Muhammad", "Awais Arif"]);
+  assert.deepEqual([rowsOf("محمد اویس"), isLatin("محمد"), isLatin("Zoë O’Neil-Khan")], [["محمد اویس"], false, true]); // Joined letters stay together.
+  assert.ok(widthOf("Muhammad") > widthOf("Lilli") && widthOf("A") >= 2);
+});
+
+test("people are greeted by the name they go by", () => {
+  for (const [full, short] of [["Muhammad Awais Arif", "Awais"], ["Mohammed Ali", "Ali"], ["Muhammad", "Muhammad"], ["Syed Hamza Shah", "Hamza"], ["Dr. Ayesha Khan", "Ayesha"], ["Hina Baig", "Hina"], ["محمد اویس", "اویس"], ["Dr", "Dr"], ["  ", ""]]) assert.equal(calledBy(full!), short);
 });

@@ -5,7 +5,6 @@ import { callApi } from "@/lib/api";
 import { auth, getViewer } from "@/lib/auth";
 import { isMoment, type Moment } from "@/lib/invite";
 import { canMail } from "@/lib/mail";
-import { paintings } from "@/lib/paintings";
 import { safeNext } from "@/lib/routes";
 import type { Trip } from "@/lib/types";
 import { JoinScreen } from "./join-screen";
@@ -33,7 +32,7 @@ export async function Join({ mode, query }: { mode: "up" | "in"; query: JoinQuer
   const notice = !auth ? <Notice>Accounts aren’t switched on yet. You can use everything as a guest.</Notice>
     : q.error ? <Notice tone="error">{q.error === "link" ? "That link is too old or was already used. Sign in, and we’ll send a new one if you need it." : `Signing ${mode} didn’t work. Nothing was changed, so you can try again.`}</Notice>
     : q.done === "password" ? <Notice>Your new password is saved. Sign in with it.</Notice> : null;
-  return <JoinScreen mode={mode} next={next} from={from} notice={notice} google={!!auth} email={canMail} startWithEmail={q.way === "email" || q.error === "link" || q.done === "password"} paintings={paintings} urdu={nastaliq.className}
+  return <JoinScreen mode={mode} next={next} from={from} notice={notice} google={!!auth} email={canMail} startWithEmail={q.way === "email" || q.error === "link" || q.done === "password"} urdu={nastaliq.className}
     title={up ? await reason(next, from) : "Welcome back"}
     words={up ? `Free: ${member.questions} questions and ${member.trips} trips a day, on every device.` : "Sign in to pick up your questions and trips."}
     other={`/sign${up ? "in" : "up"}${other && `?${other}`}`} guest={next.startsWith("/account") ? "/ask" : next.replace(/\?go=1$/, "")} />;

@@ -79,8 +79,17 @@ class Visitor {
       await sleep(100);
     }
   }
-  async click(words, within = "body") { await this.until(`(() => { const it = [...document.querySelectorAll("${within} button, ${within} a")].find((e) => e.textContent.trim() === ${JSON.stringify(words)} && e.checkVisibility()); it?.click(); return !!it; })()`); }
+  async click(words, within = "body") { await this.until(`(() => { const it = [...document.querySelectorAll("${within} button, ${within} a")].find((e) => e.textContent.trim() === ${JSON.stringify(words)} && e.checkVisibility() && !e.disabled); it?.click(); return !!it; })()`); }
   async type(selector, text) { await this.until(`(() => { const it = document.querySelector('${selector}'); it?.focus(); it?.select?.(); return !!it; })()`); await this.do("Input.insertText", { text }); }
+  /** One key at a time, as a person does. After each, the truck must already show what is in the box. */
+  async spell(selector, text, board) {
+    await this.until(`(() => { const it = document.querySelector('${selector}'); it?.focus(); return !!it; })()`);
+    for (let i = 1; i <= text.length; i++) {
+      await this.do("Input.dispatchKeyEvent", { type: "keyDown", text: text[i - 1], key: text[i - 1] }); await this.do("Input.dispatchKeyEvent", { type: "keyUp", key: text[i - 1] });
+      const shown = await this.run(`new Promise((r) => requestAnimationFrame(() => r(document.querySelector("${board} .painted-words").textContent)))`);
+      assert.equal(shown.replace(/\s/g, "").toLowerCase(), text.slice(0, i).replace(/\s/g, "").toLowerCase(), `after "${text.slice(0, i)}"`);
+    }
+  }
   async picture(name) { if (SHOTS) writeFileSync(join(SHOTS, `${name}.png`), Buffer.from((await this.do("Page.captureScreenshot", { format: "png" })).data, "base64")); }
 }
 const CARD = `document.querySelector(".invite-card")?.innerText`, BOX = `document.querySelector("dialog.invite-dialog[open]")?.innerText`;
@@ -116,8 +125,7 @@ const checks = {
     await v.until(`document.querySelector("h1")?.innerText === "Join to keep your Hunza trip"`);
     assert.ok(await v.run(fits));
     await v.picture("signup-phone-empty");
-    await v.type('input[name="name"]', "Hina Baig");
-    assert.match(await v.until(`document.querySelector(".name-board")?.textContent`), /Hina\s?Baig/);
+    await v.spell('input[name="name"]', "Hina Baig", ".name-board");
     await v.type('input[name="email"]', hina);
     await v.type('input[name="password"]', "four quiet yaks walking");
     await sleep(400); await v.picture("signup-phone-name");
@@ -142,6 +150,7 @@ const checks = {
     assert.ok((await v.until(BOX)).includes(wish));
     await sleep(500); await v.picture("limit-question");
     await v.click("Not now", ".invite-dialog");
+    await v.until(`!document.querySelector("dialog.invite-dialog")`); // It says that it closed a moment later.
     assert.equal(await v.run(`document.querySelector("textarea").value`), wish); // Still there for whoever stays a guest.
     await v.click("Ask", "form"); await v.until(BOX);
     assert.equal(v.asked.length, 0);
@@ -174,8 +183,12 @@ const checks = {
     await sleep(500); await v.picture("limit-trip");
     await v.click("Use email instead", ".invite-dialog");
     await v.until(`document.querySelector("h1")?.innerText === "Join to plan this trip"`);
-    await v.type('input[name="name"]', "Gulmina Shah"); await sleep(1500);
-    await v.picture("signup-desktop-name");
+    await v.spell('input[name="email"]', "Muhammad Awais", ".truck-parked"); // The first thing written goes on the truck, whichever box it is in.
+    await v.run(`document.querySelector('input[name="email"]').select()`);
+    await v.do("Input.insertText", { text: "gulmina.shah7@example.test" });
+    assert.match(await v.until(`document.querySelector(".truck-parked .painted-words").textContent`), /^Gulmina\s?Shah$/);
+    await v.spell('input[name="name"]', "Gulmina Shah", ".truck-parked");
+    await sleep(600); await v.picture("signup-desktop-name");
     assert.ok(await v.run(fits));
     const low = await v.run(`Math.round(Math.max(...[...document.querySelectorAll("main button, main a")].filter((e) => e.checkVisibility() && e.textContent !== "Privacy").map((e) => e.getBoundingClientRect().bottom)))`);
     assert.ok(low <= 740, `the last way on is at ${low} px`);

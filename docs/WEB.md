@@ -44,7 +44,7 @@ The API creates the account tables when it starts, so start it before the site.
 | `/privacy` | What is kept, who processes it, how to delete it |
 | `/ask`, `/ask/<id>` | Ask a question; a saved conversation |
 | `/trips`, `/trips/<id>` | Plan a trip; a saved trip |
-| `/signup`, `/signin` | Join or come back, with Google or an email address. The name someone types is painted on the truck beside the form. The daily numbers they promise are in `lib/allowance.ts` |
+| `/signup`, `/signin` | Join or come back, with Google or an email address. Each letter of the name is painted on the truck beside the form as it is typed; until there is one, the start of the email address stands in. The daily numbers they promise are in `lib/allowance.ts` |
 | `/welcome` | Brief stop after signing in that moves guest items into the account |
 | `/aboard` | Once, for a new account: the truck with their name drives off to the page they came from. About four seconds, with Skip |
 | `/numbers` | Sign-ups, questions, trips and people per day, and how well each invitation to join works, for the addresses in `OWNER_EMAILS` only; 404 to anyone else |
@@ -74,7 +74,7 @@ Text and pictures are made offline and committed, so the site needs no model to 
 | 3. Check | `python tools/build_place_pages.py check` | No calls; run it after any hand edit |
 | 4. Heights | `python tools/build_views.py heights` | Once: public height tiles in `data/terrain` (about 200 MB, not committed) |
 | 5. Views | `python tools/build_views.py views` | One picture per place that has a map point, and `views.json` |
-| 6. Landing | `python tools/build_truck.py`, and once `python tools/build_views.py road` | The painted truck, with where its windows are, and the heights of the towns on the highway |
+| 6. Trucks | `python tools/build_truck.py`, and once `python tools/build_views.py road` | The painted trucks of the landing and sign-up pages, the name board, the picture frame and the roadside, with where every window, name and fringe is (`app/truck.css`); and the heights of the towns on the highway |
 | 7. Photos | `python tools/get_photos.py find`, `sheets`, `keep` | `web/public/photos`, `photos.json` with credits |
 
 **Photos** come from Wikimedia Commons, only under CC0, CC BY, CC BY-SA or public domain. Search results are often of a
@@ -123,13 +123,24 @@ A print of the mountains in a few flat inks: night navy, glacier lilac, alpenglo
 Mona Sans set wide for headings. The views are computed from terrain heights, not photos. Light always comes from where
 the sun or moon can stand. Colours and shapes are defined in `app/globals.css`.
 
+**The trucks** are drawn as shapes in `tools/build_truck.py` and then painted by `tools/paint_finish.py`: uneven lines, brush
+marks, wood grain, pressed tin, road dust. Edit those, never the pictures or `app/truck.css`.
+Browsers keep the pictures for a week, so each address carries a mark of its content: take it from `content/truck.json`. The one behind the sign-up form
+(`components/truck-back.tsx`) stands at a painted roadside above Hunza; its milestone says 166 km to Khunjerab, from
+`content/road.json`. It swings its beads and slides a sheen over its tin with the pointer and with each letter of the name, blinks
+its lights when the name is done, and is otherwise still. With reduced motion nothing moves. Names are lettered in Shrikhand, and
+in Noto Nastaliq Urdu when typed in Urdu (both SIL Open Font License; `lib/lettering.ts` makes them fit).
+
 The landing page is one journey behind one pinned screen (`components/journey.tsx`). Scrolling is the only thing that moves it:
 
-1. **The truck** (`components/truck.tsx`). You are behind a painted truck at night and the pointer is your headlights.
-   Scrolling makes it drive off down the road in the photo, whose vanishing point is at 50% 54% on any screen. The art is
-   one SVG for wide screens and one for tall ones, with holes where photos show through. Edit `tools/build_truck.py`, not
-   the SVGs or `app/truck.css`. The Urdu is Noto Nastaliq Urdu (SIL Open Font License) cut down to the letters of that one
-   line: other words need a new cut. The Ratti Gali photo is the owner's own.
+1. **The truck** (`components/truck.tsx`). A painted truck at dusk on the same road as the sign-up page; the pointer is your
+   headlights. Its engine starts when the page opens and stops by itself. The painting changes every six seconds, which shows
+   what the round windows are for, until someone picks one; not with reduced motion or data saving. A member is greeted by the
+   name they go by (`lib/viewer.ts`), and the horn plays a short tune made in the browser (`lib/horn.ts`), only when pressed.
+   On scrolling, the question box slides off the bumper first; then the brakes come off, dust rises, and everything on the
+   truck leaves with it, towards 50% 54% of the painted road on any screen. There is one truck for wide screens and one for
+   tall ones, with holes where the paintings show through: six places as truck art, each with its own star, drawn in
+   `tools/truck_paintings.py`. There are no photos on it.
 2. **The climb.** The same truck becomes the marker on the height ruler, from Islamabad to Khunjerab Pass, where the road
    ends and a walker goes on to K2. Air and boiling point come from the standard atmosphere (`lib/height.ts`).
 3. **The trip sentence** (`components/your-trip.tsx`, `lib/wishes.ts`) arrives over K2, then its own picture opens. It

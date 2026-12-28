@@ -31,7 +31,7 @@ export function Journey({ paintings, urdu, camps, wishes, winter, children }: { 
   // elements), and never measures: sizes are read once, when they change. A style shared through the page, or a width, costs ten times more.
   useEffect(() => {
     const calm = matchMedia("(prefers-reduced-motion: reduce)"), find = (name: string) => root.current!.querySelector<HTMLElement>(name)!;
-    const scene = find(".truck-scene"), drive = find(".truck-drive"), street = find(".truck-road"), night = find(".truck-night"), beam = find(".truck-beam"), hands = find(".truck-hands");
+    const scene = find(".truck-scene"), drive = find(".truck-drive"), street = find(".truck-street"), night = find(".truck-night"), beam = find(".truck-beam"), hands = find(".truck-grip");
     const written = new Map<object, Record<string, string>>();
     const set = (el: HTMLElement | null, name: "opacity" | "visibility" | "transform" | "willChange", value: string) => {
       if (!el) return;
@@ -54,16 +54,19 @@ export function Journey({ paintings, urdu, camps, wishes, winter, children }: { 
       const start = (DRIVE * h) / 100, leg = (LEG * h) / 100, go = step(between(0, start, y)), along = Math.min(last, Math.max(0, (y - start) / leg)), over = (y - start - leg * last) / h;
 
       // The truck keeps one speed, so its size follows 1 / distance, towards the point where the road in the photo ends.
-      const far = 1 / (1 + 13 * between(0, 0.66, go) ** 1.5), small = go >= 0.66; // From there it is the small truck of the ruler, at the same spot and size.
-      set(bar.current, "transform", `translateY(calc(var(--start) * ${(1 - step(between(0.02, 0.4, go))).toFixed(4)}))`);
+      // The question box slides off the bumper first; only then does the truck set off.
+      const far = 1 / (1 + 13 * between(0.07, 0.66, go) ** 1.5), small = go >= 0.66; // From there it is the small truck of the ruler, at the same spot and size.
+      set(bar.current, "transform", `translateY(calc(var(--start) * ${(1 - step(between(0, 0.09, go))).toFixed(4)}))`);
       set(drive, "transform", `scale(${far.toFixed(4)})`);
+      set(hands, "transform", `scale(${far.toFixed(4)})`); // The rings and the caption belong to the truck, so they go with it.
       set(drive, "visibility", small ? "hidden" : "visible");
       set(street, "transform", `scale(${(1 + 0.3 * go).toFixed(4)})`);
       show(scene, 1 - between(0.48, 0.82, go));
       show(night, 1 - go * 1.7);
       show(beam, 1 - go * 8);
-      show(hands, 1 - go * 9);
+      show(hands, 1 - between(0.09, 0.17, go));
       root.current!.toggleAttribute("data-driving", go > 0.02);
+      root.current!.toggleAttribute("data-away", go > 0.07); // Off the brakes, with dust behind it (app/globals.css).
 
       // Each stop holds for a moment; between them the climb gains and loses speed gently.
       const i = Math.min(last - 1, Math.floor(along)), t = between(0.06, 0.94, along - i), rise = calm.matches ? Math.round(t) : (t + t * t * (3 - 2 * t)) / 2;
@@ -135,7 +138,7 @@ export function Journey({ paintings, urdu, camps, wishes, winter, children }: { 
             </div>
           ))}
           <div className="climb-shade" />
-          <Truck paintings={paintings} urdu={urdu} now={painted} onPaint={setPainted} />
+          <Truck paintings={paintings} urdu={urdu} now={painted} still={part === "truck"} onPaint={setPainted} />
 
           <section aria-labelledby="climb">
             <div ref={lead} className="invisible absolute inset-x-0 top-0 bg-linear-to-b from-night-deep/75 via-night-deep/45 to-transparent px-5 pb-24 pt-[clamp(2rem,9svh,6rem)] opacity-0 sm:px-[6vw]">

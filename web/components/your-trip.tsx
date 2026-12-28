@@ -1,4 +1,5 @@
 "use client";
+import art from "@/content/truck.json";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -87,7 +88,7 @@ export function YourTrip({ wishes, winter, arrived, near, onAim, pin, leave }: {
           </div>
           <div ref={shade} className="trip-shade" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img ref={frame} src="/truck/frame.svg" alt="" className="absolute inset-0 size-full opacity-0" />
+          <img ref={frame} src={art.frame} alt="" className="absolute inset-0 size-full opacity-0" />
         </div>, pin)}
       {pin && place && createPortal(<p className="truck-caption trip-caption"><span><Link href={`/places/${place.slug}`} className="font-bold underline underline-offset-2">{place.name}</Link> {place.credit?.text}</span></p>, document.querySelector("[data-frame]")!)}
       <div ref={words} className="relative flex min-h-lvh flex-col justify-between gap-10 px-5 pb-[calc(100lvh-100svh+6.6rem)] pt-[clamp(3rem,10svh,6rem)] sm:px-[6vw]">

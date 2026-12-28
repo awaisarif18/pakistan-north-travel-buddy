@@ -1,39 +1,101 @@
-/* Written by tools/build_truck.py: where each window, sign and the bumper is on the drawn truck. */
-.journey, .aboard { --truck: 1.5789; --plate-top: 0.8526; --plate-width: 0.6167; --plate-height: 0.0658; }
-.truck-window-0 { left: 6.250%; top: 23.070%; width: 9.333%; height: 14.737%; }
-.truck-window-1 { left: 6.250%; top: 43.947%; width: 9.333%; height: 14.737%; }
-.truck-window-2 { left: 6.250%; top: 64.825%; width: 9.333%; height: 14.737%; }
-.truck-window-3 { left: 84.417%; top: 23.070%; width: 9.333%; height: 14.737%; }
-.truck-window-4 { left: 84.417%; top: 43.947%; width: 9.333%; height: 14.737%; }
-.truck-window-5 { left: 84.417%; top: 64.825%; width: 9.333%; height: 14.737%; }
-.truck-painting { left: 20.833%; top: 24.474%; width: 58.333%; height: 38.421%; }
-.truck-board { left: 19.833%; top: 66.053%; width: 60.333%; height: 16.053%; }
-.truck-crown { left: 28.333%; top: 6.053%; width: 43.333%; height: 10.263%; }
-.truck-plate { left: 19.167%; top: 85.263%; width: 61.667%; height: 6.579%; }
-.truck-chains { left: 3.000%; top: 93.684%; width: 94.000%; height: 6.053%; }
+/* Written by tools/build_truck.py: where each window, sign, name, lamp and fringe is on the painted trucks. */
+.journey { --truck: 0.8333; --plate-top: 0.8396; --plate-width: 0.7700; --plate-height: 0.0604; }
+.truck-crown { left: 22.250%; top: 4.375%; width: 55.500%; height: 7.083%; }
+.truck-painting { left: 8.000%; top: 17.083%; width: 84.000%; height: 35.208%; }
+.truck-horn { left: 83.000%; top: 15.000%; width: 9.750%; height: 6.875%; }
+.truck-window-0 { left: 6.500%; top: 54.583%; width: 10.750%; height: 8.958%; }
+.truck-name-0 { left: 4.250%; top: 64.583%; width: 15.250%; height: 2.917%; }
+.truck-pick-0 { left: 4.250%; top: 53.542%; width: 15.250%; height: 13.958%; }
+.truck-window-1 { left: 21.750%; top: 54.583%; width: 10.750%; height: 8.958%; }
+.truck-name-1 { left: 19.500%; top: 64.583%; width: 15.250%; height: 2.917%; }
+.truck-pick-1 { left: 19.500%; top: 53.542%; width: 15.250%; height: 13.958%; }
+.truck-window-2 { left: 37.000%; top: 54.583%; width: 10.750%; height: 8.958%; }
+.truck-name-2 { left: 34.750%; top: 64.583%; width: 15.250%; height: 2.917%; }
+.truck-pick-2 { left: 34.750%; top: 53.542%; width: 15.250%; height: 13.958%; }
+.truck-window-3 { left: 52.250%; top: 54.583%; width: 10.750%; height: 8.958%; }
+.truck-name-3 { left: 50.000%; top: 64.583%; width: 15.250%; height: 2.917%; }
+.truck-pick-3 { left: 50.000%; top: 53.542%; width: 15.250%; height: 13.958%; }
+.truck-window-4 { left: 67.500%; top: 54.583%; width: 10.750%; height: 8.958%; }
+.truck-name-4 { left: 65.250%; top: 64.583%; width: 15.250%; height: 2.917%; }
+.truck-pick-4 { left: 65.250%; top: 53.542%; width: 15.250%; height: 13.958%; }
+.truck-window-5 { left: 82.750%; top: 54.583%; width: 10.750%; height: 8.958%; }
+.truck-name-5 { left: 80.500%; top: 64.583%; width: 15.250%; height: 2.917%; }
+.truck-pick-5 { left: 80.500%; top: 53.542%; width: 15.250%; height: 13.958%; }
+.truck-board { left: 5.500%; top: 68.333%; width: 89.000%; height: 13.750%; }
+.truck-plate { left: 11.500%; top: 83.958%; width: 77.000%; height: 6.042%; }
+.truck-lamp-0 { left: 3.250%; top: 84.583%; width: 5.500%; height: 3.958%; }
+.truck-lamp-1 { left: 91.250%; top: 84.583%; width: 5.500%; height: 3.958%; }
+.truck-fringe { left: 0.000%; top: 91.667%; width: 100.000%; height: 8.333%; }
+.truck-fringe i { width: 12.250%; background-image: url(/truck/wide-fringe.webp?v=0ba8048f); background-size: 816.327% 100%; }
+.truck-fringe i:nth-child(1) { left: 1.000%; background-position: 1.140% 0; transform-origin: 50% 7.85%; }
+.truck-fringe i:nth-child(2) { left: 13.250%; background-position: 15.100% 0; transform-origin: 50% 14.41%; }
+.truck-fringe i:nth-child(3) { left: 25.500%; background-position: 29.060% 0; transform-origin: 50% 18.79%; }
+.truck-fringe i:nth-child(4) { left: 37.750%; background-position: 43.020% 0; transform-origin: 50% 20.98%; }
+.truck-fringe i:nth-child(5) { left: 50.000%; background-position: 56.980% 0; transform-origin: 50% 20.98%; }
+.truck-fringe i:nth-child(6) { left: 62.250%; background-position: 70.940% 0; transform-origin: 50% 18.79%; }
+.truck-fringe i:nth-child(7) { left: 74.500%; background-position: 84.900% 0; transform-origin: 50% 14.41%; }
+.truck-fringe i:nth-child(8) { left: 86.750%; background-position: 98.860% 0; transform-origin: 50% 7.85%; }
 @media (max-aspect-ratio: 1/1) {
-  .journey, .aboard { --truck: 0.5618; --plate-top: 0.8511; --plate-width: 0.9000; --plate-height: 0.0702; }
-  .truck-painting { left: 15.500%; top: 17.135%; width: 69.000%; height: 33.989%; }
-  .truck-window-0 { left: 11.350%; top: 53.371%; width: 12.500%; height: 7.022%; }
-  .truck-window-1 { left: 27.550%; top: 53.371%; width: 12.500%; height: 7.022%; }
-  .truck-window-2 { left: 43.750%; top: 53.371%; width: 12.500%; height: 7.022%; }
-  .truck-window-3 { left: 59.950%; top: 53.371%; width: 12.500%; height: 7.022%; }
-  .truck-window-4 { left: 76.150%; top: 53.371%; width: 12.500%; height: 7.022%; }
-  .truck-board { left: 11.500%; top: 63.343%; width: 77.000%; height: 18.680%; }
-  .truck-crown { left: 18.000%; top: 4.494%; width: 64.000%; height: 6.461%; }
+  .journey { --truck: 0.5618; --plate-top: 0.8511; --plate-width: 0.9000; --plate-height: 0.0702; }
+  .truck-crown { left: 18.000%; top: 4.213%; width: 64.000%; height: 6.742%; }
+  .truck-painting { left: 13.000%; top: 17.135%; width: 74.000%; height: 31.461%; }
+  .truck-horn { left: 80.250%; top: 15.169%; width: 11.000%; height: 5.337%; }
+  .truck-window-0 { left: 8.400%; top: 50.983%; width: 12.000%; height: 6.742%; }
+  .truck-name-0 { left: 5.500%; top: 58.708%; width: 17.800%; height: 3.371%; }
+  .truck-pick-0 { left: 5.500%; top: 50.000%; width: 17.800%; height: 12.079%; }
+  .truck-window-1 { left: 26.200%; top: 50.983%; width: 12.000%; height: 6.742%; }
+  .truck-name-1 { left: 23.300%; top: 58.708%; width: 17.800%; height: 3.371%; }
+  .truck-pick-1 { left: 23.300%; top: 50.000%; width: 17.800%; height: 12.079%; }
+  .truck-window-2 { left: 44.000%; top: 50.983%; width: 12.000%; height: 6.742%; }
+  .truck-name-2 { left: 41.100%; top: 58.708%; width: 17.800%; height: 3.371%; }
+  .truck-pick-2 { left: 41.100%; top: 50.000%; width: 17.800%; height: 12.079%; }
+  .truck-window-3 { left: 61.800%; top: 50.983%; width: 12.000%; height: 6.742%; }
+  .truck-name-3 { left: 58.900%; top: 58.708%; width: 17.800%; height: 3.371%; }
+  .truck-pick-3 { left: 58.900%; top: 50.000%; width: 17.800%; height: 12.079%; }
+  .truck-window-4 { left: 79.600%; top: 50.983%; width: 12.000%; height: 6.742%; }
+  .truck-name-4 { left: 76.700%; top: 58.708%; width: 17.800%; height: 3.371%; }
+  .truck-pick-4 { left: 76.700%; top: 50.000%; width: 17.800%; height: 12.079%; }
+  .truck-board { left: 8.500%; top: 62.921%; width: 83.000%; height: 18.820%; }
   .truck-plate { left: 5.000%; top: 85.112%; width: 90.000%; height: 7.022%; }
-  .truck-chains { left: 2.500%; top: 94.101%; width: 95.000%; height: 5.618%; }
-  .truck-window-5 { display: none; }
+  .truck-lamp-0 { left: 25.000%; top: 93.258%; width: 7.500%; height: 2.247%; }
+  .truck-lamp-1 { left: 67.500%; top: 93.258%; width: 7.500%; height: 2.247%; }
+  .truck-fringe { left: 0.000%; top: 90.169%; width: 100.000%; height: 9.831%; }
+  .truck-fringe i { width: 12.312%; background-image: url(/truck/tall-fringe.webp?v=b2b03e70); background-size: 812.183% 100%; }
+  .truck-fringe i:nth-child(1) { left: 0.750%; background-position: 0.855% 0; transform-origin: 50% 7.97%; }
+  .truck-fringe i:nth-child(2) { left: 13.062%; background-position: 14.897% 0; transform-origin: 50% 13.86%; }
+  .truck-fringe i:nth-child(3) { left: 25.375%; background-position: 28.938% 0; transform-origin: 50% 17.79%; }
+  .truck-fringe i:nth-child(4) { left: 37.688%; background-position: 42.979% 0; transform-origin: 50% 19.75%; }
+  .truck-fringe i:nth-child(5) { left: 50.000%; background-position: 57.021% 0; transform-origin: 50% 19.75%; }
+  .truck-fringe i:nth-child(6) { left: 62.313%; background-position: 71.062% 0; transform-origin: 50% 17.79%; }
+  .truck-fringe i:nth-child(7) { left: 74.625%; background-position: 85.103% 0; transform-origin: 50% 13.86%; }
+  .truck-fringe i:nth-child(8) { left: 86.938%; background-position: 99.145% 0; transform-origin: 50% 7.97%; }
+  .truck .truck-window-5, .truck .truck-name-5, .truck .truck-pick-5 { display: none; }
 }
-.truck-tall { --truck: 0.5618; --plate-top: 0.8511; --plate-width: 0.9000; --plate-height: 0.0702; }
-.truck-tall .truck-painting { left: 15.500%; top: 17.135%; width: 69.000%; height: 33.989%; }
-.truck-tall .truck-window-0 { left: 11.350%; top: 53.371%; width: 12.500%; height: 7.022%; }
-.truck-tall .truck-window-1 { left: 27.550%; top: 53.371%; width: 12.500%; height: 7.022%; }
-.truck-tall .truck-window-2 { left: 43.750%; top: 53.371%; width: 12.500%; height: 7.022%; }
-.truck-tall .truck-window-3 { left: 59.950%; top: 53.371%; width: 12.500%; height: 7.022%; }
-.truck-tall .truck-window-4 { left: 76.150%; top: 53.371%; width: 12.500%; height: 7.022%; }
-.truck-tall .truck-board { left: 11.500%; top: 63.343%; width: 77.000%; height: 18.680%; }
-.truck-tall .truck-crown { left: 18.000%; top: 4.494%; width: 64.000%; height: 6.461%; }
-.truck-tall .truck-plate { left: 5.000%; top: 85.112%; width: 90.000%; height: 7.022%; }
-.truck-tall .truck-chains { left: 2.500%; top: 94.101%; width: 95.000%; height: 5.618%; }
-.truck-tall .truck-window-5 { display: none; }
+.truck-parked, .aboard, .truck-back { --truck: 0.6424; }
+.truck-back .truck-crown { left: 28.333%; top: 7.066%; width: 43.333%; height: 6.424%; }
+.truck-back .truck-board { left: 19.667%; top: 40.471%; width: 60.667%; height: 11.349%; }
+.truck-back .truck-plate { left: 34.333%; top: 80.942%; width: 31.333%; height: 4.711%; }
+.truck-back .truck-lamp-0 { left: 25.333%; top: 76.017%; width: 6.000%; height: 4.497%; }
+.truck-back .truck-lamp-1 { left: 68.667%; top: 76.017%; width: 6.000%; height: 4.497%; }
+.truck-back .truck-fringe { left: 0.000%; top: 84.261%; width: 100.000%; height: 15.739%; }
+.truck-back .truck-fringe i { width: 10.083%; background-image: url(/truck/back-fringe.webp?v=200006a9); background-size: 991.736% 100%; }
+.truck-back .truck-fringe i:nth-child(1) { left: 9.667%; background-position: 10.751% 0; transform-origin: 50% 16.71%; }
+.truck-back .truck-fringe i:nth-child(2) { left: 19.750%; background-position: 21.965% 0; transform-origin: 50% 40.18%; }
+.truck-back .truck-fringe i:nth-child(3) { left: 29.833%; background-position: 33.179% 0; transform-origin: 50% 55.82%; }
+.truck-back .truck-fringe i:nth-child(4) { left: 39.917%; background-position: 44.393% 0; transform-origin: 50% 63.65%; }
+.truck-back .truck-fringe i:nth-child(5) { left: 50.000%; background-position: 55.607% 0; transform-origin: 50% 63.65%; }
+.truck-back .truck-fringe i:nth-child(6) { left: 60.083%; background-position: 66.821% 0; transform-origin: 50% 55.82%; }
+.truck-back .truck-fringe i:nth-child(7) { left: 70.167%; background-position: 78.035% 0; transform-origin: 50% 40.18%; }
+.truck-back .truck-fringe i:nth-child(8) { left: 80.250%; background-position: 89.249% 0; transform-origin: 50% 16.71%; }
+.truck-tin-0 { left: 16.167%; top: 55.675%; width: 10.167%; height: 11.349%; }
+.truck-tin-0 i { left: -16.167cqw; }
+.truck-tin-1 { left: 30.533%; top: 55.675%; width: 10.167%; height: 11.349%; }
+.truck-tin-1 i { left: -30.533cqw; }
+.truck-tin-2 { left: 44.900%; top: 55.675%; width: 10.167%; height: 11.349%; }
+.truck-tin-2 i { left: -44.900cqw; }
+.truck-tin-3 { left: 59.267%; top: 55.675%; width: 10.167%; height: 11.349%; }
+.truck-tin-3 i { left: -59.267cqw; }
+.truck-tin-4 { left: 73.633%; top: 55.675%; width: 10.167%; height: 11.349%; }
+.truck-tin-4 i { left: -73.633cqw; }
+:root { --name-board: url(/truck/board.webp?v=c262eeb2); --marker: url(/truck/wide-small.webp?v=b491f60f); }
+@media (max-aspect-ratio: 1/1) { :root { --marker: url(/truck/tall-small.webp?v=ead922e2); } }

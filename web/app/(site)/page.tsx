@@ -2,12 +2,23 @@ import Link from "next/link";
 import { nastaliq } from "@/app/fonts/nastaliq";
 import { Example } from "@/components/example";
 import { Journey, type Camp } from "@/components/journey";
-import { paintings } from "@/lib/paintings";
+import type { Painting } from "@/components/truck";
 import { photosOf } from "@/lib/photos";
 import { findPlace } from "@/lib/places";
 import { monthsIn } from "@/lib/season";
 import type { Wish, Wishes } from "@/lib/wishes";
 import road from "@/content/road.json";
+import art from "@/content/truck.json";
+
+// What is painted on the truck: our own artwork, drawn by tools/truck_paintings.py.
+const PAINTINGS: [slug: string, short: string, art: string, ask: string, alt: string][] = [
+  ["ratti-gali-lake", "Ratti Gali", "ratti-gali", "How do I get to Ratti Gali Lake?", "an eagle with many-coloured wings over a snow-ringed lake and red flowers"],
+  ["mahodand-lake", "Mahodand", "mahodand", "How do I get to Mahodand Lake?", "a trout leaping from a lake among pines"],
+  ["attabad-lake", "Attabad", "attabad", "What is there to do at Attabad Lake?", "a decorated boat on turquoise water between cliffs"],
+  ["fairy-meadows", "Fairy Meadows", "fairy-meadows", "How hard is the walk to Fairy Meadows?", "a cabin and sheep on a meadow under Nanga Parbat"],
+  ["passu", "Passu", "passu", "Where can I stay in Passu?", "an ibex by a rope bridge, before a row of golden spires"],
+  ["deosai", "Deosai", "deosai", "Do I need a jeep for Deosai?", "a brown bear with roses on a flowering plain"],
+];
 
 const onRoad = (town: string) => road.towns.find((t) => t.name === town)!.height;
 const heightOf = (slug: string) => findPlace(slug)!.height!;
@@ -60,6 +71,8 @@ const WISHES: Record<string, [slug: string, days: number, words: string, name?: 
 };
 
 export default function Page() {
+  const pictures: Record<string, string> = art;
+  const paintings = PAINTINGS.map(([slug, short, file, ask, alt]): Painting => ({ slug, short, ask, name: findPlace(slug)!.name, src: pictures[`art-${file}`]!, small: pictures[`art-${file}-small`]!, alt: `Truck painting: ${alt}` }));
   const camps: Camp[] = CAMPS.map(([slug, which, name, m, words, ask]) => ({ name, m, words, ask, href: findPlace(slug) ? `/places/${slug}` : null, photo: photosOf(slug)[which]! }));
   const wish = ([slug, days, words, name, from = slug]: (typeof WISHES)[string][number]): Wish => {
     const place = findPlace(slug)!, photo = photosOf(from)[0], months = monthsIn(place.season);

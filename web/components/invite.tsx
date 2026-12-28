@@ -6,7 +6,7 @@ import { ALLOWANCE } from "@/lib/allowance";
 import { hasUsed } from "@/lib/handoff";
 import { count, mayOpen, opened, signUpLink, type Moment } from "@/lib/invite";
 import { SignIn } from "./sign-in";
-import { NameBoard, Painted } from "./truck-body";
+import { NameBoard, Painted } from "./truck-back";
 
 const { guest, member } = ALLOWANCE;
 const START = /^\/(?:$|ask$|trips$|places)/; // Where someone starts.
@@ -19,7 +19,7 @@ function Offer({ moment, board, title, text, next, close, id }: { moment: Moment
   const click = () => { if (!clicked.current) { clicked.current = true; count(moment, "clicked"); } };
   return (
     <>
-      <NameBoard><Painted words={board} /></NameBoard>
+      <NameBoard><Painted words={board} plain={moment !== "trip"} /></NameBoard>
       <div className="p-5 pt-4 sm:p-6 sm:pt-5">
         <h2 id={id} className="display text-[1.45rem]">{title}</h2>
         <div className="mt-2 leading-snug">{text}</div>

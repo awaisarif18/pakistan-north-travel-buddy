@@ -115,9 +115,8 @@ body:has([data-sky]) .site-header { position: absolute; inset-inline: 0; top: 0;
 }
 
 /* The landing page is one journey (components/journey.tsx). */
-/* It shares the truck's size and place with the drive after joining. */
-.journey, .aboard { --w: min(96cqw, (100svh - 4.6rem) * var(--truck)); --top: calc(4.1rem + (100svh - 4.6rem - var(--w) / var(--truck)) * 0.45); position: relative; container-type: inline-size; }
-.journey { display: flex; flex-direction: column; }
+.journey { --w: min(96cqw, (100svh - 4.6rem) * var(--truck)); --top: calc(4.1rem + (100svh - 4.6rem - var(--w) / var(--truck)) * 0.45); position: relative; display: flex; flex-direction: column; container-type: inline-size; }
+.aboard { position: relative; container-type: inline-size; }
 
 /* The one question box: on the bumper at first (--start above its place), then at the foot of the screen, and at rest after the last part. It only moves; it keeps the size of the number plate it covers. */
 .journey-bar { --tall: max(3.2rem, var(--w) / var(--truck) * var(--plate-height)); --foot: 0.9rem; --start: calc(var(--top) + var(--w) / var(--truck) * (var(--plate-top) + var(--plate-height) / 2) - 100svh + var(--foot) + var(--tall) / 2); order: 1; z-index: 20; position: sticky; bottom: var(--foot); align-self: center; width: calc(var(--w) * var(--plate-width)); height: var(--tall); transform: translateY(var(--start)); will-change: transform; }
@@ -127,65 +126,100 @@ body:has([data-sky]) .site-header { position: absolute; inset-inline: 0; top: 0;
 .journey-bar button { min-height: 0; border-radius: 6px; background: #13233f; color: #ffd23c; font-size: 1.06rem; &:hover { background: #26406e; } }
 
 /* The truck. Two bits of one drawing: what the night covers, and what must stay readable above it. */
-.truck-scene { position: absolute; inset: 0; overflow: hidden; background: #04070d; }
-.truck-road { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 54%; transform-origin: 50% 54%; will-change: transform; } /* The road in this photo ends at 50% 54%, on any screen. */
+.truck-scene { position: absolute; inset: 0; overflow: hidden; background: #2b2a5a; }
+.truck-street { position: absolute; inset: 0; transform-origin: 50% 54%; will-change: transform; .roadside-stall { right: calc(50% + var(--w) * 0.53); width: calc(var(--w) * 0.3); } .roadside-stone { left: calc(50% + var(--w) * 0.55); width: calc(var(--w) * 0.16); } }
+.truck-road { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 54%; transform-origin: 50% 54%; will-change: transform; } /* The painted road ends at 50% 54%, on any screen. */
 .truck-drive { position: absolute; inset: 0; transform-origin: 50% 54%; will-change: transform; }
 .truck { position: absolute; left: 50%; top: var(--top); width: var(--w); aspect-ratio: var(--truck); translate: -50% 0; container-type: inline-size; }
+.truck-grip { position: absolute; inset: 0; transform-origin: 50% 54%; pointer-events: none; will-change: transform; }
 .truck-hands { pointer-events: none; > * { pointer-events: auto; } }
 .truck-caption a { pointer-events: auto; }
 .truck-part { position: absolute; }
-.truck-crown { display: grid; place-items: center; color: #ffc814; font-size: 3.7cqw; line-height: 1; padding-bottom: 1.1cqw; white-space: nowrap; text-shadow: 0.03em 0.03em #e02229, 0.06em 0.06em #e02229; }
+.truck-crown { display: grid; place-items: center; color: #ffc814; font-size: 5.3cqw; line-height: 1; padding-bottom: 1.1cqw; white-space: nowrap; text-shadow: 0.03em 0.03em #e02229, 0.06em 0.06em #e02229; }
 .truck-board { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.7cqw; text-align: center; }
-.truck-board h1 { font-size: 5.35cqw; font-weight: 900; font-stretch: 125%; line-height: 0.9; letter-spacing: -0.035em; text-transform: uppercase; white-space: nowrap; color: #ffc814; text-shadow: 0.02em 0.02em #e02229, 0.04em 0.04em #e02229, 0.06em 0.06em #e02229; }
-.truck-board p { max-width: 58cqw; font-size: max(0.84rem, 1.42cqw); font-weight: 600; line-height: 1.25; }
+.truck-board h1 { font-size: min(8.2cqw, 66cqw / var(--all)); line-height: 0.98; white-space: nowrap; }
+.truck-board p { max-width: 68cqw; font-size: max(0.8rem, 2.35cqw); font-weight: 600; line-height: 1.25; }
+@media (max-height: 44rem) and (min-aspect-ratio: 1/1) { .truck-more { display: none; } .truck .truck-name { font-size: max(0.56rem, 1.95cqw); letter-spacing: -0.015em; } .truck .truck-board p { font-size: max(0.75rem, 2.35cqw); line-height: 1.15; } } /* A low window has room for two short lines only. */
 .truck-caption { display: flex; align-items: end; justify-content: center; padding-bottom: 1.6cqw; font-size: 0.8rem; line-height: 1.3; pointer-events: none !important; }
 .truck-caption > span { padding: 0.2rem 0.6rem; border-radius: 0.4rem; background: rgb(12 26 51 / 0.78); }
-.truck-plate { display: grid; place-items: center; border: 3px solid #13233f; border-radius: 8px; background: #ffd23c; color: #13233f; font-size: 3cqw; font-weight: 850; font-stretch: 125%; line-height: 1; }
-.truck-chains { --swing: 0deg; will-change: transform; display: flex; justify-content: space-around; }
-.truck-chains i { position: relative; width: 2px; height: 48%; background: repeating-linear-gradient(#cfd6dd 0 4px, transparent 4px 6px); transform-origin: 50% 0; rotate: var(--swing); &:nth-child(even) { height: 62%; } }
-.truck-chains i::after { content: ""; position: absolute; left: 50%; top: 100%; width: clamp(9px, 1.7cqw, 22px); aspect-ratio: 1; translate: -50% -20%; background: #ffc814; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 23C-6 11 3-1 12 6 21-1 30 11 12 23Z'/%3E%3C/svg%3E") 50% / contain no-repeat; }
-.truck-chains i:nth-child(3n)::after { background: #e02229; }
-.truck-chains i:nth-child(3n + 1)::after { background: #ee3a8c; }
-.truck-chains i:nth-child(4n)::after { background: #0a9a55; }
+.truck-plate { display: grid; place-items: center; border: 3px solid #13233f; border-radius: 8px; background: #ffd23c; color: #13233f; font-size: 4.4cqw; font-weight: 850; font-stretch: 125%; line-height: 1; }
+.truck-fringe { pointer-events: none; will-change: transform; > i { position: absolute; top: 0; height: 100%; background-repeat: no-repeat; } }
 .truck-night, .truck-beam { --x: 50%; --y: 52%; --r: clamp(210px, 27vw, 470px); --gap: clamp(60px, 12vw, 210px); position: absolute; inset: 0; pointer-events: none; will-change: opacity; }
-@media (pointer: coarse) { .truck-beam { display: none; } }
-.truck-night { background: rgb(4 7 13 / 0.47); mask: radial-gradient(circle var(--r) at calc(var(--x) - var(--gap)) var(--y), transparent 32%, #000), radial-gradient(circle var(--r) at calc(var(--x) + var(--gap)) var(--y), transparent 32%, #000); mask-composite: intersect; }
+@media (pointer: coarse) { .truck-beam, .truck-night { display: none; } }
+.truck-night { background: rgb(10 10 40 / 0.26); mask: radial-gradient(circle var(--r) at calc(var(--x) - var(--gap)) var(--y), transparent 32%, #000), radial-gradient(circle var(--r) at calc(var(--x) + var(--gap)) var(--y), transparent 32%, #000); mask-composite: intersect; }
 .truck-beam { mix-blend-mode: soft-light; background: radial-gradient(circle var(--r) at calc(var(--x) - var(--gap)) var(--y), rgb(255 250 235 / 0.3), transparent), radial-gradient(circle var(--r) at calc(var(--x) + var(--gap)) var(--y), rgb(255 250 235 / 0.3), transparent); }
+/* The names under the round windows, the ring on the one that is painted, and the horn. */
+.truck-name { display: grid; place-items: center; color: #ffe9a8; font-size: max(0.66rem, 1.95cqw); font-weight: 700; line-height: 1; text-align: center; white-space: nowrap; }
+.truck-pick { border-radius: 0.5rem; }
+.truck-ring { border-radius: 50%; pointer-events: none !important; box-shadow: 0 0 0 0 #fff; transition: box-shadow 0.2s; &[data-on] { box-shadow: 0 0 0 max(3px, 0.7cqw) var(--color-glow); } }
+.truck-pick:hover ~ .truck-ring:not([data-on]) { box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.45); }
+.truck-horn { display: grid; place-items: center; border-radius: 0.6rem; > img { width: 100%; height: 100%; object-fit: contain; transition: scale 0.15s; } &:hover > img { scale: 1.12; } }
+.truck-honk { animation: honk 0.11s linear 9; }
+@keyframes honk { 25% { transform: rotate(-4deg) translateX(-2%); } 75% { transform: rotate(3deg) translateX(2%); } }
+
+/* Its lights: they flicker on when the engine starts, stay bright while it stands on its brakes, and dim as it leaves. */
+.truck-tail { border: max(1.5px, 0.4cqw) solid #14080a; border-radius: 22%; background: #6d1010; > i { position: absolute; inset: 0; border-radius: 18%; background: radial-gradient(closest-side, #ffe2ae, #ff5236 46%, #f0261c); box-shadow: 0 0 5cqw 1.8cqw rgb(255 58 30 / 0.6); transition: opacity 0.35s; animation: lights-on 1.1s steps(1) backwards; } }
+@keyframes lights-on { 0% { opacity: 0; } 38% { opacity: 0.9; } 46% { opacity: 0.1; } 60% { opacity: 1; } 66% { opacity: 0.3; } 74% { opacity: 1; } }
+.truck-tail > .truck-flash { animation: blink 0.36s ease-in-out 3; }
+.journey[data-away] .truck-tail > i { opacity: 0.42; }
+.truck-scene[data-running] .truck { animation: rumble 0.14s linear infinite; }
+.truck-scene[data-running] .truck-fringe > i { animation: sway 0.9s ease-in-out infinite alternate; &:nth-child(3n) { animation-duration: 0.75s; } &:nth-child(3n + 1) { animation-delay: -0.4s; } }
+
+/* Dust from the wheels when it pulls away: soft discs that grow, drift and fade. */
+.truck-dust { position: absolute; left: 50%; top: calc(var(--top) + var(--w) / var(--truck) * 0.97); width: var(--w); height: 0; translate: -50% 0; > i { position: absolute; left: 12%; bottom: -1rem; width: 30%; aspect-ratio: 1.5; border-radius: 50%; background: radial-gradient(closest-side, rgb(232 200 172 / 0.9), rgb(205 166 146 / 0.42) 55%, transparent); opacity: 0; &:nth-child(2) { left: 58%; } &:nth-child(3) { left: 30%; } &:nth-child(4) { left: 42%; } &:nth-child(5) { left: -10%; } &:nth-child(6) { left: 80%; } } }
+.journey[data-away] .truck-dust > i { animation: dust 2.2s ease-out; &:nth-child(2) { animation-delay: 0.05s; } &:nth-child(3) { animation-delay: 0.16s; } &:nth-child(4) { animation-delay: 0.24s; } &:nth-child(5) { animation-delay: 0.32s; } &:nth-child(6) { animation-delay: 0.4s; } }
+@media (pointer: coarse) { .truck-dust > i:nth-child(n + 4) { display: none; } .truck-tail > i { transition: none; box-shadow: none; } } /* Every moving layer costs a phone something while the page scrolls. */
+@keyframes dust { from { opacity: 0; transform: translateY(10%) scale(0.35); } 22% { opacity: 0.95; } to { opacity: 0; transform: translateY(-46%) scale(2.2); } }
+.lettered.lettered-urdu { font-family: var(--font-painter-urdu), serif; font-weight: 700; font-size: 0.62em; line-height: 1.5; &::after { inset: -0.7em -0.3em; padding: 0.7em 0.3em; } }
+
 @keyframes painted { from { opacity: 0; } }
 .truck-painted { animation: painted 0.6s ease-out; }
 @media (max-aspect-ratio: 1/1) {
   .truck-crown { font-size: 6.4cqw; padding-bottom: 2cqw; }
   .truck-board { gap: 1.6cqw; }
-  .truck-board h1 { font-size: 10.2cqw; white-space: normal; line-height: 0.88; }
+  .truck-board h1 { font-size: min(11.4cqw, 76cqw / var(--row)); white-space: normal; line-height: 0.88; }
+  .truck-name { font-size: 0.68rem; line-height: 0.95; white-space: normal; }
   .truck-board h1 span { display: block; }
   .truck-board p { max-width: none; font-size: clamp(0.78rem, 3.4cqw, 1.3rem); line-height: 1.2; }
   .truck-caption { font-size: 0.72rem; }
-  .truck-chains i:nth-child(n + 16) { display: none; }
 }
 
-/* Parked beside the sign-up form: the tall truck, in a panel instead of a screen. */
-.truck-parked { --w: min(92cqw, (100cqh - 3rem) * var(--truck)); --top: calc((100cqh - var(--w) / var(--truck)) * 0.6); position: sticky; top: 0; height: calc(100dvh - 4rem); overflow: hidden; container-type: size; background: #04070d; }
-.truck-parked .truck-night { opacity: 0.5; }
-.truck-tall { .truck-crown { font-size: 6.4cqw; padding-bottom: 2cqw; } .truck-plate { font-size: 6cqw; } .truck-chains i:nth-child(n + 16) { display: none; } }
+/* The painted truck back (components/truck-back.tsx): parked at the roadside by the sign-up form, and driving off after joining. */
+.truck-back { .truck-crown { font-size: 5cqw; padding-bottom: 0.6cqw; } .truck-plate { border: 0.5cqw solid #0a0f18; border-radius: 0.8cqw; background: #f3ecdc; color: #0a0f18; font-size: 4.2cqw; } }
+.truck-back[data-running] { animation: rumble 0.14s linear infinite; .truck-fringe > i { animation: sway 0.9s ease-in-out infinite alternate; &:nth-child(3n) { animation-duration: 0.75s; } &:nth-child(3n + 1) { animation-delay: -0.4s; } } }
+@keyframes rumble { 0%, 100% { transform: none; } 30% { transform: translateY(0.11cqw); } 70% { transform: translate(0.04cqw, -0.05cqw); } }
+@keyframes sway { from { transform: skewX(-2.2deg); } to { transform: skewX(2.2deg); } }
+.truck-tin { overflow: hidden; > i { position: absolute; top: 0; width: 34cqw; height: 100%; translate: -50% 0; background: linear-gradient(105deg, transparent 22%, rgb(255 255 255 / 0.62) 47%, rgb(255 255 255 / 0.12) 56%, rgb(255 255 255 / 0.36) 63%, transparent 80%); } }
+.truck-lamp { opacity: 0; border-radius: 18%; background: radial-gradient(closest-side, #fff3c4, #ff5a3c 45%, #ff2a1f); box-shadow: 0 0 5cqw 2.4cqw rgb(255 60 30 / 0.75); animation: blink 0.55s ease-in-out 2; }
+@keyframes blink { 25%, 60% { opacity: 1; } }
+.truck-parked, .aboard { background: #9bd3ee; }
+.truck-parked { --w: min(92cqw, (100cqh - 3rem) * var(--truck)); --top: calc((100cqh - var(--w) / var(--truck)) * 0.55); position: sticky; top: 0; height: calc(100dvh - 4rem); overflow: hidden; container-type: size; }
+.roadside-stall { position: absolute; right: calc(50% + var(--w) * 0.415); bottom: 27%; width: calc(var(--w) * 0.36); }
+.roadside-stone { position: absolute; left: calc(50% + var(--w) * 0.46); bottom: 19%; width: calc(var(--w) * 0.19); }
+@media (max-aspect-ratio: 1/1) { .aboard, .truck-street { .roadside-stall { right: auto; left: 4%; bottom: 33%; width: 27%; } .roadside-stone { left: auto; right: 5%; bottom: 26%; width: 12%; } } } /* Behind the truck on a phone, and there once it has gone. */
 
-/* Names and words painted on the board, as large as their longest line allows (--row; --all when they share one line). */
-.painted-words { display: block; font-size: min(13cqw, 88cqw / var(--row)); font-weight: 900; font-stretch: 125%; line-height: 0.98; letter-spacing: -0.03em; text-transform: uppercase; white-space: nowrap; text-align: center; color: #ffc814; text-shadow: 0.02em 0.02em #e02229, 0.04em 0.04em #e02229, 0.06em 0.06em #e02229; }
+/* Lettering: a lit face over a thick red edge. The face is a second copy of the letters, so that no letter's edge lies over its neighbour. */
+.lettered { position: relative; display: inline-block; font-family: var(--font-painter), var(--font-painter-urdu), serif; font-style: normal; font-weight: 400; white-space: pre; color: #7d0c13; -webkit-text-stroke: 0.075em #7d0c13; paint-order: stroke fill; text-shadow: 0.02em 0.025em #7d0c13, 0.04em 0.05em #7d0c13, 0.06em 0.075em #7d0c13, 0.075em 0.1em #5a070c; }
+.lettered::after { content: attr(data-c); position: absolute; inset: -0.2em -0.25em; padding: 0.2em 0.25em; color: transparent; -webkit-text-stroke: 0; text-shadow: none; background: linear-gradient(#fff6b8 30%, #ffd21f 52%, #f79a1c 78%); background-clip: text; }
+
+/* Names and words painted on a board, as large as they fit: --row is the width of the longest line in letter heights, --all that of all words on one line. */
+.painted-words { display: block; font-size: min(17.4cqw / var(--rows), 58cqw / var(--row)); line-height: 0.98; white-space: nowrap; text-align: center; }
+.painted-urdu { font-size: min(7.4cqw, 54cqw / var(--row)); line-height: 2; .lettered { font-family: var(--font-painter-urdu), serif; font-weight: 700; } }
 .painted-row { display: block; }
-.painted-words i { display: inline-block; font-style: normal; white-space: pre; animation: brushed 0.28s var(--ease-out-soft) backwards; }
+.painted-words i { animation: brushed 0.14s var(--ease-out-soft) backwards; }
 @keyframes brushed { from { opacity: 0; clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -12% -10% 0); } }
-/* Filled with the board's own colour, so the lines inside overlapping letter shapes stay hidden. */
-.painted-outline { color: var(--board, #1a58d6); text-shadow: none; -webkit-text-stroke: 0.05em #e8c44a; paint-order: stroke fill; }
+/* Not painted yet: only marked out in chalk. */
+.painted-outline .lettered { color: rgb(255 255 255 / 0.6); text-shadow: none; -webkit-text-stroke: 0; &::after { content: none; } }
 .painted-brush { display: inline-block; width: 0.09em; height: 0.72em; margin-left: 0.09em; border-radius: 0.05em; background: #f4f7f8; vertical-align: -0.02em; animation: wet 1.1s steps(1) infinite; }
 @keyframes wet { 50% { opacity: 0; } }
-.name-board { --board: #0f2350; width: 100%; aspect-ratio: 400 / 92; container-type: inline-size; background: url(/truck/board.svg) 0 / 100% 100%; > div { display: grid; place-items: center; height: 100%; padding-top: 1.4%; } .painted-words { font-size: min(9cqw, 78cqw / var(--all)); } .painted-row { display: inline-block; & + & { margin-left: 0.3em; } } }
+.name-board { width: 100%; aspect-ratio: 400 / 92; container-type: inline-size; background: var(--name-board) 0 / 100% 100%; > div { display: grid; place-items: center; height: 100%; padding-top: 1.4%; } .painted-words { font-size: min(9.6cqw, 58cqw / var(--all)); } .painted-urdu { font-size: min(5.4cqw, 50cqw / var(--all)); } .painted-row { display: inline-block; & + & { margin-left: 0.26em; } } }
 @media (width < 64rem) { body:has(.board-top) .site-header::after { display: none; } } /* The board brings its own tape. */
 @media (width >= 40rem) { .board-top { max-width: 32rem; margin-inline: auto; } }
 input::-ms-reveal { display: none; } /* Edge's own eye would lie under our Show button. */
 
 /* The drive after joining (components/aboard.tsx). */
-.aboard { height: 100svh; overflow: hidden; background: #04070d; color: white; .truck-board p { font-size: max(1rem, 1.9cqw); } @media (max-aspect-ratio: 1/1) { .truck-plate { font-size: 6cqw; } } .truck-road { transition: transform 1.5s cubic-bezier(0.5, 0, 0.8, 0.5); } }
-.aboard[data-step="drive"] { .truck-drive { transform: scale(0.012); transition: transform 1.5s cubic-bezier(0.55, 0, 0.35, 1); } .truck-road { transform: scale(1.08); } }
-@media (min-aspect-ratio: 1/1) { .aboard { .painted-words { font-size: min(6.6cqw, 70cqw / var(--all)); } .painted-row { display: inline-block; & + & { margin-left: 0.3em; } } } }
+.aboard { --w: min(94cqw, (100svh - 2rem) * var(--truck)); --top: calc((100svh - var(--w) / var(--truck)) / 2); height: 100svh; overflow: hidden; color: white; }
+.aboard[data-step="drive"] { .truck-drive { transform: scale(0.012); transition: transform 1.5s cubic-bezier(0.55, 0, 0.35, 1); } }
 
 /* The invitations to join (components/invite.tsx): a card in the corner, a sheet on a phone, and a box in the middle when the day's free ones are used up. */
 .invite-card { position: fixed; inset: auto 0 0; z-index: 40; overflow: hidden; border-radius: 1.5rem 1.5rem 0 0; background: white; box-shadow: 0 0 70px -6px rgb(12 26 51 / 0.6); animation: arrive 0.6s var(--ease-out-soft) backwards; @media (width >= 40rem) { inset: auto 1.5rem 1.5rem auto; width: 24rem; border-radius: 1.5rem; } }
@@ -198,8 +232,8 @@ input::-ms-reveal { display: none; } /* Edge's own eye would lie under our Show 
 .climb-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(75deg, rgb(12 26 51 / 0.85), rgb(12 26 51 / 0.5) 32%, transparent 60%), linear-gradient(to top, rgb(12 26 51 / 0.65), transparent 32%); }
 .climb-number { font-size: 1.3rem; font-stretch: 125%; font-weight: 800; font-variant-numeric: tabular-nums; }
 .climb-stop { position: absolute; right: 2.9rem; translate: 0 50%; padding: 0.2rem 0.4rem; border-radius: 0.4rem; white-space: nowrap; font-size: 0.88rem; font-weight: 650; line-height: 1; text-shadow: 0 1px 8px rgb(12 26 51 / 0.9); &:hover { background: rgb(12 26 51 / 0.7); } &[aria-current] { color: #ffc49f; } }
-.climb-marker { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 3.4rem; @media (max-aspect-ratio: 1/1) { width: 1.7rem; } will-change: transform; > * { grid-area: 1 / 1; transition: opacity 0.35s; } svg { width: 1.7rem; } }
-.climb-truck { display: block; width: 3.4rem; aspect-ratio: 1200 / 760; background: url(/truck/wide.svg) 0 / 100% 100%, linear-gradient(#8fb0c8, #3f7f86) 50% 45% / 84% 62% no-repeat; @media (max-aspect-ratio: 1/1) { width: 1.7rem; aspect-ratio: 400 / 712; background-image: url(/truck/tall.svg), linear-gradient(#8fb0c8, #3f7f86); } }
+.climb-marker { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 2.5rem; @media (max-aspect-ratio: 1/1) { width: 1.7rem; } will-change: transform; > * { grid-area: 1 / 1; transition: opacity 0.35s; } svg { width: 1.7rem; } }
+.climb-truck { display: block; width: 2.5rem; aspect-ratio: var(--truck); background: var(--marker) 0 / 100% 100%, linear-gradient(#8fb0c8, #3f7f86) 50% 45% / 84% 62% no-repeat; @media (max-aspect-ratio: 1/1) { width: 1.7rem; } }
 @media (width < 40rem) {
   .climb-stop { display: none; }
   .climb-photo { bottom: -2%; height: 120%; } /* The words cover the lower half, so the photo sits higher. */
@@ -216,4 +250,4 @@ input::-ms-reveal { display: none; } /* Edge's own eye would lie under our Show 
 .trip-shot { animation: open 0.9s var(--ease-out-soft) both; }
 
 ::view-transition-group(.glide) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.2, 0.75, 0.2, 1); }
-@media (prefers-reduced-motion: reduce) { .invite-card, .invite-dialog[open], .painted-words i, .painted-brush, .trip-shot, .truck-painted { animation: none; } .trip-layer { transition: none; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .truck-honk, .truck-tail > i, .truck-dust > i, .truck-scene[data-running] .truck, .truck-scene[data-running] .truck-fringe > i, .invite-card, .invite-dialog[open], .painted-words i, .painted-brush, .truck-lamp, .truck-back[data-running], .truck-back[data-running] .truck-fringe > i, .trip-shot, .truck-painted { animation: none; } .trip-layer { transition: none; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }

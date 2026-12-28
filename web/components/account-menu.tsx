@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { whoIsHere, type Visitor } from "@/lib/viewer";
 import { signOut } from "./sign-in";
 import { BackAgain } from "./invite";
 
-export type Visitor = { name: string | null; canSignIn: boolean };
 const PAGES = /^\/(?:sign(?:in|up)|forgot|reset)/;
 export const initials = (name: string) => name.trim().split(/\s+/).map((w) => w[0]).filter((_, i, all) => i === 0 || i === all.length - 1).join("").toUpperCase();
 
@@ -13,7 +13,7 @@ export const initials = (name: string) => name.trim().split(/\s+/).map((w) => w[
 export function AccountMenu({ known, compact = false }: { known?: Visitor; compact?: boolean }) {
   const path = usePathname(), menu = useRef<HTMLDivElement>(null);
   const [visitor, setVisitor] = useState<Visitor | null>(known ?? null), [failed, setFailed] = useState(false);
-  useEffect(() => { if (!known) fetch("/api/viewer").then((r) => r.json()).then(setVisitor, () => {}); }, [known]);
+  useEffect(() => { if (!known) whoIsHere().then(setVisitor, () => {}); }, [known]);
   useEffect(() => { if (menu.current?.matches(":popover-open")) menu.current.hidePopover(); }, [path]);
   if (!visitor) return <span className="w-[4.6rem]" />; // Room kept, so the header does not jump.
   if (visitor.name)

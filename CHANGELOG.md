@@ -9,8 +9,13 @@
 - Fix place pages and the header being wider than a phone, and make the landing page scroll smoothly on phones.
 - Ask guests to join when it helps them: a card after they have read an answer or trip, and a box when the day's free questions
   or trips are used up. A question that met the limit is asked for them once they have joined.
-- New sign-up and sign-in pages: the name someone types is painted on the truck, which drives off with it when they join. Google
-  comes first, the email form opens on request, and the page says what they are joining for.
+- New sign-up and sign-in pages: each letter of the name is painted, as it is typed, on the back of a truck by the roadside above
+  Hunza, in the lettering of truck painters or in Nastaliq. Its beads swing, its tail lights blink when the name is done, and it
+  drives off with the name when they join. Google comes first, the email form opens on request, and the page says what they are
+  joining for.
+- Repaint the landing page: a tall hand-painted truck at dusk above Hunza, beside a lit tea stall. It starts its engine, shows six
+  places in its round windows, each as an original truck painting (an eagle, a trout, a boat, sheep, an ibex, a bear), greets members by name, has a horn that works, and pulls away in a puff of dust.
+- Fix the rings and the caption staying behind when the landing page's truck drives off.
 - The numbers page shows how often each invitation was shown, clicked and led to an account.
 - Bring back the public count of questions answered and trips planned, carrying on from the old app, and count sign-ups on a
   numbers page only the owner can open.

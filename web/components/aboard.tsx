@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { Painting } from "./truck";
-import { forBoard, Painted, pictureOf, TruckBody } from "./truck-body";
+import { forBoard } from "@/lib/lettering";
+import { Painted, Roadside, TruckBack } from "./truck-back";
 
 const LOAD = 2500, STAY = 2300, DRIVE = 1500; // The longest wait for the pictures, the time to read the name, and the drive itself.
 
-export function Aboard({ name, next, paintings, urdu }: { name: string; next: string; paintings: Painting[]; urdu: string }) {
+export function Aboard({ name, next, urdu }: { name: string; next: string; urdu: string }) {
   const scene = useRef<HTMLElement>(null), router = useRouter(), [step, setStep] = useState<"wait" | "paint" | "drive">("wait");
   useEffect(() => {
     let gone = false;
@@ -26,16 +26,8 @@ export function Aboard({ name, next, paintings, urdu }: { name: string; next: st
   return (
     <main id="main" ref={scene} className="aboard" data-step={step}>
       <h1 className="sr-only">{`Welcome, ${forBoard(name)}. You have joined North Tours.`}</h1>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/photos/sost.webp" alt="" className="truck-road" />
-      <div className="truck-drive" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <TruckBody paintings={paintings} urdu={urdu} picture={<img {...pictureOf(paintings[0]!)} alt="" className="absolute inset-0 size-full object-cover" />}>
-          {step === "wait" ? null : <Painted words={name} slowly />}
-          <p>Welcome aboard</p>
-        </TruckBody>
-      </div>
-      <div className="truck-night" />
+      <Roadside />
+      <div className="truck-drive"><TruckBack urdu={urdu} plate="Welcome" name={step === "wait" ? "" : name}>{step !== "wait" && <Painted words={name} slowly />}</TruckBack></div>
       <Link href={next} replace className="absolute right-4 top-4 rounded-lg bg-night-deep/70 px-4 py-2 font-semibold text-white hover:bg-night-deep">Skip</Link>
     </main>
   );
