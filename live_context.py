@@ -117,6 +117,39 @@ def trip_context(p):
                    "places_destination": near or [], "weather": forecast}}
 
 
+# Towns only one of the two roads between Mansehra and Chilas passes through.
+ON_HIGHWAY = re.compile(r"\b(?:Battagram|Thakot|Besham|Pattan|Dasu|Kohistan)\b", re.IGNORECASE)
+ON_BABUSAR = re.compile(r"\b(?:Balakot|Kaghan|Naran|Babusar|Lulusar)\b", re.IGNORECASE)
+
+
+def follow_days(plan):
+    """The trip's live data with the road its days really take.
+
+    The road is chosen before the days are written. In summer that is the one over Babusar Pass, but the days may well
+    go through Besham: then the line, its distance, the stops along it and the highest point belong to the other road.
+    """
+    live = plan.get("live") or {}
+    route, points = live.get("route"), live.get("points") or []
+    if not route or len(points) < 2:
+        return live
+    days = " ".join(f"{day['title']} {day['text']}" for day in plan.get("days", []))
+    highway, babusar = bool(ON_HIGHWAY.search(days)), bool(ON_BABUSAR.search(days))
+    p, other = plan["preferences"], route.get("seasonal_alternative") or {}
+    try:
+        if highway and "Babusar Pass" in route["seasonal_passes"]:
+            better = geo.route(points[0], points[1], p["transport"], month="January")  # The year-round road, Babusar in grey.
+            if not better or "Babusar Pass" in better["seasonal_passes"]:
+                return live
+        elif babusar and not highway and "Babusar Pass" in other.get("seasonal_passes", []):
+            better = {**{k: v for k, v in route.items() if k not in {"seasonal_alternative", "bike_note"}}, **other}
+        else:
+            return live
+        usable = not (p["transport"] == "Motorbike" and better["motorway"])
+        return {**live, "route": better, "route_for_model": usable, "places_route": (geo.places_along(better) if usable else None) or []}
+    except Exception:
+        return live  # Live data is optional: the first road is better than no trip.
+
+
 ROUTE_QUESTION = re.compile(
     r"\bfrom\s+(?P<a>[\w'’ -]{3,40}?)\s+to\s+(?P<b>[\w'’ -]{3,40}?)(?=\s*[?.,!]|\s+(?:by|on|in|with|via|and|for)\b|\s*$)"
     r"|\b(?:get|go|reach|travel|drive|ride|route|road|distance|way|directions?)\s+to\s+(?P<c>[\w'’ -]{3,40}?)"

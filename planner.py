@@ -246,6 +246,7 @@ def validate_plan(state: TripState):
     plan["cited_ids"], plan["live_cited"] = live_context.split_cited(cited)
     if status != "unsupported" and live.get("ui"):
         plan["live"] = live["ui"]  # Maps, weather and stops for the UI; never shown for an unsupported trip.
+        plan["live"] = live_context.follow_days(plan)
     return {"plan": plan}
 
 

@@ -36,7 +36,7 @@ function draw(lib: Library, map: MapLibre, data: MapData, narrow: boolean) {
   const stroke = (id: string, from: string, colour: string, width: number, paint = {}, cap = "round") =>
     layer({ id, type: "line", source: from, layout: { "line-cap": cap, "line-join": "round" }, paint: { "line-color": colour, "line-width": width, ...paint } });
 
-  if (data.shortcut) { source("shortcut", line(data.shortcut)); stroke("shortcut", "shortcut", "#7f8bab", 3, { "line-dasharray": [1.5, 1.5] }); }
+  if (data.shortcut) { source("shortcut", line(data.shortcut)); stroke("shortcut-casing", "shortcut", "#ffffff", 6, { "line-opacity": 0.85 }); stroke("shortcut", "shortcut", "#5b6b99", 3, { "line-dasharray": [1.5, 1.5] }); }
   if (data.stops.length) {
     source("stops", { type: "FeatureCollection", features: data.stops.map((s) => ({ type: "Feature", properties: { label: s.label, kind: s.kind }, geometry: { type: "Point", coordinates: [s.lon, s.lat] } })) });
     layer({ id: "stops", type: "circle", source: "stops", paint: { "circle-radius": 5, "circle-stroke-color": "#fff", "circle-stroke-width": 1.5,
@@ -58,6 +58,22 @@ function draw(lib: Library, map: MapLibre, data: MapData, narrow: boolean) {
     element.setAttribute("aria-label", pin.label);
     markers.push(marker);
   }
+
+  // Two places can be close enough on the map for their numbers to touch (Karimabad and Aliabad): the later one steps aside.
+  const days = markers.filter((_, i) => data.pins[i]!.role === "day");
+  const apart = () => {
+    const taken: { x: number; y: number; half: number }[] = [];
+    for (const marker of days) {
+      const at = map.project(marker.getLngLat()), half = marker.getElement().offsetWidth / 2 || 14;
+      let x = at.x;
+      for (const other of taken) if (Math.abs(other.y - at.y) < 26 && Math.abs(other.x - x) < other.half + half) x = other.x + other.half + half + 1;
+      taken.push({ x, y: at.y, half });
+      const step = Math.round(x - at.x);
+      if (marker.getOffset().x !== step) marker.setOffset([step, 0]);
+    }
+  };
+  map.on("move", apart);
+  apart();
 
   const offroad = () => {
     if (!data.offroad) return;
@@ -113,11 +129,12 @@ function draw(lib: Library, map: MapLibre, data: MapData, narrow: boolean) {
   map.once("moveend", route);
   if (bounds.getNorthEast().distanceTo(bounds.getSouthWest()) < 3000)
     map.flyTo({ center: bounds.getCenter(), zoom: 10.5, pitch: narrow ? 40 : 55, bearing: -20, duration, essential: true });
-  else map.fitBounds(bounds, { padding: narrow ? { top: 45, bottom: 35, left: 30, right: 50 } : 70, maxZoom: 11, pitch: narrow ? 28 : data.route ? 45 : 35, bearing: -12, duration, essential: true });
+  else map.fitBounds(bounds, { padding: narrow ? { top: 45, bottom: data.shortcut || data.offroad ? 100 : 70, left: 30, right: 50 } : 70, maxZoom: 11, pitch: narrow ? 28 : data.route ? 45 : 35, bearing: -12, duration, essential: true });
 
   return () => {
     live = false;
     map.off("moveend", route);
+    map.off("move", apart);
     cancelAnimationFrame(frame);
     clearInterval(timer);
     markers.forEach((m) => m.remove());
@@ -172,7 +189,7 @@ export function MapView({ data, inline = false, className }: { data: MapData | n
   if (failed) return <p className="p-5 text-muted">The map can’t be drawn on this device.</p>;
   const key = [
     data?.route && { colour: "bg-ember", label: "Road route (estimate)" },
-    data?.shortcut && { colour: "bg-[#7f8bab]", label: "Seasonal shortcut" },
+    data?.shortcut && { colour: "bg-[#5b6b99]", label: "Seasonal shortcut" },
     data?.offroad && { colour: "bg-valley", label: data.offroad.mapped ? "Track or trail" : "Off-road leg" },
   ].filter((row) => !!row);
   return (

@@ -15,6 +15,9 @@
   joining for.
 - Repaint the landing page: a tall hand-painted truck at dusk above Hunza, beside a lit tea stall. It starts its engine, shows six
   places in its round windows, each as an original truck painting (an eagle, a trout, a boat, sheep, an ibex, a bear), greets members by name, has a horn that works, and pulls away in a puff of dust.
+- Fix trip maps that showed another road than the days take: when they go through Besham in summer, the line, distance, stops and
+  highest point now follow the Karakoram Highway. A place visited on two days has one pin with both numbers, and pins never cover
+  each other.
 - Fix the rings and the caption staying behind when the landing page's truck drives off.
 - The numbers page shows how often each invitation was shown, clicked and led to an account.
 - Bring back the public count of questions answered and trips planned, carrying on from the old app, and count sign-ups on a

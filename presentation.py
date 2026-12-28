@@ -172,17 +172,26 @@ def map_data(live, day_pins=()):
         head = live["road_head"]
         data["offroad"] = {"path": [[head["lon"], head["lat"]], [points[0]["lon"], points[0]["lat"]]], "mapped": False}
         pins.append(_pin(head, "roadhead", f"{head['name']} · road ends"))
-    # Numbered pins for the places the itinerary's days are about (consecutive repeats merged).
-    merged = []
+    # One numbered pin per place for all of its days: on the way out and on the way back it is the same spot.
+    stays = {}
     for number, place in day_pins:
-        if merged and merged[-1][1]["name"] == place["name"]:
-            merged[-1] = (merged[-1][0] + [number], place)
-        else:
-            merged.append(([number], place))
-    for numbers, place in merged:
-        span = str(numbers[0]) if len(numbers) == 1 else f"{numbers[0]}–{numbers[-1]}"
-        pins.append({**_pin(place, "day", f"Day {span} · {place['name']}"), "number": span})
+        stays.setdefault(place["name"], (place, []))[1].append(number)
+    for place, numbers in stays.values():
+        spans = _spans(numbers)
+        label = "Day" if len(numbers) == 1 else "Days"
+        pins.append({**_pin(place, "day", f"{label} {' and '.join(spans)} · {place['name']}"), "number": ", ".join(spans)})
     return data
+
+
+def _spans(numbers):
+    """[2, 6] as "2", "6" and [3, 4, 7] as "3–4", "7"."""
+    runs = []
+    for number in numbers:
+        if runs and runs[-1][1] == number - 1:
+            runs[-1][1] = number
+        else:
+            runs.append([number, number])
+    return [str(a) if a == b else f"{a}–{b}" for a, b in runs]
 
 
 def chat_route_live(live):

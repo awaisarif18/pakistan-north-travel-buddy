@@ -369,6 +369,30 @@ def chat_checks():
         assert sum("/v1/geocode/search" in c[0] for c in CALLS) == 1
 
 
+def check_road_follows_days():
+    """The map shows the road the days take, not only the one chosen before they were written."""
+    summer = {"seasonal_passes": ["Babusar Pass"], "distance_km": 567, "motorway": False, "bike_note": "x"}
+    winter = {"seasonal_passes": [], "distance_km": 610, "motorway": False, "seasonal_alternative": {**summer, "path": []}}
+    ends = [geo.point("Islamabad"), geo.point("Karimabad")]
+
+    def after(route, *titles, transport="Car", found=winter):
+        plan = {"preferences": {"transport": transport}, "days": [{"title": t, "text": ""} for t in titles],
+                "live": {"route": route, "points": ends, "route_for_model": True, "places_route": ["old"]}}
+        with patch("geo.route", return_value=found) as asked, patch("geo.places_along", return_value=["new"]):
+            return live_context.follow_days(plan), asked
+    live, asked = after(summer, "Islamabad to Besham", "Besham to Gilgit")
+    assert live["route"] is winter and live["places_route"] == ["new"] and asked.call_args.kwargs == {"month": "January"}
+    live, asked = after(summer, "Islamabad to Naran", "Naran to Gilgit")
+    assert live["route"] is summer and live["places_route"] == ["old"] and not asked.called
+    live, asked = after(winter, "Islamabad to Naran", "Over Babusar to Chilas")
+    assert live["route"]["distance_km"] == 567 and "seasonal_alternative" not in live["route"] and not asked.called
+    assert after(winter, "Islamabad to Besham")[0]["route"] is winter
+    assert after(summer, "Islamabad to Besham", found=None)[0]["route"] is summer  # No other road found: keep what there is.
+    live, _ = after(summer, "Islamabad to Besham", transport="Motorbike", found={**winter, "motorway": True})
+    assert live["places_route"] == [] and live["route_for_model"] is False
+    assert live_context.follow_days({"preferences": {}, "days": []}) == {}
+
+
 def trail_and_map_checks():
     trail = deepcopy(ROUTE)
     trail["features"][0]["geometry"]["coordinates"] = [[[74.0068, 34.7278], [74.03, 34.78], [74.0615, 34.8290]]]
@@ -390,6 +414,12 @@ def trail_and_map_checks():
     data = live_ui.map_data({"route": ratti, "points": [geo.point("Muzaffarabad"), geo.point("Ratti Gali")]})
     assert [p["role"] for p in data["pins"]] == ["origin", "destination", "roadhead"]
     assert data["offroad"]["mapped"] and data["route"] == ratti["path"]
+    # One pin per place for all its days, so the way back never covers the way out.
+    trip = [(1, "Besham"), (2, "Gilgit"), (3, "Karimabad"), (4, "Karimabad"), (5, "Aliabad"), (6, "Gilgit"), (7, "Islamabad")]
+    days = [p for p in live_ui.map_data({"route": None, "points": [geo.point("Karimabad")]}, [(n, geo.point(name)) for n, name in trip])["pins"] if p["role"] == "day"]
+    assert [(p["number"], p["label"]) for p in days] == [("1", "Day 1 · Besham"), ("2, 6", "Days 2 and 6 · Gilgit"), ("3–4", "Days 3–4 · Karimabad"),
+                                                         ("5", "Day 5 · Aliabad"), ("7", "Day 7 · Islamabad")]
+    check_road_follows_days()
     chat = live_ui.map_data({"points": [geo.point("Fairy Meadows")], "road_head": geo.point("Raikot Bridge")})
     assert [p["role"] for p in chat["pins"]] == ["destination", "roadhead"] and "route" not in chat
     template = live_ui.MAP_TEMPLATE.read_text(encoding="utf-8")
