@@ -11,7 +11,7 @@ export function Example() {
         <h2 className="display max-w-[12ch] text-[clamp(2rem,4.6vw,3.5rem)]">Answers you can check</h2>
         <Counter />
       </div>
-      <div data-frame className="trip-frame max-lg:order-first">{/* The picture from the trip sentence lands here (components/your-trip.tsx). */}</div>
+      <div data-frame className="trip-frame max-lg:order-first" />{/* The picture from the trip sentence lands here (components/your-trip.tsx). */}
       <div className="self-start">
         <p className="ml-auto w-fit max-w-[27rem] rounded-2xl rounded-br-md bg-night px-5 py-3.5 text-lg font-semibold text-white">When is Babusar Pass open, and how do I reach Hunza when it is closed?</p>
         <p className="mt-4 max-w-[36rem] text-lg">Babusar Pass is a seasonal route: the guide lists the Naran–Babusar road as May–October only, says the pass closes with the first snow, and gives a reopening of around May. <Cite n={1} /></p>

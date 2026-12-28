@@ -6,6 +6,7 @@
   Khunjerab as you scroll, and leaves you to walk to K2; then one sentence tells you where to go. One question box stays with
   you all the way and glides into the Ask page. It replaces the mountain with the movable sun, the highway carousel, the region cards
   and the month picker.
+- Fix place pages and the header being wider than a phone, and make the landing page scroll smoothly on phones.
 - The invitation to join now waits until someone has had an answer or a trip.
 - Bring back the public count of questions answered and trips planned, carrying on from the old app, and count sign-ups on a
   numbers page only the owner can open.

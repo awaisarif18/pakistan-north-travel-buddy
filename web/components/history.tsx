@@ -17,7 +17,7 @@ export function History() {
   ];
   return (
     <>
-      <button type="button" className="ml-1 rounded-lg border-[1.5px] border-white/60 px-2 py-2 sm:px-3 font-semibold leading-none hover:border-white hover:bg-white/15 sm:ml-3" onClick={() => drawer.current?.showModal()}>Saved</button>
+      <button type="button" className="ml-1 rounded-lg border-[1.5px] border-white/60 px-2 py-2 max-[374px]:px-1.5 max-[374px]:text-[0.92rem] sm:px-3 font-semibold leading-none hover:border-white hover:bg-white/15 sm:ml-3" onClick={() => drawer.current?.showModal()}>Saved</button>
       <dialog ref={drawer} aria-label="Saved" onClick={(e) => e.target === drawer.current && drawer.current?.close()}
         className="m-0 ml-auto h-dvh max-h-none w-[min(25rem,92vw)] max-w-none bg-sheet text-ink shadow-lift backdrop:bg-night-deep/55 open:flex open:flex-col starting:open:translate-x-8 starting:open:opacity-0 transition-[translate,opacity] duration-300 motion-reduce:transition-none">
         <div className="flex items-center justify-between px-6 pb-2 pt-5">

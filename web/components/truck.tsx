@@ -8,16 +8,19 @@ export type Painting = { slug: string; name: string; ask: string; file: string; 
 const CHAINS = 25, SWEEP = 5200; // How long the headlights look around before they rest on the painting.
 
 /** The back of a painted truck, at night on the Karakoram Highway. The pointer is your headlights; a round window puts its place in the painting.
- *  How far it has driven away comes from the page (components/journey.tsx), as --go, --far and --night. */
+ *  components/journey.tsx drives it away. */
 export function Truck({ paintings, urdu, now, onPaint }: { paintings: Painting[]; urdu: string; now: number; onPaint: (to: number) => void }) {
   const scene = useRef<HTMLElement>(null), [was, setWas] = useState<number | null>(null);
 
   useEffect(() => {
     const box = scene.current!;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; // The light stays on the painting.
+    // No pointer to follow, or no wish for movement: the light stays on the painting.
+    if (matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
+    const page = box.closest(".journey")!, lights = box.querySelectorAll<HTMLElement>(".truck-night, .truck-beam"), chains = box.querySelector<HTMLElement>(".truck-chains")!;
     let x = box.clientWidth / 2, y = box.clientHeight * 1.15, swing = 0, speed = 0, frame = 0, began = 0;
     let aim: { x: number; y: number } | null = null;
     const step = (time: number) => {
+      if (page.hasAttribute("data-driving")) { frame = 0; return; }
       began ||= time;
       const age = time - began, w = box.clientWidth, h = box.clientHeight;
       const to = aim ?? (age < SWEEP ? { x: w * (0.5 + 0.26 * Math.sin(age / 830)), y: h * (0.5 - 0.1 * Math.sin(age / 640)) } : { x: w / 2, y: h * 0.52 });
@@ -25,9 +28,8 @@ export function Truck({ paintings, urdu, now, onPaint }: { paintings: Painting[]
       x += dx; y += dy;
       speed = (speed - swing * 0.05 - dx * 0.09) * 0.94;
       swing = Math.max(-26, Math.min(26, swing + speed));
-      box.style.setProperty("--x", `${x.toFixed(1)}px`);
-      box.style.setProperty("--y", `${y.toFixed(1)}px`);
-      box.style.setProperty("--swing", `${swing.toFixed(2)}deg`);
+      for (const light of lights) { light.style.setProperty("--x", `${x.toFixed(1)}px`); light.style.setProperty("--y", `${y.toFixed(1)}px`); }
+      chains.style.setProperty("--swing", `${swing.toFixed(2)}deg`);
       const still = age > SWEEP && Math.abs(dx) + Math.abs(dy) < 0.05 && Math.abs(speed) + Math.abs(swing) < 0.05;
       frame = still ? 0 : requestAnimationFrame(step);
     };

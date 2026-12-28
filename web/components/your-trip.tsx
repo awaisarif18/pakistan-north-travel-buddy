@@ -1,16 +1,19 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { MONTHS } from "@/lib/season";
 import { find, spans, type Wish, type Wishes } from "@/lib/wishes";
 
 const DAYS = [3, 5, 7, 10]; // The planner makes trips of up to 10 days.
+/** Told how far the trip has scrolled away, in screens. */
+export type Leave = (gone: number) => void;
 type Choice = { days: number; month: number; wish: string; which: number };
 
 /** One sentence to fill in. The picture and the place answer at once from the guide's own seasons; no question is spent.
  *  It arrives over the last photo of the climb; its own picture opens once it is there, and leaves into the painted frame of the next part. */
-export function YourTrip({ wishes, winter, arrived, onAim }: { wishes: Wishes; winter: { picture: string; focus: number }; arrived: boolean; onAim: (question: string) => void }) {
-  const names = Object.keys(wishes), box = useRef<HTMLElement>(null), layer = useRef<HTMLDivElement>(null), words = useRef<HTMLDivElement>(null), timer = useRef(0);
+export function YourTrip({ wishes, winter, arrived, near, onAim, pin, leave }: { wishes: Wishes; winter: { picture: string; focus: number }; arrived: boolean; near: boolean; onAim: (question: string) => void; pin: HTMLElement | null; leave: React.RefObject<Leave> }) {
+  const names = Object.keys(wishes), box = useRef<HTMLElement>(null), layer = useRef<HTMLDivElement>(null), photo = useRef<HTMLDivElement>(null), shade = useRef<HTMLDivElement>(null), frame = useRef<HTMLImageElement>(null), ratio = useRef(1.5), words = useRef<HTMLDivElement>(null), timer = useRef(0);
   const [choice, setChoice] = useState<Choice>({ days: 5, month: 4, wish: names[0]!, which: 0 });
   const [shots, setShots] = useState<{ id: number; picture: string; focus: number; x: number; y: number }[]>([]);
   const found = find(wishes, choice.wish, choice.month, choice.days);
@@ -26,31 +29,36 @@ export function YourTrip({ wishes, winter, arrived, onAim }: { wishes: Wishes; w
   const question = found.kind === "yes" ? `What should I know before going to ${place!.name}?` : `What is open in ${MONTHS[choice.month]}?`;
   useEffect(() => onAim(question), [question, onAim]);
 
-  useEffect(() => { // Where the picture is: over the whole screen, then shrinking into [data-frame]. Both ends are measured, so it lands exactly.
+  useEffect(() => { // The picture shrinks from the whole screen into [data-frame]. It is only scaled, never resized, so a phone need not draw it again.
+    const el = layer.current, slot = document.querySelector<HTMLElement>("[data-frame]");
+    if (!pin || !el || !slot) return;
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    const place = () => {
-      frame = 0;
-      const section = box.current!.getBoundingClientRect(), slot = document.querySelector("[data-frame]")!.getBoundingClientRect();
-      if (section.top > innerHeight * 1.2 || slot.bottom < -200) return;
-      const gone = Math.min(1, Math.max(0, (-section.top / section.height - 0.1) / 0.66)), p = calm.matches ? Math.round(gone) : gone * gone * (3 - 2 * gone);
-      const from = [0, -Math.max(0, section.top), section.width, section.height], to = [slot.left - section.left, slot.top - section.top, slot.width, slot.height];
-      const [x, y, w, h] = from.map((a, i) => a + (to[i]! - a) * p), el = layer.current!;
-      el.style.left = `${x}px`; el.style.top = `${y}px`; el.style.width = `${w}px`; el.style.height = `${h}px`;
-      el.style.setProperty("--shade", String(1 - Math.min(1, p * 1.6)));
-      el.style.setProperty("--frame", String(Math.min(1, Math.max(0, (p - 0.08) / 0.3))));
-      el.toggleAttribute("data-landed", p > 0.98);
-      words.current!.style.opacity = String(1 - Math.min(1, gone * 3.5));
+    let w = 1, h = 1, left = 0, top = 0, sw = 1, sh = 1, last = -1;
+    const measure = () => {
+      const road = pin.parentElement!.getBoundingClientRect(), to = slot.getBoundingClientRect();
+      w = pin.offsetWidth; h = pin.offsetHeight; left = to.left - road.left; top = to.top - (road.bottom - h); sw = to.width; sh = to.height; last = -1;
     };
-    const later = () => { frame ||= requestAnimationFrame(place); };
-    place();
-    const sizes = new ResizeObserver(later); // The answer's words change the height of the section.
-    sizes.observe(box.current!); sizes.observe(document.querySelector("[data-frame]")!);
-    addEventListener("scroll", later, { passive: true });
-    return () => { cancelAnimationFrame(frame); sizes.disconnect(); removeEventListener("scroll", later); };
-  }, []);
+    const mix = (a: number, b: number, p: number) => a + (b - a) * p;
+    leave.current = (gone) => {
+      const t = Math.min(1, Math.max(0, (gone - 0.06) / 0.72)), p = calm.matches ? Math.round(t) : t * t * (3 - 2 * t);
+      if (p === last) return;
+      last = p;
+      const sx = mix(1, sw / w, p), sy = mix(1, sh / h, p), wide = Math.max(w, h * ratio.current), k = mix(1, Math.max(sw / wide, (sh * ratio.current) / wide), p);
+      el.style.transform = `translate3d(${mix(0, left, p).toFixed(1)}px, ${mix(0, top, p).toFixed(1)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+      photo.current!.style.transform = `scale(${(k / sx).toFixed(4)}, ${(k / sy).toFixed(4)})`; // Undoes the squeeze, so the photo keeps its shape.
+      shade.current!.style.opacity = String(1 - Math.min(1, p * 1.6));
+      frame.current!.style.opacity = String(Math.min(1, Math.max(0, (p - 0.08) / 0.3)));
+      words.current!.style.opacity = String(1 - Math.min(1, t * 3.2));
+      el.toggleAttribute("data-moving", p > 0 && p < 1);
+      slot.toggleAttribute("data-landed", p === 1);
+    };
+    measure();
+    const sizes = new ResizeObserver(() => { measure(); dispatchEvent(new Event("scroll")); });
+    sizes.observe(pin); sizes.observe(pin.parentElement!); sizes.observe(slot);
+    return () => { sizes.disconnect(); leave.current = () => {}; };
+  }, [pin, leave]);
   // Each new picture opens as a circle from the word that was changed, over the one before it.
-  useEffect(() => { setShots((all) => (all.at(-1)?.picture === shown.picture ? all : [...all.slice(-1), { id: (all.at(-1)?.id ?? 0) + 1, picture: shown.picture, focus: shown.focus, ...from.current }])); }, [shown.picture, shown.focus]);
+  useEffect(() => { if (near) setShots((all) => (all.at(-1)?.picture === shown.picture ? all : [...all.slice(-1), { id: (all.at(-1)?.id ?? 0) + 1, picture: shown.picture, focus: shown.focus, ...from.current }])); }, [shown.picture, shown.focus, near]);
 
   const change = (el: Element | null, next: Partial<Choice>) => {
     if (el && box.current) { const a = el.getBoundingClientRect(), b = box.current.getBoundingClientRect(); from.current = { x: a.left + a.width / 2 - b.left, y: a.top + a.height / 2 - b.top }; }
@@ -69,16 +77,19 @@ export function YourTrip({ wishes, winter, arrived, onAim }: { wishes: Wishes; w
 
   return (
     <section ref={box} id="your-trip" className="relative scroll-mt-[-5rem] text-white">
-      <div ref={layer} className="trip-layer" data-on={arrived || undefined}>
-      {shots.map((s, i) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={s.id} src={s.picture} alt="" loading="lazy" className={`absolute inset-0 size-full object-cover ${i && s.id > 1 ? "trip-shot" : ""}`} style={{ objectPosition: `50% ${s.focus}%`, "--x": `${s.x}px`, "--y": `${s.y}px` } as React.CSSProperties} />
-      ))}
-        <div className="trip-shade" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/truck/frame.svg" alt="" loading="lazy" className="absolute inset-0 size-full opacity-(--frame)" />
-        {place && <p className="truck-caption trip-caption"><span><Link href={`/places/${place.slug}`} className="font-bold underline underline-offset-2">{place.name}</Link> {place.credit?.text}</span></p>}
-      </div>
+      {pin && createPortal(
+        <div ref={layer} className="trip-layer" data-on={arrived || undefined} aria-hidden>
+          <div ref={photo} className="absolute inset-0" style={{ transformOrigin: `50% ${shown.focus}%` }}>
+            {shots.map((s, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={s.id} src={s.picture} alt="" className={`trip-photo ${i && s.id > 1 ? "trip-shot" : ""}`} onLoad={(e) => { ratio.current = e.currentTarget.naturalWidth / e.currentTarget.naturalHeight; e.currentTarget.style.setProperty("--ratio", String(ratio.current)); }} style={{ "--focus": s.focus / 100, "--x": `${s.x}px`, "--y": `${s.y}px` } as React.CSSProperties} />
+            ))}
+          </div>
+          <div ref={shade} className="trip-shade" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img ref={frame} src="/truck/frame.svg" alt="" className="absolute inset-0 size-full opacity-0" />
+        </div>, pin)}
+      {pin && place && createPortal(<p className="truck-caption trip-caption"><span><Link href={`/places/${place.slug}`} className="font-bold underline underline-offset-2">{place.name}</Link> {place.credit?.text}</span></p>, document.querySelector("[data-frame]")!)}
       <div ref={words} className="relative flex min-h-lvh flex-col justify-between gap-10 px-5 pb-[calc(100lvh-100svh+6.6rem)] pt-[clamp(3rem,10svh,6rem)] sm:px-[6vw]">
       <h2 className="display max-w-[13em] text-[clamp(2.3rem,min(7.2vw,12.5svh),7rem)] leading-[1.09]">
         I have <select className={word} aria-label="How long" value={choice.days} onChange={(e) => change(e.target, { days: Number(e.target.value) })}>{DAYS.map((d) => <option key={d} value={d}>{d} days</option>)}</select>{" "}

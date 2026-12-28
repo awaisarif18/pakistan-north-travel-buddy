@@ -133,4 +133,5 @@ The landing page is one journey behind one pinned screen (`components/journey.ts
 
 There is one question box. It is painted on the bumper, then stays at the foot of the screen and suggests a question about
 what is on it. Pressing Ask glides it into place on `/ask` (React's `ViewTransition`, name `question`). With reduced motion
-each part switches instead of moving. A thin strip of the truck's tape under the header is all the other pages have of it.
+each part switches instead of moving. To stay smooth on phones, a frame may only change `transform`, `opacity` and
+`visibility` on single elements, and never measure or resize; `npm run test:phone` checks that nothing is wider than a phone. A thin strip of the truck's tape under the header is all the other pages have of it.

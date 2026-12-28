@@ -54,7 +54,7 @@ export default async function Page({ params }: Props) {
           {photos.length > 1 && <div className="space-y-5">{photos.slice(1).map((p) => <Photo key={p.file} photo={p} />)}</div>}
         </section>
       )}
-      <div className="mx-auto grid max-w-[80rem] gap-x-16 gap-y-12 px-5 py-14 sm:px-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:py-20">
+      <div className="mx-auto grid max-w-[80rem] grid-cols-1 gap-x-16 gap-y-12 px-5 py-14 sm:px-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:py-20">
         <div className="max-w-[42rem]">
           <p className="text-[1.35rem] font-medium leading-[1.5]">{units(place.lead)}</p>
           {SECTIONS.map(([field, title]) => place[field] && (
