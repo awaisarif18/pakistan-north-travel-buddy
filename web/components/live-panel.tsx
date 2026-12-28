@@ -43,7 +43,7 @@ function Places({ title, places }: { title: string; places: Listing[] }) {
   const groups = Object.entries(Object.groupBy(places, (p) => p.kind));
   return (
     <details className="group border-t border-line pt-3">
-      <summary className="flex items-center justify-between font-bold hover:text-sign">{title}<span className="text-muted transition group-open:rotate-45" aria-hidden>+</span></summary>
+      <summary className="flex items-center justify-between font-bold hover:text-ember">{title}<span className="text-muted transition group-open:rotate-45" aria-hidden>+</span></summary>
       <p className="mt-1 text-[0.92rem] text-muted">Names from OpenStreetMap, not checked by us. Confirm opening and prices locally.</p>
       {groups.map(([kind, rows]) => (
         <div key={kind} className="mt-3">
@@ -51,7 +51,7 @@ function Places({ title, places }: { title: string; places: Listing[] }) {
           <ul className="mt-0.5 space-y-0.5">
             {rows!.slice(0, 12).map((p, i) => (
               <li key={i} className="flex justify-between gap-3">
-                <a href={p.url} target="_blank" rel="noopener" className="truncate underline decoration-line underline-offset-4 hover:decoration-sign">{p.name}</a>
+                <a href={p.url} target="_blank" rel="noopener" className="truncate underline decoration-line underline-offset-4 hover:decoration-glow">{p.name}</a>
                 {p.km !== undefined && <span className="shrink-0 font-mono text-[0.92rem] text-muted">km {p.km}</span>}
               </li>
             ))}

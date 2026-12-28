@@ -15,6 +15,18 @@ const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type Library = typeof import("maplibre-gl");
 
+/** Repaints the public map style in the site's inks: pale lilac ground, turquoise water, navy names. */
+function ink(map: MapLibre) {
+  const paint = (id: string, property: string, value: unknown) => { try { map.setPaintProperty(id, property as never, value as never); } catch { /* This layer has no such property. */ } };
+  for (const { id, type } of map.getStyle().layers) {
+    if (type === "background") paint(id, "background-color", "#eceff8");
+    else if (type === "raster" || /poi|housenumber|building/.test(id)) map.setLayoutProperty(id, "visibility", "none");
+    else if (type === "fill") { paint(id, "fill-color", /water/.test(id) ? "#58b4c4" : /ice|glacier/.test(id) ? "#ffffff" : /wood|forest|grass|park|cover|wetland/.test(id) ? "#cfe0d6" : "#e6e9f4"); if (!/water/.test(id)) paint(id, "fill-opacity", 0.75); }
+    else if (type === "line") paint(id, "line-color", /water/.test(id) ? "#58b4c4" : /boundary/.test(id) ? "#a08fae" : /casing/.test(id) ? "#c3cadd" : "#ffffff");
+    else if (type === "symbol") { paint(id, "text-color", /water/.test(id) ? "#1d6f80" : "#24365c"); paint(id, "text-halo-color", "#f5f7fc"); }
+  }
+}
+
 /** Draws one answer or trip and returns the function that takes it off the map again. */
 function draw(lib: Library, map: MapLibre, data: MapData, narrow: boolean) {
   const reduced = still(), markers: Marker[] = [], layers: string[] = [], sources: string[] = [];
@@ -24,7 +36,7 @@ function draw(lib: Library, map: MapLibre, data: MapData, narrow: boolean) {
   const stroke = (id: string, from: string, colour: string, width: number, paint = {}, cap = "round") =>
     layer({ id, type: "line", source: from, layout: { "line-cap": cap, "line-join": "round" }, paint: { "line-color": colour, "line-width": width, ...paint } });
 
-  if (data.shortcut) { source("shortcut", line(data.shortcut)); stroke("shortcut", "shortcut", "#7d8b83", 3, { "line-dasharray": [1.5, 1.5] }); }
+  if (data.shortcut) { source("shortcut", line(data.shortcut)); stroke("shortcut", "shortcut", "#7f8bab", 3, { "line-dasharray": [1.5, 1.5] }); }
   if (data.stops.length) {
     source("stops", { type: "FeatureCollection", features: data.stops.map((s) => ({ type: "Feature", properties: { label: s.label, kind: s.kind }, geometry: { type: "Point", coordinates: [s.lon, s.lat] } })) });
     layer({ id: "stops", type: "circle", source: "stops", paint: { "circle-radius": 5, "circle-stroke-color": "#fff", "circle-stroke-width": 1.5,
@@ -50,7 +62,7 @@ function draw(lib: Library, map: MapLibre, data: MapData, narrow: boolean) {
   const offroad = () => {
     if (!data.offroad) return;
     source("offroad", line(data.offroad.path));
-    stroke("offroad", "offroad", "#8a5521", 3.5, { "line-dasharray": [0, 4, 3] }, "butt");
+    stroke("offroad", "offroad", "#1f5f5a", 3.5, { "line-dasharray": [0, 4, 3] }, "butt");
     if (reduced) return;
     const dashes = [[0, 4, 3], [0.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1], [2.5, 4, 0.5], [3, 4, 0], [0, 0.5, 3, 3.5], [0, 1, 3, 3], [0, 1.5, 3, 2.5], [0, 2, 3, 2], [0, 2.5, 3, 1.5], [0, 3, 3, 1], [0, 3.5, 3, 0.5]];
     let i = 0;
@@ -133,9 +145,10 @@ export function MapView({ data, inline = false, className }: { data: MapData | n
       view.addControl(new lib.NavigationControl({ visualizePitch: true }), "top-right");
       view.addControl(new lib.FullscreenControl(), "top-right");
       view.on("load", () => {
+        ink(view);
         view.addSource("dem", TERRAIN);
         view.addSource("shade", TERRAIN);
-        view.addLayer({ id: "hillshade", type: "hillshade", source: "shade", paint: { "hillshade-exaggeration": 0.55, "hillshade-shadow-color": "#3f5248", "hillshade-highlight-color": "#ffffff" } },
+        view.addLayer({ id: "hillshade", type: "hillshade", source: "shade", paint: { "hillshade-exaggeration": 0.7, "hillshade-shadow-color": "#3a4a7a", "hillshade-highlight-color": "#ffe9d6", "hillshade-accent-color": "#a08fae" } },
           view.getStyle().layers.find((l) => l.type === "symbol")?.id);
         view.setTerrain({ source: "dem", exaggeration: 1.35 });
         box.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
@@ -158,15 +171,15 @@ export function MapView({ data, inline = false, className }: { data: MapData | n
 
   if (failed) return <p className="p-5 text-muted">The map can’t be drawn on this device.</p>;
   const key = [
-    data?.route && { colour: "bg-route", label: "Road route (estimate)" },
-    data?.shortcut && { colour: "bg-[#7d8b83]", label: "Seasonal shortcut" },
-    data?.offroad && { colour: "bg-[#8a5521]", label: data.offroad.mapped ? "Track or trail" : "Off-road leg" },
+    data?.route && { colour: "bg-ember", label: "Road route (estimate)" },
+    data?.shortcut && { colour: "bg-[#7f8bab]", label: "Seasonal shortcut" },
+    data?.offroad && { colour: "bg-valley", label: data.offroad.mapped ? "Track or trail" : "Off-road leg" },
   ].filter((row) => !!row);
   return (
-    <div className={`relative bg-[#dfe7e1] ${className}`}>
+    <div className={`relative bg-ice ${className}`}>
       <div ref={box} className="size-full" /> {/* MapLibre sets this box to position: relative. */}
       {key.length > 0 && (
-        <ul className="absolute bottom-2.5 left-2.5 rounded-md bg-white/95 px-3 pb-1 pt-1.5 text-[0.85rem] font-semibold leading-relaxed shadow">
+        <ul className="absolute bottom-2.5 left-2.5 rounded-lg bg-white/95 px-3 py-1.5 text-[0.85rem] font-semibold leading-relaxed shadow">
           {key.map((row) => <li key={row.label} className="flex items-center gap-2"><span className={`mb-0.5 h-1 w-5 rounded ${row.colour}`} />{row.label}</li>)}
         </ul>
       )}

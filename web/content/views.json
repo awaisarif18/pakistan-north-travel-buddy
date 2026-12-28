@@ -1,0 +1,1024 @@
+{
+ "aliabad": {
+  "words": "Looking south from Aliabad",
+  "light": "dawn",
+  "peaks": [
+   {
+    "name": "Rakaposhi",
+    "x": 0.9633,
+    "y": 0.3802
+   }
+  ]
+ },
+ "anakar-valley": {
+  "words": "Looking east from Anakar Valley",
+  "light": "day",
+  "peaks": []
+ },
+ "andrab-lake": {
+  "words": "Looking south-east from Andrab Lake",
+  "light": "dawn",
+  "peaks": []
+ },
+ "arandu": {
+  "words": "Looking west from Arandu",
+  "light": "moon",
+  "peaks": []
+ },
+ "arang-kel": {
+  "words": "Looking north from Arang Kel",
+  "light": "dusk",
+  "peaks": []
+ },
+ "askole": {
+  "words": "Looking south from Askole",
+  "light": "dawn",
+  "peaks": []
+ },
+ "astore-valley": {
+  "words": "Looking south-east from Astore Valley",
+  "light": "day",
+  "peaks": []
+ },
+ "athmuqam": {
+  "words": "Looking south-west from Athmuqam",
+  "light": "day",
+  "peaks": []
+ },
+ "attabad-lake": {
+  "words": "Looking south-east from Attabad Lake",
+  "light": "day",
+  "peaks": []
+ },
+ "babusar-pass": {
+  "words": "Looking east from Babusar Pass",
+  "light": "moon",
+  "peaks": [
+   {
+    "name": "Nanga Parbat",
+    "x": 0.3213,
+    "y": 0.6218
+   }
+  ]
+ },
+ "bahrain": {
+  "words": "Looking east from Bahrain",
+  "light": "day",
+  "peaks": []
+ },
+ "balakot": {
+  "words": "Looking north from Balakot",
+  "light": "dusk",
+  "peaks": []
+ },
+ "barah-broq": {
+  "words": "Looking south-west from Barah Broq",
+  "light": "day",
+  "peaks": []
+ },
+ "bari-la-lake": {
+  "words": "Looking north-west from Bari La Lake",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Nanga Parbat",
+    "x": 0.2652,
+    "y": 0.6946
+   },
+   {
+    "name": "Haramosh",
+    "x": 0.6344,
+    "y": 0.711
+   }
+  ]
+ },
+ "bashkargol-lake": {
+  "words": "Looking south-west from Bashkargol Lake",
+  "light": "day",
+  "peaks": []
+ },
+ "batura-glacier": {
+  "words": "Looking south-east from Batura Glacier",
+  "light": "dawn",
+  "peaks": []
+ },
+ "beshai-meadow": {
+  "words": "Looking south from Beshai Meadow",
+  "light": "dawn",
+  "peaks": []
+ },
+ "besham": {
+  "words": "Looking north from Besham",
+  "light": "dusk",
+  "peaks": []
+ },
+ "bilamik": {
+  "words": "Looking south-east from Bilamik",
+  "light": "dawn",
+  "peaks": []
+ },
+ "birir": {
+  "words": "Looking north-east from Birir",
+  "light": "dawn",
+  "peaks": [
+   {
+    "name": "Tirich Mir",
+    "x": 0.1895,
+    "y": 0.6208
+   }
+  ]
+ },
+ "boibar-valley": {
+  "words": "Looking south-west from Boibar Valley",
+  "light": "dusk",
+  "peaks": []
+ },
+ "booni": {
+  "words": "Looking south-east from Booni",
+  "light": "dawn",
+  "peaks": []
+ },
+ "borith-lake": {
+  "words": "Looking east from Borith Lake",
+  "light": "moon",
+  "peaks": []
+ },
+ "bumburet": {
+  "words": "Looking east from Bumburet",
+  "light": "day",
+  "peaks": []
+ },
+ "burzil-pass": {
+  "words": "Looking east from Burzil Pass",
+  "light": "day",
+  "peaks": []
+ },
+ "chamra-peak": {
+  "words": "Chamra Peak from the south",
+  "light": "dusk",
+  "peaks": []
+ },
+ "chapursan-valley": {
+  "words": "Looking south from Zood Khun",
+  "light": "dawn",
+  "peaks": []
+ },
+ "charakusa-valley": {
+  "words": "Looking south-east from Charakusa Valley",
+  "light": "day",
+  "peaks": []
+ },
+ "chilas": {
+  "words": "Looking south-east from Chilas",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Nanga Parbat",
+    "x": 0.1807,
+    "y": 0.5328
+   }
+  ]
+ },
+ "chilinji-pass": {
+  "words": "Looking south-east from Chilinji Pass",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Batura Sar",
+    "x": 0.5784,
+    "y": 0.661
+   }
+  ]
+ },
+ "chitral": {
+  "words": "Looking north-east from Chitral",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Tirich Mir",
+    "x": 0.0605,
+    "y": 0.5455
+   }
+  ]
+ },
+ "chitta-katta-lake": {
+  "words": "Looking north-east from Chitta Katta Lake",
+  "light": "dawn",
+  "peaks": []
+ },
+ "chogo-lungma-glacier": {
+  "words": "Looking west from Chogo Lungma Glacier",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Spantik",
+    "x": 0.8716,
+    "y": 0.4837
+   }
+  ]
+ },
+ "concordia-and-k2-base-camp": {
+  "words": "Looking north from Concordia and K2 Base Camp",
+  "light": "dawn",
+  "peaks": [
+   {
+    "name": "Broad Peak",
+    "x": 0.6835,
+    "y": 0.2243
+   },
+   {
+    "name": "K2",
+    "x": 0.3753,
+    "y": 0.3936
+   }
+  ]
+ },
+ "dagri-bangla": {
+  "words": "Looking north-east from Dagri Bangla",
+  "light": "dawn",
+  "peaks": []
+ },
+ "daral-lake": {
+  "words": "Looking north from Daral Lake",
+  "light": "dusk",
+  "peaks": []
+ },
+ "darkot-pass": {
+  "words": "Looking west from Darkot Pass",
+  "light": "moon",
+  "peaks": []
+ },
+ "deosai": {
+  "words": "Looking north from Deosai",
+  "light": "dawn",
+  "peaks": []
+ },
+ "diran-base-camp": {
+  "words": "Looking south-west from Diran Base Camp",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Rakaposhi",
+    "x": 0.8066,
+    "y": 0.2269
+   }
+  ]
+ },
+ "diran-peak": {
+  "words": "Diran Peak from the north-east",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Diran",
+    "x": 0.5199,
+    "y": 0.2284
+   }
+  ]
+ },
+ "distaghil-sar": {
+  "words": "Distaghil Sar from the north",
+  "light": "dusk",
+  "peaks": []
+ },
+ "fairy-meadows": {
+  "words": "Looking south from Fairy Meadows",
+  "light": "dawn",
+  "peaks": [
+   {
+    "name": "Nanga Parbat",
+    "x": 0.5689,
+    "y": 0.3269
+   }
+  ]
+ },
+ "falaksar-peak": {
+  "words": "Falaksar Peak from the north-east",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Falak Sar",
+    "x": 0.494,
+    "y": 0.2729
+   }
+  ]
+ },
+ "feroza-lake": {
+  "words": "Looking east from Feroza Lake",
+  "light": "moon",
+  "peaks": []
+ },
+ "gabin-jaba": {
+  "words": "Looking north from Gabin Jaba",
+  "light": "dawn",
+  "peaks": []
+ },
+ "gilgit": {
+  "words": "Looking north from Gilgit",
+  "light": "dawn",
+  "peaks": []
+ },
+ "gittidas-meadows": {
+  "words": "Looking south-east from Gittidas Meadows",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Nanga Parbat",
+    "x": 0.0346,
+    "y": 0.6313
+   }
+  ]
+ },
+ "golain-valley": {
+  "words": "Looking south from Golain Valley",
+  "light": "dawn",
+  "peaks": []
+ },
+ "golden-peak": {
+  "words": "Golden Peak from the north-east",
+  "light": "day",
+  "peaks": []
+ },
+ "gondogoro-la": {
+  "words": "Looking south-east from Gondogoro La",
+  "light": "day",
+  "peaks": []
+ },
+ "gujjar-sar-pass": {
+  "words": "Looking north from Gujjar Sar Pass",
+  "light": "dusk",
+  "peaks": []
+ },
+ "gulmit": {
+  "words": "Looking south-west from Gulmit",
+  "light": "day",
+  "peaks": []
+ },
+ "hapakun": {
+  "words": "Looking south from Hapakun",
+  "light": "dawn",
+  "peaks": [
+   {
+    "name": "Rakaposhi",
+    "x": 0.8989,
+    "y": 0.1716
+   },
+   {
+    "name": "Diran",
+    "x": 0.0725,
+    "y": 0.3572
+   }
+  ]
+ },
+ "haramosh-valley": {
+  "words": "Looking south-east from Kutwal Lake",
+  "light": "day",
+  "peaks": []
+ },
+ "herligkoffer-base-camp": {
+  "words": "Looking west from Herligkoffer Base Camp",
+  "light": "day",
+  "peaks": []
+ },
+ "hispar-pass": {
+  "words": "Looking south from Hispar Pass",
+  "light": "dawn",
+  "peaks": []
+ },
+ "hopar": {
+  "words": "Looking east from Hopar",
+  "light": "moon",
+  "peaks": []
+ },
+ "hunza-valley": {
+  "words": "Looking south from Karimabad",
+  "light": "dawn",
+  "peaks": [
+   {
+    "name": "Diran",
+    "x": 0.5039,
+    "y": 0.4367
+   },
+   {
+    "name": "Rakaposhi",
+    "x": 0.8916,
+    "y": 0.4448
+   },
+   {
+    "name": "Spantik",
+    "x": 0.0548,
+    "y": 0.5704
+   }
+  ]
+ },
+ "hushe": {
+  "words": "Looking north from Hushe",
+  "light": "dusk",
+  "peaks": [
+   {
+    "name": "Masherbrum",
+    "x": 0.5004,
+    "y": 0.4493
+   }
+  ]
+ },
+ "hussaini": {
+  "words": "Looking west from Hussaini",
+  "light": "moon",
+  "peaks": []
+ },
+ "ishkoman-valley": {
+  "words": "Looking south-east from Ishkoman Valley",
+  "light": "day",
+  "peaks": []
+ },
+ "izmis-lake": {
+  "words": "Looking north from Izmis Lake",
+  "light": "dusk",
+  "peaks": []
+ },
+ "jahaz-banda": {
+  "words": "Looking south from Jahaz Banda",
+  "light": "dawn",
+  "peaks": []
+ },
+ "kachura-lakes": {
+  "words": "Looking north-east from Kachura Lakes",
+  "light": "day",
+  "peaks": []
+ },
+ "kaghan-valley": {
+  "words": "Looking east from Naran",
+  "light": "moon",
+  "peaks": []
+ },
+ "kalam": {
+  "words": "Looking east from Kalam",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Falak Sar",
+    "x": 0.0347,
+    "y": 0.5435
+   }
+  ]
+ },
+ "kalash-valleys": {
+  "words": "Looking east from Bumburet",
+  "light": "day",
+  "peaks": []
+ },
+ "kandol-lake": {
+  "words": "Looking south from Kandol Lake",
+  "light": "dawn",
+  "peaks": []
+ },
+ "karambar-lake": {
+  "words": "Looking north-west from Karambar Lake",
+  "light": "day",
+  "peaks": []
+ },
+ "karambar-pass": {
+  "words": "Looking south-east from Karambar Pass",
+  "light": "day",
+  "peaks": []
+ },
+ "karimabad": {
+  "words": "Looking south from Karimabad",
+  "light": "dawn",
+  "peaks": [
+   {
+    "name": "Diran",
+    "x": 0.5039,
+    "y": 0.4367
+   },
+   {
+    "name": "Rakaposhi",
+    "x": 0.8916,
+    "y": 0.4448
+   },
+   {
+    "name": "Spantik",
+    "x": 0.0548,
+    "y": 0.5704
+   }
+  ]
+ },
+ "katora-lake": {
+  "words": "Looking south from Katora Lake",
+  "light": "dusk",
+  "peaks": []
+ },
+ "kel": {
+  "words": "Looking south-east from Kel",
+  "light": "day",
+  "peaks": []
+ },
+ "keran": {
+  "words": "Looking north-west from Keran",
+  "light": "dusk",
+  "peaks": []
+ },
+ "khaltoro-valley": {
+  "words": "Looking north-west from Khaltoro Valley",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Diran",
+    "x": 0.8753,
+    "y": 0.4891
+   }
+  ]
+ },
+ "khaplu": {
+  "words": "Looking south from Khaplu",
+  "light": "dawn",
+  "peaks": []
+ },
+ "kharmang-valley": {
+  "words": "Looking east from Kharmang Valley",
+  "light": "moon",
+  "peaks": []
+ },
+ "khunjerab-pass": {
+  "words": "Looking west from Khunjerab Pass",
+  "light": "day",
+  "peaks": []
+ },
+ "kumrat-valley": {
+  "words": "Looking north-west from Kumrat Valley",
+  "light": "dusk",
+  "peaks": []
+ },
+ "kund-bangla": {
+  "words": "Looking north-east from Kund Bangla",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Malika Parbat",
+    "x": 0.4385,
+    "y": 0.6473
+   }
+  ]
+ },
+ "kutwal-lake": {
+  "words": "Looking south-east from Kutwal Lake",
+  "light": "day",
+  "peaks": []
+ },
+ "ladai-peak": {
+  "words": "Ladai Peak from the west",
+  "light": "day",
+  "peaks": []
+ },
+ "laila-peak": {
+  "words": "Laila Peak from the south-east",
+  "light": "day",
+  "peaks": []
+ },
+ "lake-saiful-muluk": {
+  "words": "Looking north from Lake Saiful Muluk",
+  "light": "dusk",
+  "peaks": []
+ },
+ "leepa-valley": {
+  "words": "Looking south-west from Leepa Valley",
+  "light": "day",
+  "peaks": []
+ },
+ "lohigal-pass": {
+  "words": "Looking east from Lohigal Pass",
+  "light": "day",
+  "peaks": []
+ },
+ "lowari-pass": {
+  "words": "Looking west from Lowari Pass",
+  "light": "day",
+  "peaks": []
+ },
+ "madaglasht": {
+  "words": "Looking west from Madaglasht",
+  "light": "day",
+  "peaks": []
+ },
+ "maheen-lake": {
+  "words": "Looking north-west from Maheen Lake",
+  "light": "dusk",
+  "peaks": []
+ },
+ "mahodand-lake": {
+  "words": "Looking north-east from Mahodand Lake",
+  "light": "dawn",
+  "peaks": []
+ },
+ "mansehra": {
+  "words": "Looking east from Mansehra",
+  "light": "moon",
+  "peaks": []
+ },
+ "manshi-top": {
+  "words": "Looking west from Manshi Top",
+  "light": "moon",
+  "peaks": []
+ },
+ "manthoka-waterfall": {
+  "words": "Looking north-east from Manthoka Waterfall",
+  "light": "dawn",
+  "peaks": []
+ },
+ "masherbrum-base-camp": {
+  "words": "Looking north-east from Masherbrum Base Camp",
+  "light": "dawn",
+  "peaks": [
+   {
+    "name": "Masherbrum",
+    "x": 0.1679,
+    "y": 0.2808
+   }
+  ]
+ },
+ "mastuj": {
+  "words": "Looking south-west from Mastuj",
+  "light": "dusk",
+  "peaks": []
+ },
+ "miacher-kho-meadows": {
+  "words": "Looking south-west from Miacher Kho Meadows",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Rakaposhi",
+    "x": 0.5524,
+    "y": 0.3092
+   }
+  ]
+ },
+ "minapin": {
+  "words": "Looking north-west from Minapin",
+  "light": "day",
+  "peaks": []
+ },
+ "minglik-sar": {
+  "words": "Minglik Sar from the south-west",
+  "light": "day",
+  "peaks": []
+ },
+ "mingora": {
+  "words": "Looking south-east from Mingora",
+  "light": "dawn",
+  "peaks": []
+ },
+ "miranjani": {
+  "words": "Miranjani from the east",
+  "light": "day",
+  "peaks": []
+ },
+ "moorkhun": {
+  "words": "Looking north-west from Moorkhun",
+  "light": "day",
+  "peaks": []
+ },
+ "morro-meadows": {
+  "words": "Looking south-east from Morro Meadows",
+  "light": "dawn",
+  "peaks": []
+ },
+ "moses-peak": {
+  "words": "Moses Peak from the east",
+  "light": "moon",
+  "peaks": []
+ },
+ "munro-trail": {
+  "words": "Looking north-east from Munro Trail",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Malika Parbat",
+    "x": 0.5751,
+    "y": 0.6517
+   }
+  ]
+ },
+ "murree": {
+  "words": "Looking north from Murree",
+  "light": "dawn",
+  "peaks": []
+ },
+ "muzaffarabad": {
+  "words": "Looking north from Muzaffarabad",
+  "light": "dusk",
+  "peaks": []
+ },
+ "nagar": {
+  "words": "Looking north-west from Nagar",
+  "light": "dusk",
+  "peaks": []
+ },
+ "naltar-valley": {
+  "words": "Looking east from Naltar Valley",
+  "light": "moon",
+  "peaks": []
+ },
+ "naran": {
+  "words": "Looking east from Naran",
+  "light": "moon",
+  "peaks": []
+ },
+ "nathiagali": {
+  "words": "Looking north-east from Nathiagali",
+  "light": "dawn",
+  "peaks": []
+ },
+ "neel-fairy-lake": {
+  "words": "Looking north-east from Neel Fairy Lake",
+  "light": "day",
+  "peaks": []
+ },
+ "neelum-valley": {
+  "words": "Looking north from Sharda",
+  "light": "dawn",
+  "peaks": []
+ },
+ "palas-valley": {
+  "words": "Looking north from Palas Valley",
+  "light": "dawn",
+  "peaks": []
+ },
+ "palogha": {
+  "words": "Looking south-east from Palogha",
+  "light": "day",
+  "peaks": []
+ },
+ "passu": {
+  "words": "Looking south-east from Passu",
+  "light": "day",
+  "peaks": []
+ },
+ "pattan": {
+  "words": "Looking west from Pattan",
+  "light": "day",
+  "peaks": []
+ },
+ "patundas-meadows": {
+  "words": "Looking south-west from Patundas Meadows",
+  "light": "day",
+  "peaks": []
+ },
+ "qaqlasht-meadows": {
+  "words": "Looking east from Qaqlasht Meadows",
+  "light": "moon",
+  "peaks": []
+ },
+ "raikot-bridge": {
+  "words": "Looking south-east from Raikot Bridge",
+  "light": "day",
+  "peaks": []
+ },
+ "rakaposhi": {
+  "words": "Rakaposhi from the north-east",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Rakaposhi",
+    "x": 0.2813,
+    "y": 0.2727
+   }
+  ]
+ },
+ "rakaposhi-base-camp": {
+  "words": "Looking north-west from Minapin",
+  "light": "day",
+  "peaks": []
+ },
+ "rama-meadows": {
+  "words": "Looking west from Rama Meadows",
+  "light": "moon",
+  "peaks": [
+   {
+    "name": "Nanga Parbat",
+    "x": 0.3656,
+    "y": 0.4498
+   }
+  ]
+ },
+ "ratti-gali-lake": {
+  "words": "Looking north-west from Ratti Gali Lake",
+  "light": "day",
+  "peaks": []
+ },
+ "rondu-valley": {
+  "words": "Looking west from Dambudas",
+  "light": "moon",
+  "peaks": []
+ },
+ "rumbur": {
+  "words": "Looking north-east from Rumbur",
+  "light": "dawn",
+  "peaks": []
+ },
+ "rupal-valley": {
+  "words": "Looking north-west from Rupal Valley",
+  "light": "dusk",
+  "peaks": []
+ },
+ "rush-lake": {
+  "words": "Looking south-east from Rush Lake",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Spantik",
+    "x": 0.5654,
+    "y": 0.528
+   }
+  ]
+ },
+ "sassi": {
+  "words": "Looking north-east from Sassi",
+  "light": "day",
+  "peaks": []
+ },
+ "satpara-lake": {
+  "words": "Looking north from Satpara Lake",
+  "light": "dawn",
+  "peaks": []
+ },
+ "satrangi-lake": {
+  "words": "Looking south-east from Satrangi Lake",
+  "light": "dawn",
+  "peaks": []
+ },
+ "shagarthang": {
+  "words": "Looking south-west from Shagarthang",
+  "light": "dusk",
+  "peaks": []
+ },
+ "shah-jinali-pass": {
+  "words": "Looking east from Shah Jinali Pass",
+  "light": "moon",
+  "peaks": []
+ },
+ "shandur-pass": {
+  "words": "Looking south from Shandur Pass",
+  "light": "dawn",
+  "peaks": []
+ },
+ "sharda": {
+  "words": "Looking north from Sharda",
+  "light": "dawn",
+  "peaks": []
+ },
+ "sheitan-gawt-lake": {
+  "words": "Looking north-east from Sheitan Gawt Lake",
+  "light": "dawn",
+  "peaks": []
+ },
+ "sheosar-lake": {
+  "words": "Looking north-west from Sheosar Lake",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Nanga Parbat",
+    "x": 0.4481,
+    "y": 0.651
+   }
+  ]
+ },
+ "shigar": {
+  "words": "Looking west from Shigar",
+  "light": "moon",
+  "peaks": []
+ },
+ "shimshal": {
+  "words": "Looking north from Shimshal",
+  "light": "dusk",
+  "peaks": []
+ },
+ "shimshal-pass": {
+  "words": "Looking east from Shimshal Pass",
+  "light": "moon",
+  "peaks": []
+ },
+ "shinkiari": {
+  "words": "Looking north-east from Shinkiari",
+  "light": "dawn",
+  "peaks": []
+ },
+ "shishkat": {
+  "words": "Looking south from Shishkat",
+  "light": "dawn",
+  "peaks": []
+ },
+ "siran-valley": {
+  "words": "Looking east from Siran Valley",
+  "light": "day",
+  "peaks": []
+ },
+ "siri-paye": {
+  "words": "Looking north-east from Siri Paye",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Malika Parbat",
+    "x": 0.319,
+    "y": 0.6354
+   }
+  ]
+ },
+ "skardu": {
+  "words": "Looking south from Skardu",
+  "light": "dawn",
+  "peaks": []
+ },
+ "snow-lake": {
+  "words": "Looking north-west from Snow Lake",
+  "light": "dusk",
+  "peaks": []
+ },
+ "sost": {
+  "words": "Looking south-east from Sost",
+  "light": "dawn",
+  "peaks": []
+ },
+ "spin-khwar-lake": {
+  "words": "Looking north-west from Spin Khwar Lake",
+  "light": "day",
+  "peaks": []
+ },
+ "swat-valley": {
+  "words": "Looking south-east from Mingora",
+  "light": "dawn",
+  "peaks": []
+ },
+ "takhto-lake": {
+  "words": "Looking north from Takhto Lake",
+  "light": "dusk",
+  "peaks": [
+   {
+    "name": "Falak Sar",
+    "x": 0.2553,
+    "y": 0.7075
+   }
+  ]
+ },
+ "takki-banda": {
+  "words": "Looking north-east from Takki Banda",
+  "light": "dawn",
+  "peaks": []
+ },
+ "taobat": {
+  "words": "Looking west from Taobat",
+  "light": "day",
+  "peaks": []
+ },
+ "tarashing": {
+  "words": "Looking north-west from Tarashing",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Nanga Parbat",
+    "x": 0.1918,
+    "y": 0.1964
+   }
+  ]
+ },
+ "thagas-track": {
+  "words": "Looking south from Thagas Track",
+  "light": "dawn",
+  "peaks": []
+ },
+ "thal": {
+  "words": "Looking south-east from Thal",
+  "light": "dawn",
+  "peaks": []
+ },
+ "thallo-pass": {
+  "words": "Looking east from Thallo Pass",
+  "light": "day",
+  "peaks": []
+ },
+ "thui-pass": {
+  "words": "Looking south-east from Thui Pass",
+  "light": "day",
+  "peaks": []
+ },
+ "utror": {
+  "words": "Looking north from Utror",
+  "light": "dusk",
+  "peaks": []
+ },
+ "yarkhun-valley": {
+  "words": "Looking north-west from Yarkhun Valley",
+  "light": "day",
+  "peaks": [
+   {
+    "name": "Tirich Mir",
+    "x": 0.0332,
+    "y": 0.608
+   }
+  ]
+ },
+ "zani-pass": {
+  "words": "Looking north from Zani Pass",
+  "light": "dusk",
+  "peaks": []
+ }
+}

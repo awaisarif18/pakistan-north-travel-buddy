@@ -13,10 +13,7 @@ const config: NextConfig = {
         { key: "X-Frame-Options", value: "DENY" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       ],
-    }];
-  },
-  async redirects() {
-    return [{ source: "/", destination: "/ask", permanent: false }]; // Until the landing page exists.
+    }, { source: "/:folder(views|photos)/:path+", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] }];
   },
 };
 export default config;

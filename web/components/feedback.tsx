@@ -16,11 +16,11 @@ export function Feedback({ turn }: { turn: Turn }) {
   };
   const vote = (rating: "up" | "down", label: string) => (
     <button type="button" aria-pressed={value.rating === rating} onClick={() => send(value.rating === rating ? "" : rating)}
-      className={`rounded-md border-[1.5px] px-3 pb-0.5 pt-1.5 text-[0.95rem] font-semibold ${value.rating === rating ? "border-sign bg-sign text-white" : "border-line bg-white hover:border-sign"}`}>{label}</button>
+      className={`rounded-lg border-[1.5px] px-3.5 py-1 text-[0.95rem] font-semibold ${value.rating === rating ? "border-night bg-night text-white" : "border-line bg-white hover:border-ink"}`}>{label}</button>
   );
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="pt-1 text-[0.97rem] text-muted">Was this right?</span>
+      <span className="text-[0.97rem] text-muted">Was this right?</span>
       {vote("up", "Yes")}{vote("down", "No")}
       {value.rating === "down" && (
         <label className="flex items-center gap-2 text-[0.95rem]"><span className="sr-only">What went wrong?</span>
@@ -30,7 +30,7 @@ export function Feedback({ turn }: { turn: Turn }) {
           </select>
         </label>
       )}
-      {failed && <span role="alert" className="text-[0.95rem] text-route">Couldn’t save that. Try again.</span>}
+      {failed && <span role="alert" className="text-[0.95rem] text-ember">Couldn’t save that. Try again.</span>}
     </div>
   );
 }

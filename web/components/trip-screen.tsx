@@ -8,7 +8,10 @@ import { CitedText, Sources } from "./cited-text";
 import { LiveDetails, MapView } from "./live-panel";
 import { Profile } from "./profile";
 import { remove, useSaved } from "./saved";
-import { DeleteButton, Notice, Stone, useWide } from "./ui";
+import { lookUp } from "@/lib/lookup";
+import { DeleteButton, Notice, useWide } from "./ui";
+import { pictured, Scene } from "./scene";
+import { View } from "./view";
 
 const change = (p: Preferences, changes: Partial<Preferences> = {}) => {
   const next = { ...p, ...changes };
@@ -29,7 +32,7 @@ function Checklist({ trip }: { trip: Trip }) {
   return (
     <ul className="space-y-2">
       {trip.checklist.map((item) => (
-        <li key={item}><label className="flex items-start gap-3"><input type="checkbox" className="mt-1 size-5 shrink-0 accent-sign" checked={done.includes(item)} onChange={() => toggle(item)} /><span className={done.includes(item) ? "text-muted line-through" : ""}>{item}</span></label></li>
+        <li key={item}><label className="flex items-start gap-3"><input type="checkbox" className="mt-1 size-5 shrink-0 accent-night" checked={done.includes(item)} onChange={() => toggle(item)} /><span className={done.includes(item) ? "text-muted line-through" : ""}>{item}</span></label></li>
       ))}
     </ul>
   );
@@ -40,49 +43,56 @@ export function TripScreen({ trip }: { trip: Trip }) {
   const [problem, setProblem] = useState(false);
   const { preferences: p, live } = trip, sources = `s-${trip.id}`;
   const cited = (text: string) => <CitedText text={text} citations={trip.citations} sourcesId={sources} />;
-  const heading = "mb-4 text-[1.65rem] font-extrabold tracking-[-0.01em]";
-  const distance = trip.header.metrics.find((m) => m.label.startsWith("Road"))?.value;
+  const heading = "display mb-5 text-[clamp(1.6rem,3vw,2.1rem)]";
+  const picture = lookUp(p.destination)?.drawn ? lookUp(p.destination) : null;
   return (
-    <div className="min-[1180px]:grid min-[1180px]:grid-cols-[minmax(0,1fr)_minmax(0,42%)]">
-      <article className="mx-auto w-full max-w-[46rem] space-y-11 px-4 pb-16 pt-7 sm:px-7">
-        <header className="space-y-5">
-          <div className="board">
-            <div className="px-5 pb-4 pt-5 sm:px-7">
-              <p className="text-lg font-semibold">From {p.departure}</p>
-              <h1 className="mt-1 flex flex-wrap items-baseline justify-between gap-x-6 text-[clamp(2.3rem,7vw,3.9rem)] font-black leading-[0.95] tracking-[-0.02em]">
-                <span className="min-w-0 break-words">{p.destination}</span>{distance && <span className="text-[0.62em] font-extrabold tabular-nums">{distance}</span>}
-              </h1>
-              <p className="mt-4 border-t border-white/40 pt-3 font-semibold">{trip.header.stats.join(", ")}</p>
-            </div>
-          </div>
-          <dl className="flex flex-wrap gap-x-9 gap-y-3">
-            {trip.header.metrics.filter((m) => m.value !== distance).map((m) => <div key={m.label}><dt className="text-[0.95rem] text-muted">{m.label}</dt><dd className="text-xl font-extrabold leading-tight">{m.value}</dd></div>)}
-          </dl>
+    <>
+    <header data-sky className="relative text-white">
+      {picture?.drawn ? <View slug={picture.slug} peaks={picture.drawn.peaks} sky={picture.drawn.light} eager className="h-[min(66svh,38rem)] min-h-[27rem]" /> : <div className="h-[27rem] bg-linear-to-b from-[#28476f] via-[#8d9bb8] to-[#fde0c2]" />}
+      <div className="absolute inset-x-0 top-0 mx-auto max-w-[100rem] px-5 pt-24 sm:px-8 sm:pt-28">
+        <p className="text-xl font-semibold">{p.departure} to</p>
+        <h1 className="display mt-1 break-words text-[clamp(2.6rem,8vw,6.2rem)]">{p.destination}</h1>
+        <p className="mt-4 text-lg font-semibold">{trip.header.stats.join(", ")}</p>
+      </div>
+      <dl className="bg-night"><div className="mx-auto flex max-w-[100rem] flex-wrap gap-x-14 gap-y-4 px-5 py-6 sm:px-8">
+        {trip.header.metrics.map((m) => <div key={m.label}><dt className="text-[0.95rem] text-white/70">{m.label}</dt><dd className="text-xl font-bold leading-snug">{m.value}</dd></div>)}
+      </div></dl>
+    </header>
+    <div className="mx-auto max-w-[100rem] min-[1180px]:grid min-[1180px]:grid-cols-[minmax(0,1fr)_minmax(0,44%)]">
+      <article className="mx-auto w-full max-w-[48rem] space-y-14 min-[1180px]:mx-0 px-5 pb-20 pt-10 sm:px-8">
+        <div className="space-y-5 empty:hidden">
           {trip.status !== "complete" && (
             <Notice tone="warning">
               <p>{TITLES[trip.status]}</p>
               {trip.suggestions.length > 0 && <p className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 font-bold">{trip.suggestions.map((s) => <Link key={s.label} className="underline underline-offset-4" href={change(p, s.changes)}>{s.label}</Link>)}</p>}
             </Notice>
           )}
-          {trip.overview && <div className="text-lg">{cited(trip.overview)}</div>}
-        </header>
-        {live && wide === false && <section aria-label="Map and conditions" className="space-y-4">{live.map && <MapView inline data={live.map} className="h-96 overflow-hidden rounded-xl" />}<LiveDetails live={live} place={p.destination} /></section>}
+          {trip.overview && <div className="text-[1.2rem]">{cited(trip.overview)}</div>}
+        </div>
+        {live && wide === false && <section aria-label="Map and conditions" className="space-y-4">{live.map && <MapView inline data={live.map} className="h-96 overflow-hidden rounded-2xl" />}<LiveDetails live={live} place={p.destination} /></section>}
         <Profile profile={trip.profile} />
         {trip.days.length > 0 && (
           <section>
             <h2 className={heading}>Day by day</h2>
-            <ol>
-              {trip.days.map((day) => (
-                <li key={day.day} className="relative flex gap-4 pb-8 last:pb-0 sm:gap-6">
-                  <span aria-hidden className="absolute bottom-0 left-[1.3rem] top-14 w-0.5 bg-ink/70 [li:last-child>&]:hidden" />
-                  <Stone><span className="sr-only">Day </span>{day.day}</Stone>
-                  <div className="min-w-0 pt-1.5">
-                    <h3 className="text-xl font-extrabold">{day.title}</h3>
-                    <ul className="mb-2.5 mt-1 flex flex-wrap gap-x-4 text-[0.97rem] text-muted">{day.chips.map((c) => <li key={c}>{commas(c.replace("📍 ", ""))}</li>)}</ul>
-                    {cited(day.text)}
-                  </div>
-                </li>
-              ))}
+            <ol className="space-y-5">
+              {trip.days.map((day) => {
+                const names = [trip.profile?.stops[day.day]?.place, ...day.chips.map((c) => c.replace("📍 ", "").split(" · ")[0])]; // The day's highest place first.
+                const where = names.map(lookUp).find((f) => f && (f.drawn || pictured(f.slug)));
+                return (
+                  <li key={day.day} className="card overflow-hidden sm:grid sm:grid-cols-[9.5rem_minmax(0,1fr)]">
+                    <div className="relative h-24 bg-linear-to-b from-[#28476f] via-[#8d9bb8] to-[#fde0c2] sm:h-auto">
+                      {where && <Scene slug={where.slug} small className="absolute! inset-0" />}
+                      <div className="absolute inset-0 bg-linear-to-b from-night-deep/60 to-transparent to-60%" />
+                      <span className="display absolute left-4 top-3.5 text-[2.6rem] text-white"><span className="sr-only">Day </span>{day.day}</span>
+                    </div>
+                    <div className="min-w-0 p-5 sm:p-6">
+                      <h3 className="text-[1.35rem] font-bold leading-tight">{day.title}</h3>
+                      <ul className="mb-3 mt-2 flex flex-wrap gap-1.5 text-[0.92rem]">{day.chips.map((c) => <li key={c} className="rounded-md bg-ice px-2 py-0.5 font-medium">{commas(c.replace("📍 ", ""))}</li>)}</ul>
+                      {cited(day.text)}
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
           </section>
         )}
@@ -96,7 +106,7 @@ export function TripScreen({ trip }: { trip: Trip }) {
             <h2 className={heading}>Good to know</h2>
             {[...trip.guidance, ...(trip.transport_alternatives ? [{ topic: "Other ways to travel", text: trip.transport_alternatives }] : [])].map((g) => (
               <details key={g.topic} open={g.topic === "Safety" || g.topic === "Season"} className="group border-t border-line py-3">
-                <summary className="flex justify-between text-lg font-bold hover:text-sign">{g.topic}<span className="text-muted transition group-open:rotate-45" aria-hidden>+</span></summary>
+                <summary className="flex justify-between text-lg font-bold hover:text-ember">{g.topic}<span className="text-muted transition group-open:rotate-45" aria-hidden>+</span></summary>
                 <div className="mt-2">{cited(g.text)}</div>
               </details>
             ))}
@@ -125,11 +135,14 @@ export function TripScreen({ trip }: { trip: Trip }) {
         </div>
       </article>
       {wide && (
-        <aside aria-label="Map and conditions" className="sticky top-0 flex h-dvh flex-col border-l border-line bg-sheet">
-          <MapView data={live?.map ?? null} className={live ? "h-[56%] shrink-0" : "flex-1"} />
-          {live && <div className="flex-1 overflow-y-auto p-6"><LiveDetails live={live} place={p.destination} /></div>}
+        <aside aria-label="Map and conditions" className="sticky top-0 h-dvh p-4 pl-0">
+          <div className="card flex h-full flex-col overflow-hidden">
+            <MapView data={live?.map ?? null} className={live ? "h-[56%] shrink-0" : "flex-1"} />
+            {live && <div className="flex-1 overflow-y-auto p-6"><LiveDetails live={live} place={p.destination} /></div>}
+          </div>
         </aside>
       )}
     </div>
+    </>
   );
 }

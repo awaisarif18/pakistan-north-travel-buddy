@@ -1,0 +1,1409 @@
+{
+ "islamabad": [
+  {
+   "file": "islamabad",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Sunset over the Margalla Hills, Islamabad",
+   "focus": 45,
+   "artist": "Forbes Johnston",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Margalla_Hills,_Islamabad,_Pakistan_2018.jpg"
+  }
+ ],
+ "hunza-valley": [
+  {
+   "file": "hunza-valley",
+   "width": 1360,
+   "height": 874,
+   "alt": "Hunza Valley from Eagle's Nest",
+   "focus": 60,
+   "artist": "Alllexxxis",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Hunza_Valley,_view_from_Eagle%27s_Nest.jpg"
+  },
+  {
+   "file": "hunza-valley-2",
+   "width": 1360,
+   "height": 904,
+   "alt": "Altit Fort below snow peaks",
+   "focus": 60,
+   "artist": "Asad.aman83",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Altit_Fort_with_glacier.jpg"
+  }
+ ],
+ "karimabad": [
+  {
+   "file": "karimabad",
+   "width": 1360,
+   "height": 903,
+   "alt": "Baltit Fort above Karimabad",
+   "focus": 40,
+   "artist": "Furqanlw",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Baltit_Fort_Hunza_Valley,_Gilgit_Baltistan.jpg"
+  },
+  {
+   "file": "karimabad-2",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Mountains above Ganish and Karimabad",
+   "focus": 50,
+   "artist": "Asadqalandari",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ganish,Karimabad,_Hunza,_GB,_Pak.jpg"
+  }
+ ],
+ "nagar": [
+  {
+   "file": "nagar",
+   "width": 1360,
+   "height": 977,
+   "alt": "Nagar Valley in evening light",
+   "focus": 50,
+   "artist": "Samirakhan1985",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Nagar_Valley,_Hunza.jpg"
+  },
+  {
+   "file": "nagar-2",
+   "width": 1360,
+   "height": 908,
+   "alt": "A poplar-lined road in Nagar Valley",
+   "focus": 60,
+   "artist": "Aapkamajid",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Inside_Nagar_Valley.JPG"
+  }
+ ],
+ "minapin": [
+  {
+   "file": "minapin",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Minapin village from above",
+   "focus": 60,
+   "artist": "Jamil.abbas94",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Minapin_village_topographic_picture.jpg"
+  }
+ ],
+ "rakaposhi": [
+  {
+   "file": "rakaposhi",
+   "width": 1360,
+   "height": 887,
+   "alt": "Rakaposhi from the west, above the road",
+   "focus": 35,
+   "artist": "Hashoo Foundation",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Rakaposhi_West.jpg"
+  },
+  {
+   "file": "rakaposhi-2",
+   "width": 1360,
+   "height": 1020,
+   "alt": "The Rakaposhi range above green fields",
+   "focus": 50,
+   "artist": "Samina.shahid1",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Secord_Peak_(Rakaposhi).jpg"
+  }
+ ],
+ "rakaposhi-base-camp": [
+  {
+   "file": "rakaposhi-base-camp",
+   "width": 1360,
+   "height": 559,
+   "alt": "Rakaposhi and Diran above the glacier",
+   "focus": 50,
+   "artist": "Waqas.usman",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Panorama_Rakaposhi%26Diran.JPG"
+  }
+ ],
+ "diran-peak": [
+  {
+   "file": "diran-peak",
+   "width": 1360,
+   "height": 907,
+   "alt": "Diran Peak in evening light",
+   "focus": 50,
+   "artist": "Areeb Adnan Khan",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diran_Peak_2.jpg"
+  }
+ ],
+ "hopar": [
+  {
+   "file": "hopar",
+   "width": 1360,
+   "height": 765,
+   "alt": "Ice and a meltwater pool on the Hopar Glacier",
+   "focus": 50,
+   "artist": "Mobeen Saeed",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Hopar_Glacier,_Nagar_Valley.jpg"
+  },
+  {
+   "file": "hopar-2",
+   "width": 1360,
+   "height": 907,
+   "alt": "A viewpoint in Hopar",
+   "focus": 50,
+   "artist": "Waseem Abbas",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Hoper_Valley.jpg"
+  }
+ ],
+ "rush-lake": [
+  {
+   "file": "rush-lake",
+   "width": 1360,
+   "height": 766,
+   "alt": "Rush Lake and the peaks behind it",
+   "focus": 50,
+   "artist": "Retiredboxer",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Rush-Lake-IMG_0797.jpg"
+  },
+  {
+   "file": "rush-lake-2",
+   "width": 1360,
+   "height": 861,
+   "alt": "Tents beside Rush Lake",
+   "focus": 55,
+   "artist": "Muhammad Azeem",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Rush_Lake,_Hooper_Nagar.jpg"
+  }
+ ],
+ "hispar-pass": [
+  {
+   "file": "hispar-pass",
+   "width": 1360,
+   "height": 907,
+   "alt": "A walker crossing the snow at Hispar La",
+   "focus": 60,
+   "artist": "Yousaf Feroz Gill",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Hispar_La,_Pakistan.jpg"
+  },
+  {
+   "file": "hispar-pass-2",
+   "width": 1360,
+   "height": 907,
+   "alt": "The approach to Hispar Pass",
+   "focus": 50,
+   "artist": "Yousaf Feroz Gill",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Hispar_Pass.jpg"
+  }
+ ],
+ "snow-lake": [
+  {
+   "file": "snow-lake",
+   "width": 1360,
+   "height": 858,
+   "alt": "Snow Lake",
+   "focus": 60,
+   "artist": "Vasiq Eqbal",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lukpe_Lao_or_popularly_known_as_Snow_Lake_,_is_a_glacial_basin_which_located_at_the_confluence_of_Biafo_and_Hispar_glacier_in_Central_Karakoram_National_Park.jpg"
+  },
+  {
+   "file": "snow-lake-2",
+   "width": 1360,
+   "height": 908,
+   "alt": "Trekkers and porters on the Biafo Glacier, on the way to Snow Lake",
+   "focus": 50,
+   "artist": "Vasiq Eqbal",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Trekkers_along_with_porters_towards_Snow_Lake,_over_Biafo_Glacier_61Km.jpg"
+  }
+ ],
+ "hussaini": [
+  {
+   "file": "hussaini",
+   "width": 1360,
+   "height": 765,
+   "alt": "The Hussaini bridge with the Passu Cones behind",
+   "focus": 50,
+   "artist": "Iqbal Huma",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Hussaini_Bridge_-_Gojal_HUNZA.jpg"
+  },
+  {
+   "file": "hussaini-2",
+   "width": 1360,
+   "height": 907,
+   "alt": "On the Hussaini suspension bridge",
+   "focus": 60,
+   "artist": "Mimalkera",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Hussaini_Suspension_Bridge_in_Hussaini_Village.jpg"
+  }
+ ],
+ "passu": [
+  {
+   "file": "passu",
+   "width": 1360,
+   "height": 1040,
+   "alt": "The Passu Cones in evening light",
+   "focus": 45,
+   "artist": "Taseer Beyg",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Passu-Cones_crop.jpg"
+  },
+  {
+   "file": "passu-2",
+   "width": 1360,
+   "height": 907,
+   "alt": "Passu Glacier above the village",
+   "focus": 50,
+   "artist": "Imran Shah from Islamabad, Pakistan",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Passu_Glacier_and_Village_(27921380362).jpg"
+  }
+ ],
+ "borith-lake": [
+  {
+   "file": "borith-lake",
+   "width": 1360,
+   "height": 837,
+   "alt": "Borith Lake",
+   "focus": 60,
+   "artist": "Hussainriaz05",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Borith_Lake_Hunza.jpg"
+  }
+ ],
+ "batura-glacier": [
+  {
+   "file": "batura-glacier",
+   "width": 1360,
+   "height": 907,
+   "alt": "A small lake beside the Batura Glacier",
+   "focus": 55,
+   "artist": "Ishfaq Chaudhry",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:A_smaal_lake_near_batura_glacier.jpg"
+  },
+  {
+   "file": "batura-glacier-2",
+   "width": 1360,
+   "height": 907,
+   "alt": "The Batura Glacier",
+   "focus": 50,
+   "artist": "Akbar Khan Niazi",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Batura_Glacier.jpg"
+  }
+ ],
+ "attabad-lake": [
+  {
+   "file": "attabad-lake",
+   "width": 1360,
+   "height": 838,
+   "alt": "Attabad Lake from a boat",
+   "focus": 60,
+   "artist": "Ansarimobeen794",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Attabad_Lake_in_a_Boat.jpg"
+  },
+  {
+   "file": "attabad-lake-2",
+   "width": 1360,
+   "height": 901,
+   "alt": "Attabad Lake from the shore",
+   "focus": 55,
+   "artist": "Sahibzada baqir",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:View_of_Attabad_Lake_1.jpg"
+  }
+ ],
+ "shimshal": [
+  {
+   "file": "shimshal",
+   "width": 1360,
+   "height": 1007,
+   "alt": "Autumn in Shimshal",
+   "focus": 50,
+   "artist": "Goharanwar14",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Colours_of_autumn_Shimshal_(cropped).JPG"
+  },
+  {
+   "file": "shimshal-2",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Fields in Shimshal village",
+   "focus": 55,
+   "artist": "Parvaiz Amin",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Central_shimshal.jpg"
+  }
+ ],
+ "sost": [
+  {
+   "file": "sost",
+   "width": 1360,
+   "height": 908,
+   "alt": "The Karakoram Highway at night, from Passu to Sost",
+   "focus": 60,
+   "artist": "Haseebamjad88",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Karakoram_Highway_from_Passu_to_Sost_in_Pakistan.jpg"
+  },
+  {
+   "file": "sost-2",
+   "width": 1360,
+   "height": 765,
+   "alt": "Ibex near Sost",
+   "focus": 50,
+   "artist": "Nazarhussain",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ibex_herd_near_Sost,_GB,_Pakistan_1.jpg"
+  }
+ ],
+ "khunjerab-pass": [
+  {
+   "file": "khunjerab-pass",
+   "width": 1360,
+   "height": 1089,
+   "alt": "The road climbing to Khunjerab Pass",
+   "focus": 50,
+   "artist": "Preston Rhea",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Approaching_the_Khunjerab_Pass.jpg"
+  },
+  {
+   "file": "khunjerab-pass-2",
+   "width": 1360,
+   "height": 1087,
+   "alt": "The sign at Khunjerab Pass",
+   "focus": 40,
+   "artist": "Preston Rhea",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Khunjerab_Pass_Sign.jpg"
+  }
+ ],
+ "chapursan-valley": [
+  {
+   "file": "chapursan-valley",
+   "width": 1360,
+   "height": 765,
+   "alt": "Chapursan Valley in January",
+   "focus": 50,
+   "artist": "Azeez Saddiquee",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Yishkuk,_Chipursan_Valley._Jan_07th,_2019.jpg"
+  },
+  {
+   "file": "chapursan-valley-2",
+   "width": 1360,
+   "height": 907,
+   "alt": "Yaks in Chapursan",
+   "focus": 50,
+   "artist": "Ahmad Nafees Torwali",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wild_Yak.jpg"
+  }
+ ],
+ "karambar-lake": [
+  {
+   "file": "karambar-lake",
+   "width": 1360,
+   "height": 907,
+   "alt": "Karambar Lake",
+   "focus": 55,
+   "artist": "Awa.jahan",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Karambar_Lake-Brogil_Chitral.jpg"
+  },
+  {
+   "file": "karambar-lake-2",
+   "width": 1360,
+   "height": 907,
+   "alt": "Tents beside Karambar Lake",
+   "focus": 55,
+   "artist": "Hasanzubair89",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Karambar_Lake.jpg"
+  }
+ ],
+ "darkot-pass": [
+  {
+   "file": "darkot-pass",
+   "width": 1360,
+   "height": 907,
+   "alt": "Last light on the way to Darkot Pass",
+   "focus": 45,
+   "artist": "Abdul.wasiq",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Darkot_Pass,_Northern_Areas_of_Pakistan.jpg"
+  },
+  {
+   "file": "darkot-pass-2",
+   "width": 1360,
+   "height": 1020,
+   "alt": "A bridge on the way to Darkot Pass",
+   "focus": 55,
+   "artist": "Haidercoka",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Darkot_Pass_Bridge.JPG"
+  }
+ ],
+ "ishkoman-valley": [
+  {
+   "file": "ishkoman-valley",
+   "width": 1360,
+   "height": 905,
+   "alt": "Peaks above Ishkoman Valley",
+   "focus": 60,
+   "artist": "Ehsan smile",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ishkoman_valley_2016,jpg_15.jpg"
+  },
+  {
+   "file": "ishkoman-valley-2",
+   "width": 1360,
+   "height": 905,
+   "alt": "Ishkoman Valley under snow",
+   "focus": 50,
+   "artist": "Ehsan smile",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ishkoman_Valley_2016,jpg_16.jpg"
+  }
+ ],
+ "skardu": [
+  {
+   "file": "skardu",
+   "width": 1360,
+   "height": 907,
+   "alt": "Skardu town and valley from above",
+   "focus": 55,
+   "artist": "Moskenes",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Skardu_240620_04.jpg"
+  },
+  {
+   "file": "skardu-2",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Autumn colours near Skardu",
+   "focus": 45,
+   "artist": "Nedian91",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Valleys_and_sighst_-_Skardu_-_Pakistan_2.jpg"
+  }
+ ],
+ "kachura-lakes": [
+  {
+   "file": "kachura-lakes",
+   "width": 1360,
+   "height": 907,
+   "alt": "Lower Kachura Lake",
+   "focus": 55,
+   "artist": "Areeb Adnan Khan",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lower_Kachura_Lake_1_H01_4225.jpg"
+  },
+  {
+   "file": "kachura-lakes-2",
+   "width": 1360,
+   "height": 1020,
+   "alt": "A boat on Kachura Lake",
+   "focus": 55,
+   "artist": "Habib ur Rehman",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kachura_lake_Pakistan.jpg"
+  }
+ ],
+ "satpara-lake": [
+  {
+   "file": "satpara-lake",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Satpara Lake",
+   "focus": 60,
+   "artist": "Rizwansaed",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Satpara_Lake_Skardu.jpg"
+  }
+ ],
+ "deosai": [
+  {
+   "file": "deosai",
+   "width": 1360,
+   "height": 968,
+   "alt": "The track across Deosai",
+   "focus": 55,
+   "artist": "Jameel ahmed Hunzographer",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Deosai_(hunzographer).jpg"
+  },
+  {
+   "file": "deosai-2",
+   "width": 1360,
+   "height": 765,
+   "alt": "The Deosai plains in summer",
+   "focus": 60,
+   "artist": "Imran Yaqub",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Deosai_Plains_Beauty.jpg"
+  }
+ ],
+ "arang-kel": [
+  {
+   "file": "arang-kel",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Arang Kel",
+   "focus": 60,
+   "artist": "Nadeemyasin61",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Arang-kel_09.jpg"
+  },
+  {
+   "file": "arang-kel-2",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Meadow and pines at Arang Kel",
+   "focus": 60,
+   "artist": "Nadeemyasin61",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Arang-kel_05.jpg"
+  }
+ ],
+ "babusar-pass": [
+  {
+   "file": "babusar-pass",
+   "width": 1360,
+   "height": 907,
+   "alt": "Snow on the mountains from Babusar Top",
+   "focus": 50,
+   "artist": "Lobozpics",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Babusar_Top_Adrian_Leslie_Lobo.jpg"
+  },
+  {
+   "file": "babusar-pass-2",
+   "width": 1360,
+   "height": 765,
+   "alt": "The valley from Babusar Top in summer",
+   "focus": 50,
+   "artist": "King Eliot",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Majestic_view_from_Babusar_Top.jpg"
+  }
+ ],
+ "bumburet": [
+  {
+   "file": "bumburet",
+   "width": 1360,
+   "height": 765,
+   "alt": "Bumburet Valley",
+   "focus": 50,
+   "artist": "Mansari007",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bumburet_Valley_-_Kalash.jpg"
+  },
+  {
+   "file": "bumburet-2",
+   "width": 1360,
+   "height": 907,
+   "alt": "A lane in Bumburet",
+   "focus": 50,
+   "artist": "Waleed0343",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kalash_Valley_Bumburet.jpg"
+  }
+ ],
+ "kalash-valleys": [
+  {
+   "file": "kalash-valleys",
+   "width": 1360,
+   "height": 765,
+   "alt": "Rumbur, one of the three Kalash valleys",
+   "focus": 50,
+   "artist": "Mansari007",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Rumbur_Valley_-_Kalash.jpg"
+  }
+ ],
+ "rumbur": [
+  {
+   "file": "rumbur",
+   "width": 1360,
+   "height": 907,
+   "alt": "Houses of Rumbur",
+   "focus": 45,
+   "artist": "Imran Shah from Islamabad, Pakistan",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Houses_of_Rumbur_(27989805746).jpg"
+  },
+  {
+   "file": "rumbur-2",
+   "width": 1360,
+   "height": 907,
+   "alt": "Mountains above Rumbur",
+   "focus": 60,
+   "artist": "Hassan Ali",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Rumbur_Valley.jpg"
+  }
+ ],
+ "chilas": [
+  {
+   "file": "chilas",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Snow peaks above the Indus near Chilas",
+   "focus": 35,
+   "artist": "AKBAR-ALI-ASIF",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Chilas_Pakistan.jpg"
+  }
+ ],
+ "chitral": [
+  {
+   "file": "chitral",
+   "width": 1360,
+   "height": 901,
+   "alt": "Chitral town with Tirich Mir behind",
+   "focus": 45,
+   "artist": "Emaad Paracha",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:The_City_of_Chitral_and_Tirich_Mir.jpg"
+  },
+  {
+   "file": "chitral-2",
+   "width": 1360,
+   "height": 765,
+   "alt": "The Shahi Mosque in Chitral and Tirich Mir",
+   "focus": 55,
+   "artist": "Uzair889",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Badshahi_Mosque_and_Tirich_mir_peak_Chitral.jpg"
+  }
+ ],
+ "chitta-katta-lake": [
+  {
+   "file": "chitta-katta-lake",
+   "width": 1360,
+   "height": 905,
+   "alt": "On the way to Chitta Katta Lake",
+   "focus": 50,
+   "artist": "Arsalanakhan",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Chitta_Katta_Lake_Shounter_Valley_Kel_26_Aug_2015_(87).jpg"
+  }
+ ],
+ "concordia-and-k2-base-camp": [
+  {
+   "file": "concordia-and-k2-base-camp",
+   "width": 1360,
+   "height": 907,
+   "alt": "K2 from Concordia",
+   "focus": 50,
+   "artist": "Sallahuddin shah",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:K2_from_Concordia_-_3.jpg"
+  },
+  {
+   "file": "concordia-and-k2-base-camp-2",
+   "width": 1360,
+   "height": 913,
+   "alt": "A tent at Concordia at night, with K2 behind",
+   "focus": 55,
+   "artist": "Aapkamajid",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:K2_from_Concordia.JPG"
+  }
+ ],
+ "fairy-meadows": [
+  {
+   "file": "fairy-meadows",
+   "width": 1360,
+   "height": 601,
+   "alt": "Morning at Fairy Meadows, below Nanga Parbat",
+   "focus": 50,
+   "artist": "Imrankhakwani",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:A_morning_in_Fairy_Meadows.jpg"
+  }
+ ],
+ "gilgit": [
+  {
+   "file": "gilgit",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Gilgit and its mountains",
+   "focus": 50,
+   "artist": "HuangWending18072009",
+   "licence": "CC0",
+   "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Photo_1_taken_in_Gilgit_in_2024.jpg"
+  },
+  {
+   "file": "gilgit-2",
+   "width": 1360,
+   "height": 907,
+   "alt": "Gilgit valley under clouds",
+   "focus": 55,
+   "artist": "Imran Shah from Islamabad, Pakistan",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Gilgit_City_(19547454794).jpg"
+  }
+ ],
+ "gondogoro-la": [
+  {
+   "file": "gondogoro-la",
+   "width": 1360,
+   "height": 907,
+   "alt": "Sunrise at Gondogoro La",
+   "focus": 50,
+   "artist": "Muhammadbinmasood",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Gondogoro_La.jpg"
+  }
+ ],
+ "hushe": [
+  {
+   "file": "hushe",
+   "width": 1360,
+   "height": 1020,
+   "alt": "The welcome sign at Hushe",
+   "focus": 50,
+   "artist": "Moskenes",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Hushe_240629_08.jpg"
+  }
+ ],
+ "jahaz-banda": [
+  {
+   "file": "jahaz-banda",
+   "width": 1360,
+   "height": 765,
+   "alt": "Jahaz Banda with snow on the peaks",
+   "focus": 45,
+   "artist": "Faheed Iqbal",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Jahaz_Banda_Meadows.jpg"
+  },
+  {
+   "file": "jahaz-banda-2",
+   "width": 1360,
+   "height": 910,
+   "alt": "Horses grazing at Jahaz Banda",
+   "focus": 55,
+   "artist": "Mafu75",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Jahaz_Banda,_Kumrat.JPG"
+  }
+ ],
+ "kalam": [
+  {
+   "file": "kalam",
+   "width": 1360,
+   "height": 764,
+   "alt": "A meadow below the mountains in Kalam",
+   "focus": 50,
+   "artist": "Nasirmemmood",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Swat_kalam_15.jpg"
+  },
+  {
+   "file": "kalam-2",
+   "width": 1360,
+   "height": 1020,
+   "alt": "The Swat River in Kalam",
+   "focus": 55,
+   "artist": "Shahzaib Damn Cruze",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Hotels_in_Kalam_along_the_Swat_River_in_Khyber_Pakhtunkhwa,_Pakistan_08.jpg"
+  }
+ ],
+ "swat-valley": [
+  {
+   "file": "swat-valley",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Evening on the Swat River in Kalam",
+   "focus": 60,
+   "artist": "Shahzaib Damn Cruze",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Swat_River_in_Kalam_town,_Swat.jpg"
+  }
+ ],
+ "katora-lake": [
+  {
+   "file": "katora-lake",
+   "width": 1360,
+   "height": 765,
+   "alt": "Katora Lake",
+   "focus": 55,
+   "artist": "Jehan Sher",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Katora_lake_dir.jpg"
+  }
+ ],
+ "keran": [
+  {
+   "file": "keran",
+   "width": 1360,
+   "height": 1020,
+   "alt": "The Neelum River at Keran",
+   "focus": 55,
+   "artist": "Ahmadhashmi88",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Keran_Neelum_AJK_1.JPG"
+  }
+ ],
+ "neelum-valley": [
+  {
+   "file": "neelum-valley",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Houses beside the Neelum River in Neelum Valley",
+   "focus": 60,
+   "artist": "Marfhere",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Neelum_River_in_Keran_-_Marfhere1.jpg"
+  }
+ ],
+ "khaplu": [
+  {
+   "file": "khaplu",
+   "width": 1360,
+   "height": 992,
+   "alt": "Khaplu Fort",
+   "focus": 40,
+   "artist": "Alizahoor",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Khaplu_Fort_-_Daytime.jpg"
+  },
+  {
+   "file": "khaplu-2",
+   "width": 1360,
+   "height": 905,
+   "alt": "The Chaqchan Mosque in Khaplu",
+   "focus": 40,
+   "artist": "Faiq Shahzad",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:1)_Grace_of_earth_east_front_view_Chqchan_masque_of_Khaplu_Skardu_Gilgit_Pakistan_1370.jpg"
+  }
+ ],
+ "kumrat-valley": [
+  {
+   "file": "kumrat-valley",
+   "width": 1360,
+   "height": 1020,
+   "alt": "The river in Kumrat Valley",
+   "focus": 55,
+   "artist": "Ziagul531",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kumrat_Vally_12.jpg"
+  },
+  {
+   "file": "kumrat-valley-2",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Pines beside the river in Kumrat",
+   "focus": 55,
+   "artist": "Ziagul531",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kumrat_Vally_09.jpg"
+  }
+ ],
+ "laila-peak": [
+  {
+   "file": "laila-peak",
+   "width": 1360,
+   "height": 825,
+   "alt": "Laila Peak above a flowering slope",
+   "focus": 30,
+   "artist": "Syed Hasan Shabbar",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Laila_Peak_view.jpg"
+  }
+ ],
+ "lake-saiful-muluk": [
+  {
+   "file": "lake-saiful-muluk",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Lake Saiful Muluk under ice",
+   "focus": 55,
+   "artist": "Syedalisain",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Clouds_shading_the_amazing_lake_saiful_muluk.JPG"
+  },
+  {
+   "file": "lake-saiful-muluk-2",
+   "width": 1360,
+   "height": 766,
+   "alt": "The valley and road below Lake Saiful Muluk",
+   "focus": 55,
+   "artist": "Saeedlogonmt",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Valley_below_Saiful_Muluk_Lake_with_Saiful_Muluk_road.jpg"
+  }
+ ],
+ "kaghan-valley": [
+  {
+   "file": "kaghan-valley",
+   "width": 1360,
+   "height": 901,
+   "alt": "Lulusar Lake, in the upper Kaghan Valley",
+   "focus": 60,
+   "artist": "Shahzaib Damn Cruze",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lulusar_Lake_4.jpg"
+  }
+ ],
+ "mahodand-lake": [
+  {
+   "file": "mahodand-lake",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Boats on Mahodand Lake",
+   "focus": 60,
+   "artist": "Shahzaib Damn Cruze",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mahodand_Lake_is_an_alpine_glacial_lake_fed_by_melting_glaciers.jpg"
+  },
+  {
+   "file": "mahodand-lake-2",
+   "width": 1360,
+   "height": 1043,
+   "alt": "A horse and tent beside Mahodand Lake",
+   "focus": 60,
+   "artist": "McSteamy 211",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Horse_and_tent_at_Mahodand_Lake.jpg"
+  }
+ ],
+ "siri-paye": [
+  {
+   "file": "siri-paye",
+   "width": 1360,
+   "height": 911,
+   "alt": "A pond in Siri Paye meadows, with Makra Peak behind",
+   "focus": 50,
+   "artist": "Syedaleyali",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lake_of_Siri_Paye_Meadow_and_Makra_Peak.jpg"
+  },
+  {
+   "file": "siri-paye-2",
+   "width": 1360,
+   "height": 905,
+   "alt": "Cattle grazing at Siri Paye",
+   "focus": 55,
+   "artist": "Aqdas Fatima",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Brighter_Pakistan_-_Siri_Paye.jpg"
+  }
+ ],
+ "manthoka-waterfall": [
+  {
+   "file": "manthoka-waterfall",
+   "width": 1360,
+   "height": 907,
+   "alt": "Manthoka Waterfall",
+   "focus": 45,
+   "artist": "Waleedtariq711",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Manthoka_Waterfall_(sprinkling).jpg"
+  }
+ ],
+ "minimarg": [
+  {
+   "file": "minimarg",
+   "width": 1360,
+   "height": 901,
+   "alt": "Minimarg village",
+   "focus": 55,
+   "artist": "Zafaryaab",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Minimarg_village.jpg"
+  },
+  {
+   "file": "minimarg-2",
+   "width": 1360,
+   "height": 910,
+   "alt": "Green slopes above Minimarg",
+   "focus": 50,
+   "artist": "Muhammadyahyaqureshi",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Minimarg,_Kashmir.jpg"
+  }
+ ],
+ "miranjani": [
+  {
+   "file": "miranjani",
+   "width": 1360,
+   "height": 890,
+   "alt": "Sunset in the forest on Miranjani",
+   "focus": 50,
+   "artist": "Haris Bin Saqib",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sunset_at_Miranjani_(Miranjani,_Nathiagali).jpg"
+  },
+  {
+   "file": "miranjani-2",
+   "width": 1360,
+   "height": 916,
+   "alt": "Miranjani from Nathiagali",
+   "focus": 45,
+   "artist": "Ymblanter",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Nathiagali_Miranjani_seen_from_Hotel_Summer_Retreat_03.jpg"
+  }
+ ],
+ "murree": [
+  {
+   "file": "murree",
+   "width": 1360,
+   "height": 901,
+   "alt": "Sunset over the Murree hills",
+   "focus": 45,
+   "artist": "MuhammadYassal",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Beautiful_Sunset_At_Murree_Hills.jpg"
+  }
+ ],
+ "naltar-valley": [
+  {
+   "file": "naltar-valley",
+   "width": 1360,
+   "height": 901,
+   "alt": "Reflections in Naltar",
+   "focus": 50,
+   "artist": "Thealimir",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Reflections_in_Naltar.jpg"
+  },
+  {
+   "file": "naltar-valley-2",
+   "width": 1360,
+   "height": 901,
+   "alt": "The Naltar River",
+   "focus": 55,
+   "artist": "Thealimir",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Naltar_River,_Naltar,_Gilgit_Baltistan.jpg"
+  }
+ ],
+ "naran": [
+  {
+   "file": "naran",
+   "width": 1360,
+   "height": 1020,
+   "alt": "The Kunhar River in the Naran valley",
+   "focus": 50,
+   "artist": "Almazi at English Wikipedia",
+   "licence": "Public domain",
+   "licence_url": "",
+   "page": "https://commons.wikimedia.org/wiki/File:Kunhar_river_in_Naran_valley_of_Pakistan.jpg"
+  }
+ ],
+ "qaqlasht-meadows": [
+  {
+   "file": "qaqlasht-meadows",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Qaqlasht Meadows and the peaks above Booni",
+   "focus": 50,
+   "artist": "Inamr112",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Qaqlasht_Booni.jpg"
+  },
+  {
+   "file": "qaqlasht-meadows-2",
+   "width": 1360,
+   "height": 905,
+   "alt": "Tracks across Qaqlasht",
+   "focus": 55,
+   "artist": "Afaq Ali Muluk",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Qaqlasht_beauty.jpg"
+  }
+ ],
+ "rama-meadows": [
+  {
+   "file": "rama-meadows",
+   "width": 1360,
+   "height": 907,
+   "alt": "A stream through Rama Meadows",
+   "focus": 60,
+   "artist": "Faisal Iqbal",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Rama_meadows_in_Astore_Valley.jpg"
+  }
+ ],
+ "ratti-gali-lake": [
+  {
+   "file": "ratti-gali-lake",
+   "width": 1360,
+   "height": 752,
+   "alt": "The smaller lake below Ratti Gali",
+   "focus": 60,
+   "artist": "Nadeem Riaz",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lake_below_Ratti_Gali_Lake,_Azad_Jammu_%26_Kashmir,_Pakistan.jpg"
+  },
+  {
+   "file": "ratti-gali-lake-2",
+   "width": 1360,
+   "height": 786,
+   "alt": "Snow at Ratti Gali",
+   "focus": 50,
+   "artist": "Hamidalikhan23",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ratti_Gali.JPG"
+  }
+ ],
+ "rupal-valley": [
+  {
+   "file": "rupal-valley",
+   "width": 1360,
+   "height": 907,
+   "alt": "Rupal Valley",
+   "focus": 55,
+   "artist": "Ahmad Omer",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Rupal_Valley,_Astore.jpg"
+  }
+ ],
+ "satrangi-lake": [
+  {
+   "file": "satrangi-lake",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Satrangi Lake",
+   "focus": 55,
+   "artist": "Syedshahzaibali",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Satrangi_Lake_Naltar_Valley_Gilgit.jpg"
+  },
+  {
+   "file": "satrangi-lake-2",
+   "width": 1360,
+   "height": 907,
+   "alt": "Clear green water at Satrangi Lake",
+   "focus": 60,
+   "artist": "Jaibo11",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:SATRANGI_LAKE_NALTAR.jpg"
+  }
+ ],
+ "shandur-pass": [
+  {
+   "file": "shandur-pass",
+   "width": 1360,
+   "height": 839,
+   "alt": "Shandur Top and its lake",
+   "focus": 50,
+   "artist": "Mudassir Ahmed",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Shandur_Top_%26_Shandur_Lake.jpg"
+  }
+ ],
+ "sharda": [
+  {
+   "file": "sharda",
+   "width": 1360,
+   "height": 907,
+   "alt": "The footbridge over the Neelum River at Sharda",
+   "focus": 55,
+   "artist": "Pakistanhighlands",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Neelum_River_at_Sharda,_Neelum_Valley.jpg"
+  }
+ ],
+ "sheosar-lake": [
+  {
+   "file": "sheosar-lake",
+   "width": 1360,
+   "height": 900,
+   "alt": "Sheosar Lake",
+   "focus": 55,
+   "artist": "Thealimir",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sheosar_Lake,_GB.jpg"
+  },
+  {
+   "file": "sheosar-lake-2",
+   "width": 1360,
+   "height": 576,
+   "alt": "Clouds reflected in Sheosar Lake",
+   "focus": 50,
+   "artist": "Hassaan ur Rahman",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sheosar_Lake_Refelction.jpg"
+  }
+ ],
+ "shigar": [
+  {
+   "file": "shigar",
+   "width": 1360,
+   "height": 907,
+   "alt": "Shigar Fort",
+   "focus": 45,
+   "artist": "Shahid Rao",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Shigar_Fort.jpg"
+  }
+ ],
+ "shogran": [
+  {
+   "file": "shogran",
+   "width": 1360,
+   "height": 1020,
+   "alt": "Mountains from Shogran",
+   "focus": 55,
+   "artist": "Khurram Ashfaq",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Shogran_Evening.JPG"
+  }
+ ],
+ "taobat": [
+  {
+   "file": "taobat",
+   "width": 1360,
+   "height": 863,
+   "alt": "Taobat",
+   "focus": 60,
+   "artist": "Umar Ali Choudhry",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Taobat,_Kashmir.jpeg"
+  },
+  {
+   "file": "taobat-2",
+   "width": 1360,
+   "height": 765,
+   "alt": "Houses and forest at Taobat",
+   "focus": 60,
+   "artist": "Abdul Samad Abbasi",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Taobat,Kashmir,.jpg"
+  }
+ ]
+}

@@ -1,10 +1,14 @@
+import { Header } from "@/components/header";
 import Link from "next/link";
 export default function NotFound() {
   return (
-    <div className="mx-auto max-w-xl px-5 py-20">
-      <h1 className="text-3xl font-extrabold">Nothing at this address</h1>
+    <>
+    <Header />
+    <main id="main" className="mx-auto max-w-xl px-5 py-24">
+      <h1 className="display text-4xl">Nothing at this address</h1>
       <p className="mt-3 text-muted">It may have been deleted, or it was saved in a different browser.</p>
-      <Link href="/ask" className="solid-button mt-6">Ask a question</Link>
-    </div>
+      <p className="mt-6 flex flex-wrap gap-3"><Link href="/ask" className="solid-button">Ask a question</Link><Link href="/places" className="quiet-button">See all places</Link></p>
+    </main>
+    </>
   );
 }

@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = { title: "Privacy", description: "What North Tours keeps about you, who processes it, and how to delete it.", alternates: { canonical: "/privacy" } };
+const H = ({ children }: { children: React.ReactNode }) => <h2 className="display pt-6 text-[1.6rem]">{children}</h2>;
+
+export default function Page() {
+  return (
+    <div className="mx-auto max-w-[42rem] space-y-4 px-5 pb-24 pt-12 text-lg sm:pt-16">
+      <h1 className="display text-[clamp(2.4rem,6vw,4rem)]">Privacy</h1>
+      <p className="text-muted">Last changed 28 December 2026.</p>
+      <p>We keep what the site needs to work and nothing for advertising. There are no advertising or analytics trackers.</p>
+      <H>If you use the site as a guest</H>
+      <p>When you open Ask or Plan a trip, your browser gets a cookie with a random number. Your questions, answers and trips are saved under that number so you can come back to them. The cookie lasts 180 days. Reading the home page and place pages sets no cookie.</p>
+      <p>To stop one person using up everyone’s share, we count requests from each internet address. We store a scrambled form of the address, not the address itself, and clear it after about a day.</p>
+      <H>If you sign in with Google</H>
+      <p>We keep your name, email address and Google account number, so your saved items follow you to other devices. We don’t keep your photo, and we never see your Google password, mail or contacts. A cookie keeps you signed in for up to 30 days.</p>
+      <H>Who else handles your questions</H>
+      <ul className="list-disc space-y-2 pl-6">
+        <li>The text of your questions and trip choices goes to the AI services that find passages and write answers: Coral Bricks (running DeepSeek models) and Google Gemini. Your name and email are not sent. Please don’t put personal details in a question.</li>
+        <li>Place names and coordinates go to Geoapify for roads and to Open-Meteo for weather.</li>
+        <li>Your browser loads maps from OpenFreeMap and terrain from Amazon Web Services, which see your internet address as any website does.</li>
+      </ul>
+      <H>Deleting it</H>
+      <p>You can delete any question or trip where you read it. If you have an account, <Link href="/account" className="link">your account page</Link> deletes your name, email, questions and trips together. We keep a count of requests without whose they were.</p>
+    </div>
+  );
+}

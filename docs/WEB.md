@@ -37,18 +37,59 @@ The API creates the account tables when it starts, so start it before the site.
 
 | Address | What it is |
 |---|---|
+| `/` | Landing page |
+| `/places`, `/places/<name>` | All places, and one page for each |
+| `/photos` | Photographers and licences |
+| `/privacy` | What is kept, who processes it, how to delete it |
 | `/ask`, `/ask/<id>` | Ask a question; a saved conversation |
 | `/trips`, `/trips/<id>` | Plan a trip; a saved trip |
 | `/signin` | Continue with Google |
 | `/welcome` | Brief stop after signing in that moves guest items into the account |
 | `/account` | Name, email, what is left this hour, sign out, delete |
 
-`/` goes to `/ask` until the landing page exists. Search engines are told not to index the site until launch
-(`app/layout.tsx`).
+`app/(site)` holds the public pages. They are built ahead, set no cookies and keep working when the API is down.
+`app/(app)` holds the pages that need a visitor. After a build, `npm run test:site` opens every public page and link.
+
+## Before launch
+
+| Setting (needed when building and running) | Value |
+|---|---|
+| `SITE_URL` | The live address, for the sitemap and shared links |
+| `SITE_LIVE=yes` | Lets search engines in; without it every page says `noindex` |
+
+Set `LANGSMITH_TRACING=false` for the live API. The privacy page lists every service that sees a question, and
+LangSmith is not one of them.
+
+## Place pages
+
+Text and pictures are made offline and committed, so the site needs no model to show them.
+
+| Step | Command | Output |
+|---|---|---|
+| 1. Write | `python tools/build_place_pages.py write` | Drafts from the guide or field notes, about 5 places per model call |
+| 2. Finish | `python tools/build_place_pages.py finish` | `web/content/places.json`, `names.json` |
+| 3. Check | `python tools/build_place_pages.py check` | No calls; run it after any hand edit |
+| 4. Heights | `python tools/build_views.py heights` | Once: public height tiles in `data/terrain` (about 200 MB, not committed) |
+| 5. Views | `python tools/build_views.py views` | One picture per place that has a map point, and `views.json` |
+| 6. Landing | `python tools/build_views.py hero`, then `road` | The range the sun moves over, and the highway's climb |
+
+| 7. Photos | `python tools/get_photos.py find`, `sheets`, `keep` | `web/public/photos`, `photos.json` with credits |
+
+**Photos** come from Wikimedia Commons, only under CC0, CC BY, CC BY-SA or public domain. Search results are often of a
+neighbouring valley, so a person looks at the contact sheets and lists the right ones in `tools/photo_choices.json`.
+Every photo shows its photographer and licence on the place page and on `/photos`. Wikimedia limits anonymous tools to
+about one request every few seconds: search slowly, and ask for details fifty at a time. A place without a sure photo
+keeps its drawn view.
+
+- A page is kept only if every number, name and month in it is in that place's own passages, and a second reading finds
+  nothing unsupported or about another place. Prices are left out because they go stale.
+- `EDITS` in the script corrects mistakes in the guide itself, such as the Rupal Face being seen from Fairy Meadows.
+  `LEFT_OUT` and `MIN_WORDS` drop places the guide says too little about.
+- A peak's name is printed on a view only where the drawn surface really is that mountain.
 
 ## How it fits together
 
-- **Guests.** `proxy.ts` gives each browser a random ID in an HTTP-only cookie. Clearing cookies loses the saved items.
+- **Guests.** `proxy.ts` gives each browser that opens Ask or Plan a trip a random ID in an HTTP-only cookie. Clearing cookies loses the saved items.
   It does not give an unlimited allowance: the API also counts all guests at one internet address together.
 - **Accounts.** `lib/auth.ts` sets up Better Auth with Google. It stores a name, an email address and the Google account
   number, and drops Google's tokens, the photo, and the address and browser of each session. Sessions last 30 days.
@@ -57,11 +98,12 @@ The API creates the account tables when it starts, so start it before the site.
 - **`app/api/[...path]`** passes on only the calls listed in `lib/routes.ts`, and refuses changes sent from other sites.
 - **`lib/stream.ts`** reads progress events. If the connection drops it resends the same request, which returns the
   saved answer without using another question.
-- **`components/map-view.tsx`** is the map from `live_map.html`. `scripts/copy-map-worker.mjs` copies MapLibre's worker
+- **`components/map-view.tsx`** is the map from `live_map.html`, repainted in the site's inks. `scripts/copy-map-worker.mjs` copies MapLibre's worker
   files into `public/maplibre/` before every dev run and build.
 
 ## Design
 
-Karakoram Highway signs: green boards with a white inner rule, white kilometre stones with a yellow cap for days and
-map stops, and Overpass, the open version of the road-sign alphabet. Colours and shapes are defined in
-`app/globals.css`.
+A print of the mountains in a few flat inks: night navy, glacier lilac, alpenglow apricot, valley green and snow, with
+Mona Sans set wide for headings. The views are computed from terrain heights, not photos. Light always comes from where
+the sun or moon can stand. On the landing page `components/hero-range.tsx` lights the same terrain in the browser, so
+the sun can be moved; without WebGL the still picture stays. Colours and shapes are defined in `app/globals.css`.

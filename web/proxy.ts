@@ -13,4 +13,5 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/((?!_next/|maplibre/|icon|favicon).*)"] };
+// Only where someone can ask or save something: the home page and place pages set no cookie.
+export const config = { matcher: ["/ask/:path*", "/trips/:path*", "/account", "/signin", "/welcome", "/api/((?!auth/).*)"] };

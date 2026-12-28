@@ -9,6 +9,13 @@
   See [the API guide](docs/API.md).
 - Add the website (`web/`, Next.js): asking questions and planning trips with a live 3D map beside the text, sources
   that open from each citation, saved questions and trips, and phone layouts. See [the website guide](docs/WEB.md).
+- Add a landing page, 193 place pages and a privacy page, built ahead so they load at once and work when the assistant is
+  down. Texts come only from the guide and field notes and are checked against them. Each place on the map has its own
+  skyline drawn from measured terrain heights, with the peaks named.
+- Real photos from Wikimedia Commons on place pages, lists, answers and trip days, each checked by eye and credited, and a
+  drive up the Karakoram Highway on the landing page: swipe the photos and a jeep climbs the road's real heights.
+- Redesign the whole website around those views: a new header and saved drawer, a trip form that reads as one sentence,
+  trip pages with a picture for each day, and a map in the site's colours.
 - Add accounts: sign in with Google, keep questions and trips on every device, a higher hourly allowance, and an account
   page that can delete everything. What a guest saved moves into the account on sign-in.
 - Guests at one internet address share an hourly cap, so clearing cookies does not give an unlimited allowance.

@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { citationLinks } from "./text.ts";
+import { existsSync } from "node:fs";
+import content from "../content/places.json" with { type: "json" };
+import photos from "../content/photos.json" with { type: "json" };
+import names from "../content/names.json" with { type: "json" };
+import { monthsIn } from "./season.ts";
+import { clock, sunAt } from "./sun.ts";
 import { clientAddress, isAllowed, isSameOrigin, safeNext } from "./routes.ts";
 import { Problem, run, takeEvents } from "./stream.ts";
 
@@ -75,6 +81,44 @@ test("the visitor's address is the one our web server saw", () => {
 test("signing in only ever returns to this site", () => {
   for (const ok of ["/ask", "/trips?days=4&to=Naran", "/trips/7f7d"]) assert.equal(safeNext(ok), ok);
   for (const bad of [undefined, null, "", "ask", "//evil.test", "/\\evil.test", "https://evil.test", "/a b", "/a\nSet-Cookie:x", `/${"a".repeat(400)}`]) assert.equal(safeNext(bad), "/ask");
+});
+
+test("seasons in words become months", () => {
+  assert.deepEqual(monthsIn("June to September"), [5, 6, 7, 8]);
+  assert.deepEqual(monthsIn("December to February for the ice caves"), [0, 1, 11]);
+  assert.deepEqual(monthsIn("Mid-June to mid-September"), [5, 6, 7, 8]);
+  assert.deepEqual(monthsIn("July and August"), [6, 7]);
+  for (const none of [null, "Summer only", "Spring, summer or autumn"]) assert.deepEqual(monthsIn(none), []);
+});
+
+test("the sun rises in the north-east, stands south at noon and sets in the north-west in June", () => {
+  const at = (hour: number) => sunAt(hour, 35.4), noon = at(12.05);
+  assert.ok(Math.abs(noon.height - 78) < 1 && Math.abs(noon.azimuth - 180) < 2);
+  assert.ok(at(5.2).azimuth > 55 && at(5.2).azimuth < 75 && at(19).azimuth > 285 && at(19).azimuth < 305);
+  assert.ok(at(3).height < 0 && at(6).height > 0 && at(18.5).height > 0 && at(21).height < 0);
+  assert.equal(clock(18.75), "6:45 pm"); assert.equal(clock(12.99), "1:00 pm"); assert.equal(clock(4.2), "4:10 am");
+});
+
+test("every place page has its text, a known region, and a picture when it is on the map", () => {
+  const slugs = new Set(content.places.map((p) => p.slug)), regions = new Set(content.regions.map((r) => r.slug));
+  assert.equal(slugs.size, content.places.length);
+  for (const p of content.places) {
+    assert.ok(p.lead.length > 40 && regions.has(p.region), p.slug);
+    if (p.pin) for (const size of ["", "-small"]) assert.ok(existsSync(new URL(`../public/views/${p.slug}${size}.webp`, import.meta.url)), `${p.slug}${size}`);
+    assert.doesNotMatch([p.lead, p.getting_there, p.visit, p.stay, p.tips].join(" "), /PKR|\$\d|https?:|\bthe guide\b|your list/i, p.slug);
+  }
+  for (const slug of Object.values(names)) assert.ok(slugs.has(slug), slug);
+});
+
+test("every photo is there, credited, and under a licence that allows reuse", () => {
+  const slugs = new Set(content.places.map((p) => p.slug)), rows = Object.entries(photos as Record<string, { file: string; artist: string; licence: string; page: string; alt: string }[]>);
+  assert.ok(rows.length > 20);
+  for (const [slug, list] of rows) for (const p of list) {
+    for (const size of ["", "-small"]) assert.ok(existsSync(new URL(`../public/photos/${p.file}${size}.webp`, import.meta.url)), p.file);
+    assert.match(p.licence, /^(CC0|CC BY(-SA)? \d|Public domain)/, p.file);
+    assert.ok(p.artist.length > 1 && !/[<>]/.test(p.artist) && p.alt.length > 2 && p.page.startsWith("https://commons.wikimedia.org/wiki/File:"), p.file);
+    assert.ok(slugs.has(slug) || slug === "islamabad", slug);
+  }
 });
 
 test("citations become links; other brackets and prices stay text", () => {

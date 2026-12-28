@@ -10,7 +10,8 @@
     "start": "next start --port 3100 --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"lib/*.test.ts\"",
-    "test:accounts": "node test/accounts.mjs"
+    "test:accounts": "node test/accounts.mjs",
+    "test:site": "node test/site.mjs"
   },
   "dependencies": {
     "better-auth": "^1.7.32",
