@@ -25,6 +25,7 @@ Run these from the project folder in Git Bash.
 
 The server builds each release itself, backs up the database, switches over, and checks that the API and the website
 answer. If they do not, the previous release goes back and the command fails. Only committed code is published.
+`bash deploy/publish.sh --check` only says whether the commit has every file the API reads; publishing stops by itself when one is missing.
 
 ## Who sees the numbers
 
