@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AskBox } from "@/components/ask-box";
+import { BeenHere } from "@/components/been-here";
 import { PlaceMap } from "@/components/place-map";
 import { Photo } from "@/components/photo";
 import { Scene } from "@/components/scene";
 import { View } from "@/components/view";
 import { findPlace, nearby, places, regionName, viewOf } from "@/lib/places";
+import { spotOf } from "@/lib/passport";
 import { photosOf } from "@/lib/photos";
 import { units } from "@/lib/text";
 
@@ -28,7 +30,7 @@ export default async function Page({ params }: Props) {
   if (!place) notFound();
   const drawn = viewOf(place.slug), photos = photosOf(place.slug), near = nearby(place), region = regionName(place.region);
   const facts = [["Height", place.height && `About ${place.height.toLocaleString("en")} m`], ["Best time", place.season], ["Time needed", place.duration], ["Difficulty", place.difficulty], ["Road ends at", place.road_head]].filter((f): f is [string, string] => !!f[1]);
-  const long = place.name.length > 18;
+  const long = place.name.length > 18, spot = spotOf(place.slug);
   return (
     <article>
       <header data-sky className="relative">
@@ -65,6 +67,7 @@ export default async function Page({ params }: Props) {
           </p>
         </div>
         <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start" aria-label={`Plan for ${place.name}`}>
+          {spot && <BeenHere spot={spot} />}
           {place.pin && <PlaceMap pin={place.pin} name={place.name} />}
           <div className="card space-y-4 p-6">
             <h2 className="text-xl font-bold">Ask about {place.name}</h2>

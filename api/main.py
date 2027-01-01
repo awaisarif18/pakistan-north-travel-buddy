@@ -188,6 +188,16 @@ class Rating(Body):
     reason: Literal["", "incorrect", "missing", "irrelevant", "citations", "other"] = ""
 
 
+Place = Annotated[str, Field(pattern=r"^[a-z0-9-]{2,80}$")]  # The website knows which places there are, and ignores any other.
+
+
+class Passport(Body):
+    add: Annotated[dict[Place, Annotated[str, Field(pattern=r"^\d{4}(-(0[1-9]|1[0-2]))?$")] | None], Field(max_length=300)] = {}
+    remove: Annotated[list[Place], Field(max_length=300)] = []
+    wishes: Annotated[dict[Annotated[int, Field(ge=2027, le=2100)], Annotated[list[Place], Field(max_length=5)]], Field(max_length=4)] = {}
+    person: Annotated[int | None, Field(ge=1, le=99)] = None
+
+
 class Claim(Body):
     guest_id: UUID
 
@@ -284,11 +294,25 @@ def delete_trip(request: Request, subject: Subject, trip_id: UUID):
     found(request.app.state.store.delete_trip(subject, trip_id), "trip")
 
 
-@app.post("/v1/claim")
-def claim(request: Request, subject: Subject, body: Claim):
+def member(subject):
     if not subject.startswith("user:"):
         raise ApiError(403, "forbidden", "Sign in first.")
-    return request.app.state.store.adopt(f"guest:{body.guest_id}", subject)
+    return subject
+
+
+@app.get("/v1/passport")
+def passport(request: Request, subject: Subject):
+    return request.app.state.store.passport(member(subject))
+
+
+@app.post("/v1/passport")
+def change_passport(request: Request, subject: Subject, body: Passport):
+    return request.app.state.store.change_passport(member(subject), **body.model_dump())
+
+
+@app.post("/v1/claim")
+def claim(request: Request, subject: Subject, body: Claim):
+    return request.app.state.store.adopt(f"guest:{body.guest_id}", member(subject))
 
 
 @app.delete("/v1/me", status_code=204)

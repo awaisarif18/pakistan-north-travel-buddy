@@ -1,7 +1,7 @@
 // The invitations to join: which moments there are, how long each stays away, and what is kept while someone joins.
 
-/** answer, trip: after reading one. start: back on a starting page. questions, trips: today's free ones are used up. */
-export const MOMENTS = ["answer", "trip", "start", "questions", "trips"] as const;
+/** answer, trip: after reading one. start: back on a starting page. questions, trips: today's free ones are used up. passport: keeping or sharing what they made there. */
+export const MOMENTS = ["answer", "trip", "start", "questions", "trips", "passport"] as const;
 export type Moment = (typeof MOMENTS)[number];
 export type Step = "shown" | "clicked";
 export const isMoment = (value: unknown): value is Moment => MOMENTS.includes(value as Moment);
@@ -15,6 +15,11 @@ export function mayOpen(kind: "card" | "limit"): boolean {
 export const opened = (kind: "card" | "limit") => { try { localStorage.setItem(kind === "card" ? CARD : LIMIT, String(Date.now())); } catch { /* It opened because someone asked for it. */ } };
 
 export const count = (moment: Moment, step: Step) => { fetch("/api/invite", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ moment, step }) }).catch(() => {}); };
+
+/** What happens with a passport: a map is started, and a picture of it is shared or saved. */
+export const EVENTS = ["started", ...(["shared", "saved"] as const).flatMap((how) => (["map", "me", "place", "pakka"] as const).map((what) => `${how}-${what}` as const))] as const;
+export type PassportEvent = (typeof EVENTS)[number];
+export const countEvent = (event: PassportEvent) => { fetch("/api/invite", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event }) }).catch(() => {}); };
 
 /** A question that met the daily limit waits here while its owner joins. Not in this tab only: a confirmation email opens another one. */
 export const keepQuestion = (question: string) => { try { localStorage.setItem(WAITING, JSON.stringify({ question, at: Date.now() })); } catch { /* They can type it again. */ } };

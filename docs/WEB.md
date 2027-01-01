@@ -47,10 +47,13 @@ The API creates the account tables when it starts, so start it before the site.
 | `/signup`, `/signin` | Join or come back, with Google or an email address. Each letter of the name is painted on the truck beside the form as it is typed; until there is one, the start of the email address stands in. The daily numbers they promise are in `lib/allowance.ts` |
 | `/welcome` | Brief stop after signing in that moves guest items into the account |
 | `/aboard` | Once, for a new account: the truck with their name drives off to the page they came from. About four seconds, with Skip |
+| `/safarnama` | The passport: a pencil map of the north that gets painted where someone has been, their rank, and every place to tick |
+| `/safarnama/card` | A truck card with their photo, a painted traveler or the place |
+| `/safarnama/2027` | Five places for the year; from February it is called "My 2027 list" |
 | `/numbers` | Sign-ups, questions, trips and people per day, and how well each invitation to join works, for the addresses in `OWNER_EMAILS` only; 404 to anyone else |
 | `/account` | Name, email, what is left this hour, sign out, delete |
 
-`app/(site)` holds the public pages. They are built ahead, set no cookies and keep working when the API is down.
+`app/(passport)` holds the passport. It knows who is here but sets no cookie. `app/(site)` holds the public pages. They are built ahead, set no cookies and keep working when the API is down.
 `app/(app)` holds the pages that need a visitor. After a build, `npm run test:site` opens every public page and link.
 
 ## Before launch
@@ -116,6 +119,21 @@ keeps its drawn view.
   saved answer without using another question.
 - **`components/map-view.tsx`** is the map from `live_map.html`, repainted in the site's inks. `scripts/copy-map-worker.mjs` copies MapLibre's worker
   files into `public/maplibre/` before every dev run and build.
+
+## The passport
+
+- **Who keeps what.** A guest's places, list and chosen traveler stay in their browser (`lib/passport-store.ts`). The first page they
+  open after joining sends them to the account and clears them. Ranks and progress are always worked out (`lib/passport.ts`), never stored.
+- **The places** are `content/passport.json`, written by `tools/build_passport.py` from `places.json` and a list reviewed by hand: short
+  name, plate code, one line, extra heights, and which mountains are only "seen". Places without a map point are left out.
+- **The art** is made by `tools/build_safarnama.py` (`map`, `stamps`, `people`): the same terrain in pencil and in paint, a stamp of every
+  place's skyline, and twelve painted travelers. Take addresses from `content/safarnama.json`; they carry a mark of their content.
+- **The map** (`components/north-map.tsx`, `lib/north-map.ts`) is painted by the browser: a brushy splash reveals the paint around a place.
+  Finished places are kept in one picture, so a frame draws only what still spreads.
+- **Cards** (`lib/cards`) are drawn on a canvas in the visitor's browser, 1080 x 1920 or 1080 x 1350. Nothing that matters may lie in the
+  top 250 or bottom 340 pixels of a story. A photo never leaves the phone; while its owner joins, it waits in the browser's own storage.
+- **Counts.** `passport_counts` holds how often a map was started and each picture shared or saved, without who.
+- `npm run test:passport` walks through all of it in a real browser.
 
 ## Design
 

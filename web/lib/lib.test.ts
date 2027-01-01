@@ -11,6 +11,7 @@ import { find, spans } from "./wishes.ts";
 import { forBoard, isLatin, rowsOf, widthOf } from "./lettering.ts";
 import { calledBy } from "./viewer.ts";
 import { clientAddress, isAllowed, isSameOrigin, safeNext } from "./routes.ts";
+import { highest, kmBetween, merge, progress, rankOf, soClose, spotOf, spots, tidy, isSeason, pakkaYears, FIRST } from "./passport.ts";
 import { Problem, run, takeEvents } from "./stream.ts";
 
 const id = "7f7dc4a4-2f6f-4b57-9f0b-0a1b2c3d4e5f";
@@ -157,4 +158,49 @@ test("a name is laid out for the truck", () => {
 
 test("people are greeted by the name they go by", () => {
   for (const [full, short] of [["Muhammad Awais Arif", "Awais"], ["Mohammed Ali", "Ali"], ["Muhammad", "Muhammad"], ["Syed Hamza Shah", "Hamza"], ["Dr. Ayesha Khan", "Ayesha"], ["Hina Baig", "Hina"], ["محمد اویس", "اویس"], ["Dr", "Dr"], ["  ", ""]]) assert.equal(calledBy(full!), short);
+});
+
+const visit = (...slugs: string[]) => Object.fromEntries(slugs.map((s) => [s, null]));
+
+test("every place on the map has a page, a code of its own, a stamp and a spot on the map", () => {
+  const pages = new Map(content.places.map((p) => [p.slug, p]));
+  assert.equal(spots.length, content.places.filter((p) => p.pin).length);
+  assert.equal(new Set(spots.map((s) => s.code)).size, spots.length);
+  for (const s of spots) {
+    assert.ok(pages.has(s.slug) && s.line && s.x > 0 && s.x < 1 && s.y > 0 && s.y < 1, s.slug);
+    for (const file of [`stamps/${s.slug}.webp`, `stamps/${s.slug}-small.webp`]) assert.ok(existsSync(new URL(`../public/passport/${file}`, import.meta.url)), file);
+  }
+  assert.ok(FIRST.length === 12 && FIRST.every(spotOf));
+});
+
+test("ranks begin at 1, 10, 25, 50 and 100 places", () => {
+  assert.deepEqual([0, 1, 9, 10, 24, 25, 50, 99, 100, 159].map((n) => rankOf(n).number), [0, 1, 1, 2, 2, 3, 4, 4, 5, 5]);
+  assert.deepEqual([rankOf(16).missing, rankOf(16).next!.name, rankOf(159).next, rankOf(0).rank], [9, "Koh Paima", null, null]);
+});
+
+test("so close: the last places of a region first, else the nearest one not yet painted", () => {
+  const near = soClose(visit("murree", "nathiagali"));
+  assert.ok(near?.kind === "region" && near.region === "Galliyat" && near.missing.length === 2);
+  const next = soClose(visit("passu"));
+  assert.ok(next?.kind === "next" && !next.to.seen && next.km < 8 && kmBetween(next.from, next.to) === next.km);
+  assert.equal(soClose({}), null);
+  assert.equal(soClose(visit(...spots.map((s) => s.slug))), null);
+  assert.equal(progress(visit(...spots.map((s) => s.slug))).every((r) => r.part === 1), true);
+});
+
+test("a mountain someone only saw is not the highest place they reached", () => {
+  assert.equal(highest(visit("rakaposhi", "khunjerab-pass", "gilgit"))!.slug, "khunjerab-pass");
+});
+
+test("joining brings everything a browser kept, and overwrites nothing", () => {
+  const mine = { visits: { passu: "2024-07" }, wishes: { 2027: ["khaplu"] }, person: null };
+  assert.deepEqual(merge({ visits: { passu: null, deosai: null }, wishes: { 2027: ["hushe", "khaplu"] }, person: 3 }, mine), { add: { deosai: null }, wishes: { 2027: ["khaplu", "hushe"] }, person: 3 });
+  assert.equal(merge({ visits: { passu: null }, wishes: {}, person: null }, mine), null);
+  assert.deepEqual(tidy({ visits: { passu: "x", nowhere: null, deosai: "2025" }, wishes: { 2027: ["passu", "passu", "nowhere"], soon: ["passu"] }, person: "3" }), { visits: { passu: null, deosai: "2025" }, wishes: { 2027: ["passu"] }, person: null });
+  assert.deepEqual(tidy("broken"), { visits: {}, wishes: {}, person: null });
+});
+
+test("the year's list is a promise in December and January", () => {
+  assert.deepEqual([new Date(2027, 0, 31), new Date(2027, 1, 1), new Date(2026, 11, 5)].map((d) => isSeason(2027, d)), [true, false, true]);
+  assert.deepEqual(pakkaYears(new Date(2027, 11, 1)), [2027, 2028]);
 });

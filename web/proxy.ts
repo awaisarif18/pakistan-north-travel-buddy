@@ -13,5 +13,19 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
-// Only where someone can ask or save something: the home page and place pages set no cookie.
-export const config = { matcher: ["/ask/:path*", "/trips/:path*", "/account", "/numbers", "/signin", "/signup", "/forgot", "/reset", "/welcome", "/api/((?!auth/|viewer|stats).*)"] };
+// Only where a guest can ask or save something: the home page, place pages and the passport set no cookie.
+// A page that the browser only loads ahead, because a link to it came into view, is not someone opening it: no cookie for that either.
+export const config = {
+  matcher: [
+    { source: "/ask/:path*", missing: [{ type: "header", key: "next-router-prefetch" }, { type: "header", key: "purpose", value: "prefetch" }] },
+    { source: "/trips/:path*", missing: [{ type: "header", key: "next-router-prefetch" }, { type: "header", key: "purpose", value: "prefetch" }] },
+    { source: "/account", missing: [{ type: "header", key: "next-router-prefetch" }, { type: "header", key: "purpose", value: "prefetch" }] },
+    { source: "/numbers", missing: [{ type: "header", key: "next-router-prefetch" }, { type: "header", key: "purpose", value: "prefetch" }] },
+    { source: "/signin", missing: [{ type: "header", key: "next-router-prefetch" }, { type: "header", key: "purpose", value: "prefetch" }] },
+    { source: "/signup", missing: [{ type: "header", key: "next-router-prefetch" }, { type: "header", key: "purpose", value: "prefetch" }] },
+    { source: "/forgot", missing: [{ type: "header", key: "next-router-prefetch" }, { type: "header", key: "purpose", value: "prefetch" }] },
+    { source: "/reset", missing: [{ type: "header", key: "next-router-prefetch" }, { type: "header", key: "purpose", value: "prefetch" }] },
+    { source: "/welcome", missing: [{ type: "header", key: "next-router-prefetch" }, { type: "header", key: "purpose", value: "prefetch" }] },
+    { source: "/api/((?!auth/|viewer|stats|invite|passport).*)", missing: [{ type: "header", key: "next-router-prefetch" }, { type: "header", key: "purpose", value: "prefetch" }] },
+  ],
+};

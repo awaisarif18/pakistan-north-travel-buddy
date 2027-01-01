@@ -248,6 +248,32 @@ def accounts(url):
         assert len(store._all("SELECT 1 FROM requests WHERE address_hash IS NOT NULL")) == 1  # Forgotten after a day.
 
 
+def passport(url):
+    """A passport belongs to an account, merges what its owner's browser kept, and goes when the account goes."""
+    with service(url) as (client, _):
+        anna, ben = who("anna-of-hunza"), who("ben-of-swat")
+        change = lambda who_, **body: client.post("/v1/passport", headers=who_, json=body)
+        empty = {"visits": {}, "wishes": {}, "person": None}
+        error(client.get("/v1/passport", headers=who(str(uuid4()), "guest")), 403, "forbidden")
+        error(change(who(str(uuid4()), "guest"), add={"passu": None}), 403, "forbidden")
+        assert client.get("/v1/passport", headers=anna).json() == empty
+        kept = change(anna, add={"passu": None, "deosai": "2024-07", "gilgit": "2023"}, wishes={"2027": ["khaplu", "hushe", "khaplu"]}, person=4).json()
+        assert kept == {"visits": {"deosai": "2024-07", "gilgit": "2023", "passu": None}, "wishes": {"2027": ["khaplu", "hushe"]}, "person": 4}
+        kept = change(anna, add={"deosai": None, "passu": "2025-05"}, remove=["gilgit", "never-been"]).json()
+        assert kept["visits"] == {"deosai": "2024-07", "passu": "2025-05"} and kept["person"] == 4  # Ticked again elsewhere: the month stays.
+        assert change(anna, wishes={"2027": []}).json()["wishes"] == {}
+        for bad in ({"add": {"Not a place": None}}, {"add": {"passu": "2024-13"}}, {"add": {"passu": "May"}}, {"wishes": {"2027": ["a1", "b1", "c1", "d1", "e1", "f1"]}}, {"wishes": {"1999": ["passu"]}}, {"person": 0}, {"rank": 5}):
+            error(change(anna, **bad), 422, "invalid")
+        change(ben, add={f"place-{i}": None for i in range(300)})
+        assert len(change(ben, add={f"more-{i}": None for i in range(300)}).json()["visits"]) == 400  # Nobody fills the disk.
+        with psycopg.connect(url) as db:
+            db.execute("INSERT INTO passport_counts VALUES (now()::date, 'started', 2), (now()::date - 1, 'started', 1), (now()::date, 'shared-me', 4)")
+        page = client.get("/v1/numbers", headers=ben).json()["passport"]
+        assert page == {"people": 2, "places": 402, "wishing": 0, "events": {"started": 3, "shared-me": 4}}
+        assert client.delete("/v1/me", headers=anna).status_code == 204
+        assert client.get("/v1/passport", headers=anna).json() == empty and len(client.get("/v1/passport", headers=ben).json()["visits"]) == 400
+
+
 def numbers(url):
     """Only usable results are counted; the totals carry on from the old app and survive deletion."""
     with service(url) as (client, control):
@@ -404,7 +430,7 @@ def main():
     with psycopg.connect(BASE, autocommit=True) as db:
         db.execute(f"CREATE SCHEMA {schema}")
         try:
-            for check in (access, conversation, limits, accounts, numbers, concurrency, daily_allowance, trips, heights, same_as_streamlit, packaging):
+            for check in (access, conversation, limits, accounts, passport, numbers, concurrency, daily_allowance, trips, heights, same_as_streamlit, packaging):
                 check(url)
                 print(f"ok  {check.__name__}", flush=True)
         finally:

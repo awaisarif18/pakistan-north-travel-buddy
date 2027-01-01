@@ -1,22 +1,23 @@
 import { notFound } from "next/navigation";
 import { Daily, type Day } from "@/components/daily";
 import { load } from "@/lib/api";
-import type { Moment } from "@/lib/invite";
+import type { Moment, PassportEvent } from "@/lib/invite";
 import { getViewer } from "@/lib/auth";
 import { isOwner } from "@/lib/owner";
 
 export const metadata = { title: "Numbers", robots: { index: false } };
 type Numbers = {
   totals: { questions: number; trips: number }; accounts: number; signups: { google: number; email: number }; ratings: { up: number; down: number };
-  typical_seconds: { questions: number | null; trips: number | null }; invites: Partial<Record<Moment, { shown?: number; clicked?: number; joined?: number }>>; ai_calls_today: { used: number; limit: number }; days: Day[];
+  typical_seconds: { questions: number | null; trips: number | null }; invites: Partial<Record<Moment, { shown?: number; clicked?: number; joined?: number }>>; passport: { people: number; places: number; wishing: number; events: Partial<Record<PassportEvent, number>> }; ai_calls_today: { used: number; limit: number }; days: Day[];
 };
 
-const INVITES: [Moment, string][] = [["answer", "After an answer"], ["trip", "After a trip"], ["start", "Back on a starting page"], ["questions", "Out of free questions"], ["trips", "Out of free trips"]];
+const INVITES: [Moment, string][] = [["answer", "After an answer"], ["trip", "After a trip"], ["start", "Back on a starting page"], ["questions", "Out of free questions"], ["trips", "Out of free trips"], ["passport", "Keeping or sharing a passport"]];
 
 /** For the owner only; to anyone else this address does not exist. */
 export default async function Page() {
   if (!isOwner(await getViewer())) notFound();
   const n = await load<Numbers>("numbers"), joined = n.signups.google + n.signups.email, today = n.days.at(-1)!;
+  const took = (what: "map" | "me" | "place" | "pakka") => [n.passport.events[`shared-${what}`] ?? 0, n.passport.events[`saved-${what}`] ?? 0];
   const seconds = (s: number | null) => (s === null ? "no data yet" : `${s} s`);
   const tiles: [string, string | number, string][] = [
     ["Sign-ups", joined, `${n.signups.google} with Google, ${n.signups.email} by email. ${n.accounts} ${n.accounts === 1 ? "account" : "accounts"} now`],
@@ -33,6 +34,14 @@ export default async function Page() {
         {tiles.map(([label, value, note]) => <div key={label} className="border-t-2 border-ink pt-3"><dt className="font-semibold text-muted">{label}</dt><dd><span className="mt-1 block text-[2.1rem] font-extrabold leading-tight tracking-tight">{typeof value === "number" ? value.toLocaleString("en") : value}</span><span className="block text-[0.95rem] text-muted">{note}</span></dd></div>)}
       </dl>
       <div className="mt-12 grid gap-5 lg:grid-cols-3"><Daily title="Sign-ups" days={n.days} of="signups" /><Daily title="Questions" days={n.days} of="questions" /><Daily title="Trips" days={n.days} of="trips" /></div>
+      <section className="mt-12 max-w-[44rem]">
+        <h2 className="text-lg font-bold">Passports</h2>
+        <p className="text-muted">{n.passport.events.started ?? 0} maps started. {n.passport.people} {n.passport.people === 1 ? "member has" : "members have"} painted {n.passport.places} places, and {n.passport.wishing} keep a list for the year.</p>
+        <table className="mt-3 w-full text-right tabular-nums">
+          <thead><tr className="border-b-2 border-ink">{["Picture", "Shared", "Saved"].map((h, i) => <th key={h} scope="col" className={`py-2 font-bold ${i ? "" : "text-left"}`}>{h}</th>)}</tr></thead>
+          <tbody>{([["map", "The map"], ["me", "Truck card with a person"], ["place", "Truck card of a place"], ["pakka", "The list for the year"]] as const).map(([what, words]) => <tr key={what} className="border-b border-line"><th scope="row" className="py-1.5 text-left font-medium">{words}</th>{took(what).map((v, i) => <td key={i} className={v ? "" : "text-muted"}>{v}</td>)}</tr>)}</tbody>
+        </table>
+      </section>
       <section className="mt-12 max-w-[44rem]">
         <h2 className="text-lg font-bold">Pop-ups that ask people to join</h2>
         <p className="text-muted">The last 30 days. “Joined” counts new accounts that came from that pop-up.</p>

@@ -47,7 +47,7 @@ export function AccountActions() {
       <button type="button" className="quiet-button" onClick={async () => { if (!(await signOut())) setProblem("Signing out didn’t work. Please try again."); }}>Sign out</button>
       <section>
         <h2 className="display text-[1.5rem]">Delete your account</h2>
-        <p className="mb-4 mt-2">Removes your name, email, questions and trips. This can’t be undone.</p>
+        <p className="mb-4 mt-2">Removes your name, email, passport, questions and trips. This can’t be undone.</p>
         <DeleteButton label="Delete my account and everything in it" onDelete={() => act("delete-user", "Your account could not be deleted. Nothing was lost; please try again.")} />
       </section>
       {problem && <Notice tone="error">{problem}</Notice>}

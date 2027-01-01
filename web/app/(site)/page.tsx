@@ -2,6 +2,7 @@ import Link from "next/link";
 import { nastaliq } from "@/app/fonts/nastaliq";
 import { Example } from "@/components/example";
 import { Journey, type Camp } from "@/components/journey";
+import { PaintHome } from "@/components/paint-home";
 import type { Painting } from "@/components/truck";
 import { photosOf } from "@/lib/photos";
 import { findPlace } from "@/lib/places";
@@ -87,6 +88,7 @@ export default function Page() {
   return (
     <>
       <Journey paintings={paintings} urdu={nastaliq.className} camps={camps} wishes={wishes} winter={{ picture: `/photos/${snow.file}.webp`, focus: snow.focus }}><Example /></Journey>
+      <PaintHome />
       <p className="mx-auto max-w-[80rem] px-5 pb-16 pt-10 text-center text-lg sm:px-8"><Link href="/places" className="link">Look through all the places, region by region</Link></p>
     </>
   );

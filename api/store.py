@@ -125,9 +125,11 @@ class Store:
         invites = {}
         for r in self._all("SELECT moment, step, sum(times)::int AS n FROM invites WHERE day > (now() AT TIME ZONE 'Asia/Karachi')::date - %s GROUP BY moment, step", (days,)):
             invites.setdefault(r["moment"], {})[r["step"]] = r["n"]
+        events = {r["event"]: r["n"] for r in self._all("SELECT event, sum(times)::int AS n FROM passport_counts GROUP BY event")}
+        passports = self._one("SELECT (SELECT count(DISTINCT subject) FROM visits) AS people, (SELECT count(*) FROM visits) AS places, (SELECT count(DISTINCT subject) FROM wishes) AS wishing")
         accounts = self._all('SELECT count(*) AS n FROM auth_users WHERE "emailVerified"')[0]["n"]
         return {"totals": self.totals(), "accounts": accounts, "signups": {"google": methods.get("google", 0), "email": methods.get("email", 0)},
-                "invites": invites, "ratings": {"up": ratings.get("up", 0), "down": ratings.get("down", 0)},
+                "invites": invites, "passport": {**passports, "events": events}, "ratings": {"up": ratings.get("up", 0), "down": ratings.get("down", 0)},
                 "typical_seconds": {"questions": speed.get("chat"), "trips": speed.get("trip_plan")}, "days": daily}
 
     def used(self, subject, window_seconds):
@@ -201,6 +203,33 @@ class Store:
     def delete_trip(self, subject, trip_id):
         return self._one("DELETE FROM trips WHERE id = %s AND subject = %s RETURNING id", (trip_id, subject)) is not None
 
+    # ---------- the passport ----------
+    def passport(self, subject):
+        """Where someone has been, what they wish to see in which year, and the painted traveler who stands for them."""
+        wishes = {}
+        for row in self._all("SELECT year, place FROM wishes WHERE subject = %s ORDER BY year, position", (subject,)):
+            wishes.setdefault(str(row["year"]), []).append(row["place"])
+        person = self._one("SELECT person FROM passports WHERE subject = %s", (subject,))
+        return {"visits": {row["place"]: row["seen_on"] for row in self._all("SELECT place, seen_on FROM visits WHERE subject = %s ORDER BY created_at, place", (subject,))},
+                "wishes": wishes, "person": person and person["person"]}
+
+    def change_passport(self, subject, *, add=(), remove=(), wishes=None, person=None, most=400):
+        """`add` is {place: when or None}; a place added again keeps its month unless a new one is given. `wishes` is {year: places}."""
+        with self.pool.connection() as db:
+            db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 2))", (subject,))  # Two open tabs take turns.
+            if remove:
+                db.execute("DELETE FROM visits WHERE subject = %s AND place = ANY(%s)", (subject, list(remove)))
+            room = most - db.execute("SELECT count(*) AS n FROM visits WHERE subject = %s", (subject,)).fetchone()["n"]
+            with db.cursor() as cursor:
+                cursor.executemany("INSERT INTO visits (subject, place, seen_on) VALUES (%s, %s, %s) ON CONFLICT (subject, place) "
+                                   "DO UPDATE SET seen_on = coalesce(excluded.seen_on, visits.seen_on)", [(subject, place, when) for place, when in list(dict(add).items())[:max(0, room)]])
+                for year, places in (wishes or {}).items():
+                    cursor.execute("DELETE FROM wishes WHERE subject = %s AND year = %s", (subject, year))
+                    cursor.executemany("INSERT INTO wishes (subject, year, place, position) VALUES (%s, %s, %s, %s)", [(subject, year, place, i) for i, place in enumerate(dict.fromkeys(places))])
+            if person:
+                db.execute("INSERT INTO passports (subject, person) VALUES (%s, %s) ON CONFLICT (subject) DO UPDATE SET person = excluded.person", (subject, person))
+        return self.passport(subject)
+
     # ---------- feedback and account data ----------
     def rate(self, turn_id, rating, reason, flags):
         with self.pool.connection() as db:
@@ -211,7 +240,7 @@ class Store:
                        "DO UPDATE SET rating = excluded.rating, reason = excluded.reason", (turn_id, rating, reason, flags))
 
     def adopt(self, guest, user):
-        """Move what someone did as a guest into the account they just signed in to."""
+        """Move what someone did as a guest into the account they just signed in to. Places they ticked as a guest never came here: their browser sends them after joining."""
         with self.pool.connection() as db:
             moved = {table: db.execute(f"UPDATE {table} SET subject = %s WHERE subject = %s", (user, guest)).rowcount
                      for table in ("conversations", "trips", "requests")}
@@ -221,5 +250,6 @@ class Store:
         """Delete everything a person saved; their request rows stay for the totals, without whose they were."""
         with self.pool.connection() as db:
             db.execute("DELETE FROM conversations WHERE subject = %s", (subject,))
-            db.execute("DELETE FROM trips WHERE subject = %s", (subject,))
+            for table in ("trips", "visits", "wishes", "passports"):
+                db.execute(f"DELETE FROM {table} WHERE subject = %s", (subject,))
             db.execute("UPDATE requests SET subject = 'deleted', address_hash = NULL WHERE subject = %s", (subject,))

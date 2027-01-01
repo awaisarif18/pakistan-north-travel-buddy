@@ -1,8 +1,8 @@
 // The only API calls a browser may make through /api. Anything else is a 404 here and never reaches the API.
 const ID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 const ALLOWED: [string, RegExp][] = [
-  ["GET", /^(?:config|usage|conversations|trips)$/],
-  ["POST", /^(?:chat|trips|feedback)$/],
+  ["GET", /^(?:config|usage|conversations|trips|passport)$/],
+  ["POST", /^(?:chat|trips|feedback|passport)$/],
   ["GET", new RegExp(`^(?:conversations|trips)/${ID}$`)],
   ["DELETE", new RegExp(`^(?:conversations|trips)/${ID}$`)],
   ["GET", new RegExp(`^trips/${ID}/export/(?:md|html|ics)$`)],

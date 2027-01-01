@@ -13,7 +13,7 @@ const START = /^\/(?:$|ask$|trips$|places)/; // Where someone starts.
 const SETTLE = 8000, READ = 20_000; // Never sooner than this after an answer; and this is long enough even if its end was not reached.
 
 /** What both invitations have in common: the painted board, the reason, and the ways to join. */
-function Offer({ moment, board, title, text, next, close, id }: { moment: Moment; board: string; title: string; text: React.ReactNode; next: string; close: () => void; id: string }) {
+export function Offer({ moment, board, title, text, next, close, id }: { moment: Moment; board: string; title: string; text: React.ReactNode; next: string; close: () => void; id: string }) {
   const clicked = useRef(false);
   useEffect(() => count(moment, "shown"), [moment]);
   const click = () => { if (!clicked.current) { clicked.current = true; count(moment, "clicked"); } };

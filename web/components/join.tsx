@@ -15,6 +15,8 @@ export type JoinQuery = Promise<{ next?: string; from?: string; way?: string; er
 /** Why this person is joining, from the page they came from. */
 async function reason(next: string, from?: Moment): Promise<string> {
   if (/^\/ask.*[?&]go=1$/.test(next)) return "Join, and we’ll ask your question";
+  if (/^\/safarnama\/card/.test(next)) return "Join to take your truck card";
+  if (/^\/safarnama/.test(next)) return "Join to keep your passport";
   if (from === "trips") return "Join to plan this trip";
   if (/^\/ask\/./.test(next)) return "Join to keep your answers";
   if (!/^\/trips\/[0-9a-f-]{36}$/.test(next)) return "Create your free account";
@@ -34,6 +36,6 @@ export async function Join({ mode, query }: { mode: "up" | "in"; query: JoinQuer
     : q.done === "password" ? <Notice>Your new password is saved. Sign in with it.</Notice> : null;
   return <JoinScreen mode={mode} next={next} from={from} notice={notice} google={!!auth} email={canMail} startWithEmail={q.way === "email" || q.error === "link" || q.done === "password"} urdu={nastaliq.className}
     title={up ? await reason(next, from) : "Welcome back"}
-    words={up ? `Free: ${member.questions} questions and ${member.trips} trips a day, on every device.` : "Sign in to pick up your questions and trips."}
-    other={`/sign${up ? "in" : "up"}${other && `?${other}`}`} guest={next.startsWith("/account") ? "/ask" : next.replace(/\?go=1$/, "")} />;
+    words={up ? /^\/safarnama/.test(next) ? "It’s free, and everything you made comes with you." : `Free: ${member.questions} questions and ${member.trips} trips a day, on every device.` : "Sign in to pick up your passport, questions and trips."}
+    other={`/sign${up ? "in" : "up"}${other && `?${other}`}`} guest={next.startsWith("/account") ? "/ask" : next.replace(/\?(?:go|share|back)=1$/, "")} />;
 }

@@ -9,7 +9,7 @@ const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "star
 try {
   for (let i = 0; i < 80 && !(await fetch(`${SITE}/icon.svg`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 250));
   const listed = [...(await (await fetch(`${SITE}/sitemap.xml`)).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-  assert.deepEqual(listed, ["/", "/ask", "/trips"]); // The place pages stay out of search.
+  assert.deepEqual(listed, ["/", "/ask", "/trips", "/safarnama"]); // The place pages stay out of search.
   const pages = ["/", "/places", "/photos", "/privacy", ...JSON.parse(readFileSync("content/places.json", "utf8")).places.map((p) => `/places/${p.slug}`)];
   const links = new Set(), titles = new Map(), ids = new Map(), problems = [];
   let heaviest = [0, ""];
