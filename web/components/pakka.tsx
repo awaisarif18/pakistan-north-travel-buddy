@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { pakkaCard } from "@/lib/cards/paper-cards";
-import { FIRST, isSeason, MOST_WISHES, placesOf, regions, spots, type Passport, type Spot } from "@/lib/passport";
+import { FAMOUS, isSeason, MOST_WISHES, placesOf, regions, spots, type Passport, type Spot } from "@/lib/passport";
 import { change, toggleWish, usePassport } from "@/lib/passport-store";
 import { cardName } from "@/lib/kept";
 import { calledBy } from "@/lib/viewer";
-import { Stamp } from "./north-map";
+import { Stamp } from "./stamp";
 import { ShareSheet } from "./share-sheet";
 
 const TURNS = [-4, 3, -2, 4, -3];
@@ -23,7 +23,7 @@ export function Pakka({ year, mine, name, canSignIn, january }: { year: number; 
   }, [ready, year]);
   const slugs = list.map((p) => p.slug);
   const pick = (p: Spot) => toggleWish(year, p.slug);
-  const wanted = words.trim().toLowerCase(), some = wanted || region ? spots.filter((p) => (!region || p.region === region) && (!wanted || `${p.name} ${p.short} ${p.kind}`.toLowerCase().includes(wanted))) : placesOf([...FIRST, "khaplu", "kumrat-valley", "naltar-valley", "arang-kel", "bumburet", "concordia-and-k2-base-camp"]).filter((p) => !(p.slug in passport.visits));
+  const wanted = words.trim().toLowerCase(), some = wanted || region ? spots.filter((p) => (!region || p.region === region) && (!wanted || `${p.name} ${p.short} ${p.kind}`.toLowerCase().includes(wanted))) : placesOf(FAMOUS).filter((p) => !(p.slug in passport.visits));
   const went = list.filter((p) => p.slug in passport.visits).length;
   return (
     <div className="passport-paper">

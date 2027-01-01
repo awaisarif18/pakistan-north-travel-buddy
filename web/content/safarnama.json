@@ -1,5 +1,6 @@
 {
-  "stamps": "43d26ae7",
+  "stamps": "9b5df64d",
+  "badges": "f45b029d",
   "shape": 0.7006,
   "people": [
     "Chitrali cap and sunglasses",
@@ -28,6 +29,7 @@
     "cut-7": "/passport/cut-7.webp?v=adaa4eea",
     "cut-8": "/passport/cut-8.webp?v=438747f6",
     "cut-9": "/passport/cut-9.webp?v=13b2ab76",
+    "link": "/passport/link.webp?v=6f49cb0e",
     "paint-1080": "/passport/paint-1080.webp?v=f1203b09",
     "paint-1600": "/passport/paint-1600.webp?v=529e276b",
     "person-1": "/passport/person-1.webp?v=09294406",
@@ -42,11 +44,13 @@
     "person-7": "/passport/person-7.webp?v=77bc2fea",
     "person-8": "/passport/person-8.webp?v=ed80eee9",
     "person-9": "/passport/person-9.webp?v=5cd108d4",
+    "rosette": "/passport/rosette.svg?v=a5f8662f",
     "sketch-1080": "/passport/sketch-1080.webp?v=45165c1d",
     "sketch-1600": "/passport/sketch-1600.webp?v=7f4f98c2",
     "splash-0": "/passport/splash-0.webp?v=f48d4e12",
     "splash-1": "/passport/splash-1.webp?v=cc81d6c3",
     "splash-2": "/passport/splash-2.webp?v=d10fe30c",
-    "splash-3": "/passport/splash-3.webp?v=a246ec1c"
+    "splash-3": "/passport/splash-3.webp?v=a246ec1c",
+    "waves": "/passport/waves.svg?v=ea0bed79"
   }
 }

@@ -3,16 +3,16 @@
 
 /* The map (components/north-map.tsx). Dots and names keep their size while the map under them grows: --z is 1 / zoom. */
 .north-map { --z: 1; position: relative; overflow: hidden; width: 100%; background: #f6ecd4; touch-action: pan-y; user-select: none; -webkit-user-select: none; &[data-zoomed] { touch-action: none; cursor: grab; } }
-.north-dot { position: absolute; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #5c5662; opacity: 0.38; transform: scale(var(--z)); &[data-on] { width: 11px; height: 11px; margin: -5.5px; opacity: 1; background: #fff; border: 2.5px solid #13233f; } }
+.north-dot { position: absolute; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #5c5662; opacity: 0.38; transform: scale(var(--z)); &[data-on] { width: 11px; height: 11px; margin: -5.5px; opacity: 1; background: #fff; border: 2.5px solid #13233f; } &[data-gold] { width: 15px; height: 15px; margin: -7.5px; background: #ffd21f; } }
 .north-name { position: absolute; width: 0; height: 0; transform: scale(var(--z)); pointer-events: none; > span { position: absolute; white-space: nowrap; padding: 1px 6px; border-radius: 5px; background: #fffdf6; color: #13233f; font-size: 11.5px; font-weight: 750; line-height: 17px; }
   &[data-side="right"] > span { left: 9px; top: -9.5px; } &[data-side="left"] > span { right: 9px; top: -9.5px; } &[data-side="top"] > span { bottom: 9px; translate: -50% 0; } &[data-side="bottom"] > span { top: 9px; translate: -50% 0; } }
 .north-ring { position: absolute; width: 30px; height: 30px; margin: -15px; border-radius: 50%; border: 3px solid var(--color-ember); transform: scale(var(--z)); pointer-events: none; }
 .north-zoom { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.7rem; background: rgb(255 255 255 / 0.94); box-shadow: 0 1px 5px rgb(12 26 51 / 0.25); font-size: 1.4rem; font-weight: 650; line-height: 1; &:hover { background: #fff; } &:disabled { opacity: 0.45; } @media (width < 40rem) { display: none; } }
 .map-card { position: absolute; inset: auto 0.5rem 0.5rem; display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.6rem; border-radius: 1rem; background: white; box-shadow: var(--shadow-lift); animation: arrive 0.25s var(--ease-out-soft); cursor: auto; @media (width >= 40rem) { left: auto; width: 26rem; max-width: calc(100% - 1rem); } }
 
-/* A rubber stamp: the picture is only its shape, the ink is the page's. */
-.stamp { display: inline-block; aspect-ratio: 1; background: var(--ink); -webkit-mask: var(--stamp) center / contain no-repeat; mask: var(--stamp) center / contain no-repeat; mix-blend-mode: multiply; transition: background-color 0.3s, opacity 0.3s; }
-.stamp-pencil { background: #6f6a72; opacity: 0.42; }
+/* A rubber stamp: the picture is only its shape, the ink is the page's, and the page writes its foot (components/stamp.tsx). */
+.stamp { position: relative; display: inline-block; aspect-ratio: 1; color: var(--ink); mix-blend-mode: multiply; transition: color 0.3s, opacity 0.3s; }
+.stamp-pencil { color: #6f6a72; opacity: 0.42; }
 .north-landing { position: absolute; width: 0; height: 0; z-index: 3; transform: scale(var(--z)); pointer-events: none; }
 .north-thump { position: absolute; width: clamp(7rem, 34cqw, 11rem); translate: -50% -50%; animation: thump 1.5s both; }
 @keyframes thump { from { opacity: 0; transform: scale(2.6); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); } 12.5% { opacity: 1; transform: scale(0.94); } 17% { transform: scale(1.02); } 21% { transform: none; } 72% { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.96); } }
@@ -37,3 +37,43 @@
 .share-box { width: min(25rem, 100vw - 1rem); max-height: 96dvh; margin: auto; overflow-y: auto; border-radius: 1.5rem; background: white; color: var(--color-ink); &:focus { outline: none; } &[open] { animation: arrive 0.35s var(--ease-out-soft) backwards; } &::backdrop { background: rgb(4 7 13 / 0.7); } @media (width >= 48rem) { &[data-wide] { width: 46rem; } } }
 .chip { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0.35rem 1rem; border: 1.5px solid var(--color-line); border-radius: 0.75rem; background: white; font-weight: 650; line-height: 1.15; text-align: center; cursor: pointer; &:hover { border-color: var(--color-ink); } &:has(input:checked), &[aria-pressed="true"], &[aria-current] { border-color: var(--color-night); background: var(--color-night); color: white; } &:has(input:focus-visible) { outline: 3px solid var(--color-glow); outline-offset: 2px; } }
 @media (prefers-reduced-motion: reduce) { .north-thump, .stamp-down, .passport-bump, .rank-up, .share-box[open], .map-card { animation: none; } }
+
+/* The type of the passport (components/passport-parts.tsx). */
+.label { font-stretch: 75%; font-weight: 700; font-size: 0.8rem; line-height: 1.15; letter-spacing: 0.085em; text-transform: uppercase; }
+.figure { font-stretch: 125%; font-weight: 900; line-height: 0.8; letter-spacing: -0.05em; font-variant-numeric: lining-nums tabular-nums; }
+.urdu { font-family: var(--font-painter-urdu), serif; font-weight: 700; line-height: 1.9; }
+.code { font-family: var(--font-code), monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; font-weight: 500; line-height: 1.45; white-space: pre; overflow: hidden; }
+.foil { color: transparent; background: linear-gradient(115deg, #fbe7ad, #d9aa45 32%, #fff3c9 50%, #c08f2c 72%, #f0d183); background-clip: text; }
+.print-paper { position: relative; isolation: isolate; overflow: clip; background: var(--waves) 50% 0 / 11.25rem auto, radial-gradient(circle at 50% 35%, #fdf7e8, #f5e9cd 70%, #ecdcb6); }
+.print-rosette { position: absolute; z-index: -1; left: 50%; top: 50%; width: min(118%, 44rem); max-width: none; translate: -50% -50%; opacity: 0.2; pointer-events: none; }
+
+/* Where someone is in their passport: one strip under the header on every page of it. */
+.passport-tabs { display: flex; justify-content: center; background: var(--color-night); color: white; > a { position: relative; flex: 1; max-width: 9.5rem; padding: 1.15rem 0.2rem 0.85rem; text-align: center; white-space: nowrap; font-stretch: 84%; font-weight: 650; font-size: clamp(0.88rem, 3.7vw, 1.02rem); line-height: 1; color: rgb(255 255 255 / 0.78); &:hover { color: white; } &[aria-current] { color: white; font-weight: 800; } &[aria-current]::after { content: ""; position: absolute; inset: auto 12% 0; height: 4px; border-radius: 4px 4px 0 0; background: #ffd21f; } } }
+
+/* The booklet (components/stamps-book.tsx): pages that turn sideways, one on a phone and two on a wide screen. */
+.desk { background: radial-gradient(90% 60% at 50% 30%, #23406f, var(--color-night) 55%, var(--color-night-deep)); color: white; }
+.book { --w: min(100vw - 3.4rem, 27rem, (100svh - 8rem) * 0.7); }
+.book-pages { display: flex; gap: 0.7rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0.4rem calc((100% - var(--w)) / 2) 2.2rem; perspective: 1400px; &::-webkit-scrollbar { display: none; } }
+.book-page { position: relative; flex: none; width: var(--w); aspect-ratio: 0.7; overflow: hidden; scroll-snap-align: center; container-type: inline-size; border-radius: 0.9rem; color: var(--color-ink); box-shadow: 0 1.1rem 2.2rem -0.7rem rgb(0 0 0 / 0.65); }
+.book-page::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(90deg, rgb(60 38 8 / 0.34), rgb(60 38 8 / 0.08) 5%, transparent 11%); } /* The fold. */
+@media (width >= 64rem) {
+  .book { --w: min(31rem, (100vw - 14rem) / 2, (100svh - 11rem) * 0.7); width: calc(var(--w) * 2); margin-inline: auto; }
+  .book-pages { gap: 0; padding-inline: 0; }
+  .book-page { scroll-snap-align: none; border-radius: 0 0.9rem 0.9rem 0; &:nth-child(odd) { scroll-snap-align: start; border-radius: 0.9rem 0 0 0.9rem; &::after { background: linear-gradient(270deg, rgb(60 38 8 / 0.34), rgb(60 38 8 / 0.08) 5%, transparent 11%); } } }
+}
+@media (width < 64rem) and (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view(inline)) { .book-page { animation: turn linear both; animation-timeline: view(inline); transform-origin: 0 50%; } @keyframes turn { 0% { transform: rotateY(34deg) scale(0.94); } 38%, 62% { transform: none; } 100% { transform: rotateY(-34deg) scale(0.94); } } } }
+.book-cover { background: radial-gradient(circle at 32% 22%, rgb(255 255 255 / 0.13), transparent 46%), repeating-linear-gradient(38deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 4px), repeating-linear-gradient(-52deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 5px), #0d4438; }
+.book-stamp { position: absolute; width: 32.6cqw; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; transition: scale 0.2s var(--ease-out-soft); &:hover { scale: 1.05; } > .stamp { width: 100%; } }
+.stamp > i { position: absolute; inset: 0; background: currentColor; -webkit-mask: var(--stamp) center / contain no-repeat; mask: var(--stamp) center / contain no-repeat; }
+.stamp > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* Whose places the map shows (components/shared-passport.tsx). */
+.whose { min-width: 0; min-height: 2.9rem; padding: 0.35rem 0.6rem; border: 2px solid rgb(255 255 255 / 0.4); border-radius: 0.8rem; font-weight: 700; &:hover { border-color: white; } &[aria-pressed="true"] { border-color: #ffd21f; background: #ffd21f; color: var(--color-ink); } }
+
+/* Badges (components/badges.tsx). One turns round once when it is opened or earned. */
+.badge-button { display: block; width: 100%; border-radius: 1.2rem; text-align: center; > img { width: 100%; max-width: 11rem; margin-inline: auto; transition: rotate 0.5s var(--ease-out-soft), scale 0.3s var(--ease-out-soft); } &:hover > img { rotate: 9deg; scale: 1.05; } }
+.badge-spin { animation: badge-spin 0.9s var(--ease-out-soft) both; }
+@keyframes badge-spin { from { opacity: 0; transform: perspective(700px) rotateY(-300deg) scale(0.35); } 35% { opacity: 1; } to { transform: perspective(700px) rotateY(0) scale(1); } }
+.pips { display: flex; justify-content: center; gap: 0.25rem; > i { width: 0.95rem; height: 0.38rem; border-radius: 0.2rem; background: #cdbd95; &[data-on] { background: #b2222a; } } }
+.earned { position: fixed; z-index: 44; inset: auto 0.75rem max(0.75rem, env(safe-area-inset-bottom)); margin: 0 auto; width: auto; max-width: 24rem; overflow: visible; border: 0; display: flex; align-items: center; gap: 0.9rem; padding: 0.5rem 0.9rem 0.5rem 0.5rem; border-radius: 5rem; background: var(--color-night); color: white; box-shadow: 0 0.8rem 2.6rem -0.4rem rgb(4 7 13 / 0.75); animation: arrive 0.4s var(--ease-out-soft); }
+@media (prefers-reduced-motion: reduce) { .badge-spin, .earned { animation: none; } .badge-button > img, .book-stamp { transition: none; } .book-pages { scroll-behavior: auto; } }

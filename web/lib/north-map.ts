@@ -10,7 +10,7 @@ export const picture = (name: string) => pictures[name]!;
 export const personOf = (number: number, cut = false) => picture(`${cut ? "cut" : "person"}-${number}`);
 export const PEOPLE = art.people;
 export const stampOf = (slug: string, small = false) => `/passport/stamps/${slug}${small ? "-small" : ""}.webp?v=${art.stamps}`;
-export const INKS = { blue: "#1c3f8c", red: "#b2222a", green: "#146842", violet: "#682678", brown: "#78461a" } as const;
+export const badgeOf = (id: string, got = true, big = false) => `/passport/badges/${id}${!got ? "-off" : big ? "-big" : ""}.webp?v=${art.badges}`;
 
 const loaded = new Map<string, Promise<HTMLImageElement>>();
 /** A picture, ready to draw. One that failed is asked for again next time. */

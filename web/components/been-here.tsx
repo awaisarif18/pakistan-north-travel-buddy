@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { toggle, usePassport } from "@/lib/passport-store";
 import type { Spot } from "@/lib/passport";
-import { Stamp } from "./north-map";
+import { Stamp } from "./stamp";
 
 /** On a place's own page: one tap paints it on someone's map. */
 export function BeenHere({ spot }: { spot: Spot }) {

@@ -5,7 +5,7 @@ import { truckCard, windowOf, wordsFor, type Look, type Words } from "@/lib/card
 import { MONTHS } from "@/lib/season";
 import { placesOf, regions, spotOf, spots, type Passport } from "@/lib/passport";
 import { change, usePassport } from "@/lib/passport-store";
-import { keepPhoto, openPhoto, takePhoto } from "@/lib/photo-keep";
+import { dropPhoto, keepPhoto, openPhoto, takePhoto } from "@/lib/photo-keep";
 import { CARD as KEPT } from "@/lib/kept";
 import { calledBy } from "@/lib/viewer";
 import { People } from "./people";
@@ -47,6 +47,12 @@ export function CardMaker({ mine, name, canSignIn, urdu }: { mine: Passport | nu
     });
   }, [ready, loaded, name, passport.visits]);
   useEffect(() => { if (loaded) try { localStorage.setItem(KEPT, JSON.stringify(s)); } catch { /* It lasts as long as the page. */ } }, [s, loaded]);
+
+  useEffect(() => { // A guest joins from the finished card, which leaves the page. Kept now, so that a slow phone has time for it.
+    if (!finished || member || s.kind !== "photo" || !photo) return;
+    void keepPhoto(photo);
+    return dropPhoto;
+  }, [finished, member, s.kind, photo]);
 
   const look = useMemo((): Look => ({
     spot, name: s.name, when: [s.year && s.month ? MONTHS[Number(s.month)]!.slice(0, 3).toUpperCase() : "", s.year].filter(Boolean).join(" "), words: s.words, night: s.night, urdu,
@@ -156,7 +162,7 @@ export function CardMaker({ mine, name, canSignIn, urdu }: { mine: Passport | nu
           <button type="button" className="solid-button w-full text-lg" disabled={!drawn || waits} onClick={() => setFinished(true)}>{waits ? "Choose a photo first" : "My card is ready"}</button>
         </div>
       </div>
-      {finished && !waits && <ShareSheet what={s.kind === "place" ? "place" : "me"} start={s.size} name={`truck-${spot.slug}`} next="/safarnama/card?back=1" member={member} canSignIn={canSignIn} make={make} leaving={() => { if (s.kind === "photo" && photo) void keepPhoto(photo); }} close={() => setFinished(false)} />}
+      {finished && !waits && <ShareSheet what={s.kind === "place" ? "place" : "me"} start={s.size} name={`truck-${spot.slug}`} next="/safarnama/card?back=1" member={member} canSignIn={canSignIn} make={make} close={() => setFinished(false)} />}
     </div>
   );
 }

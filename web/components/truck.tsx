@@ -7,7 +7,7 @@ import { forBoard, isLatin, widthOf } from "@/lib/lettering";
 import { calledBy, whoIsHere } from "@/lib/viewer";
 import { placesOf } from "@/lib/passport";
 import { usePassport } from "@/lib/passport-store";
-import { Stamp } from "./north-map";
+import { Stamp } from "./stamp";
 import { Fringe } from "./truck-back";
 
 export type Painting = { slug: string; name: string; short: string; ask: string; src: string; small: string; alt: string };

@@ -48,6 +48,9 @@ The API creates the account tables when it starts, so start it before the site.
 | `/welcome` | Brief stop after signing in that moves guest items into the account |
 | `/aboard` | Once, for a new account: the truck with their name drives off to the page they came from. About four seconds, with Skip |
 | `/safarnama` | The passport: a pencil map of the north that gets painted where someone has been, their rank, and every place to tick |
+| `/safarnama/stamps` | The stamps as a booklet: cover, owner, and twelve stamps to a page. Tapping one writes its month on it |
+| `/safarnama/badges` | 22 badges: earned, still to earn, and one for each whole region |
+| `/p/<id>` | A passport someone has shared, and both maps painted together for a friend who has one. Never in search engines |
 | `/safarnama/card` | A truck card with their photo, a painted traveler or the place |
 | `/safarnama/2027` | Five places for the year; from February it is called "My 2027 list" |
 | `/numbers` | Sign-ups, questions, trips and people per day, and how well each invitation to join works, for the addresses in `OWNER_EMAILS` only; 404 to anyone else |
@@ -126,12 +129,22 @@ keeps its drawn view.
   open after joining sends them to the account and clears them. Ranks and progress are always worked out (`lib/passport.ts`), never stored.
 - **The places** are `content/passport.json`, written by `tools/build_passport.py` from `places.json` and a list reviewed by hand: short
   name, plate code, one line, extra heights, and which mountains are only "seen". Places without a map point are left out.
-- **The art** is made by `tools/build_safarnama.py` (`map`, `stamps`, `people`): the same terrain in pencil and in paint, a stamp of every
+- **The art** is made by `tools/build_safarnama.py` (`map`, `stamps`, `people`, `badges`, `print`, `link`): the same terrain in pencil and in paint, a stamp of every
   place's skyline, and twelve painted travelers. Take addresses from `content/safarnama.json`; they carry a mark of their content.
 - **The map** (`components/north-map.tsx`, `lib/north-map.ts`) is painted by the browser: a brushy splash reveals the paint around a place.
   Finished places are kept in one picture, so a frame draws only what still spreads.
 - **Cards** (`lib/cards`) are drawn on a canvas in the visitor's browser, 1080 x 1920 or 1080 x 1350. Nothing that matters may lie in the
   top 250 or bottom 340 pixels of a story. Each carries its owner's name. A photo never leaves the phone; while its owner joins, it waits in the browser's own storage.
+- **Stamps and months** (`components/stamp.tsx`, `lib/stamps.ts`). The large stamp pictures leave their foot empty; the page writes the
+  height and month there. March and April, October, and December to February have inks of their own.
+- **Badges** (`lib/badges.ts`) are always worked out from places and months. Only "Alto Zindabad" is the owner's own word and stored.
+  Nothing dangerous earns one: no winter badge for a pass, nothing for speed, height records or trekking alone. The far-off villages
+  are a list made by hand in `tools/build_passport.py`. The pictures are in `tools/badge_art.py`.
+- **The public page** exists while `passports.link` has an address; taking it back clears the address, and a new one is different. The
+  server works out the badges and never sends the months (`lib/shared.ts`). Its chat picture is painted on the server
+  (`lib/preview.ts`), with the letters' shapes from `content/letters.json` (`node tools/build_letters.mjs`), so no fonts are needed.
+- **Type** (`components/passport-parts.tsx`): wide, heavy figures for what counts; narrow capitals for what a thing is, in English and
+  Urdu; code lines (Azeret Mono) that only repeat the page; painted letters only for celebration.
 - **Counts.** `passport_counts` holds how often a map was started and each picture shared or saved, without who.
 - `npm run test:passport` walks through all of it in a real browser.
 

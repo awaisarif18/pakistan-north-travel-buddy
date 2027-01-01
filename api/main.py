@@ -19,7 +19,7 @@ import re
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Path as PathParam, Request, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -192,10 +192,15 @@ Place = Annotated[str, Field(pattern=r"^[a-z0-9-]{2,80}$")]  # The website knows
 
 
 class Passport(Body):
-    add: Annotated[dict[Place, Annotated[str, Field(pattern=r"^\d{4}(-(0[1-9]|1[0-2]))?$")] | None], Field(max_length=300)] = {}
+    add: Annotated[dict[Place, Annotated[str, Field(pattern=r"^(\d{4}(-(0[1-9]|1[0-2]))?)?$")] | None], Field(max_length=300)] = {}
     remove: Annotated[list[Place], Field(max_length=300)] = []
     wishes: Annotated[dict[Annotated[int, Field(ge=2027, le=2100)], Annotated[list[Place], Field(max_length=5)]], Field(max_length=4)] = {}
     person: Annotated[int | None, Field(ge=1, le=99)] = None
+    claims: Annotated[dict[Literal["alto"], bool], Field(max_length=5)] = {}
+
+
+class Link(Body):
+    name: Annotated[str, Field(min_length=1, max_length=40)]  # What the public page calls them.
 
 
 class Claim(Body):
@@ -308,6 +313,22 @@ def passport(request: Request, subject: Subject):
 @app.post("/v1/passport")
 def change_passport(request: Request, subject: Subject, body: Passport):
     return request.app.state.store.change_passport(member(subject), **body.model_dump())
+
+
+@app.post("/v1/passport/link")
+def link_passport(request: Request, subject: Subject, body: Link):
+    return request.app.state.store.link_passport(member(subject), " ".join(body.name.split()) or "A traveler")
+
+
+@app.delete("/v1/passport/link")
+def unlink_passport(request: Request, subject: Subject):
+    return request.app.state.store.link_passport(member(subject), None)
+
+
+@app.get("/v1/public/{link}")
+def public_passport(request: Request, subject: Subject, link: Annotated[str, PathParam(pattern=r"^[A-Za-z0-9_-]{12}$")]):
+    """For the website's own page of a shared passport. It never passes this path on from a browser."""
+    return found(request.app.state.store.public_passport(link), "passport")
 
 
 @app.post("/v1/claim")

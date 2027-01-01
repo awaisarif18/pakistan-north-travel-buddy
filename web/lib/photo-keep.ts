@@ -1,6 +1,6 @@
 "use client";
-// Someone's own photo for a card. It is opened, drawn and kept in their browser only. While they join, it waits in the
-// browser's own storage for up to a day, because signing in leaves the page.
+// Someone's own photo for a card. It is opened, drawn and kept in their browser only. When a guest's card is
+// finished, it waits in the browser's own storage for up to a day, because signing in leaves the page. Closing the card removes it.
 import { canvasOf } from "./north-map";
 
 const LARGEST = 1800, DAY = 864e5;
@@ -31,6 +31,7 @@ const store = <T>(mode: IDBTransactionMode, act: (s: IDBObjectStore) => IDBReque
   } catch { done(null); } // A private window. We ask for the photo again.
 });
 export const keepPhoto = (photo: HTMLCanvasElement) => new Promise<void>((done) => photo.toBlob((blob) => { void store("readwrite", (s) => s.put({ blob, at: Date.now() }, "card")).then(() => done()); }, "image/jpeg", 0.92));
+export const dropPhoto = () => void store("readwrite", (s) => s.delete("card"));
 export async function takePhoto(): Promise<HTMLCanvasElement | null> {
   const kept = (await store("readonly", (s) => s.get("card"))) as { blob: Blob; at: number } | null | undefined;
   if (kept) void store("readwrite", (s) => s.delete("card"));

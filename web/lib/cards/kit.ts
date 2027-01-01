@@ -1,7 +1,8 @@
 "use client";
 // What every card is painted with. A card is drawn in the visitor's own browser, so a photo on it never leaves their phone.
 import { forBoard, isLatin } from "../lettering";
-import { canvasOf, INKS, load, stampOf } from "../north-map";
+import { canvasOf, load, stampOf } from "../north-map";
+import { footOf, inkOf } from "../stamps";
 import type { Spot } from "../passport";
 
 export type Size = "story" | "post";
@@ -11,7 +12,7 @@ export const ADDRESS = "north.awaisarif.tech";
 export type Pen = CanvasRenderingContext2D;
 export const INK = "#13233f", DEEP = "#7d0c13";
 
-export const family = (name: "mona" | "painter" | "painter-urdu") => getComputedStyle(document.documentElement).getPropertyValue(`--font-${name}`).trim() || "sans-serif";
+export const family = (name: "mona" | "painter" | "painter-urdu" | "code") => getComputedStyle(document.documentElement).getPropertyValue(`--font-${name}`).trim() || "sans-serif";
 export const sans = (size: number, weight = 700, wide = false) => `${weight} ${wide ? "expanded " : ""}${size}px ${family("mona")}`;
 const painted = (words: string, size: number) => (isLatin(words) ? `400 ${size}px ${family("painter")}` : `700 ${size * 0.62}px ${family("painter-urdu")}`);
 /** Loads the letters a card is going to use. A canvas does not wait for a font by itself. */
@@ -19,6 +20,8 @@ export const fonts = (...words: string[]) => {
   const all = words.join(" ") || "A";
   return Promise.all([sans(40), sans(40, 800, true), painted("A", 40), ...(isLatin(all) ? [] : [painted("ا", 40)])].map((font) => document.fonts.load(font, all).catch(() => [])));
 };
+/** The Urdu and the code letters of a printed page. */
+export const printFonts = () => Promise.all([document.fonts.load(`700 40px ${family("painter-urdu")}`, "سفرنامہ"), document.fonts.load(`500 40px ${family("code")}`, "P<NORTH0"), document.fonts.load(`700 condensed 40px ${family("mona")}`, "A")].map((f) => f.catch(() => [])));
 
 /** One line, made smaller if it would be wider than `max`. Gives its width. */
 export function text(g: Pen, words: string, x: number, y: number, { size, weight = 700, wide = false, colour = INK, align = "left", max = Infinity, shadow }: { size: number; weight?: number; wide?: boolean; colour?: string; align?: CanvasTextAlign; max?: number; shadow?: string }): number {
@@ -41,7 +44,7 @@ export function letters(g: Pen, words: string, x: number, y: number, size: numbe
   const k = Math.min(1, max / g.measureText(shown).width), s = size * k;
   g.font = painted(shown, s);
   g.direction = latin ? "ltr" : "rtl";
-  g.textAlign = align === "center" ? "center" : latin ? align : align === "left" ? "right" : "left";
+  g.textAlign = align === "center" ? "center" : latin ? align : "right";
   if (!latin && align === "left") x += g.measureText(shown).width;
   g.textBaseline = "alphabetic"; g.lineJoin = "round"; g.lineWidth = s * 0.075;
   for (const [dx, dy, colour] of [[0.075, 0.1, "#5a070c"], [0.06, 0.075, DEEP], [0.04, 0.05, DEEP], [0.02, 0.025, DEEP], [0, 0, DEEP]] as const) {
@@ -84,11 +87,47 @@ export function paper(g: Pen, w: number, h: number) {
   g.restore();
 }
 
-/** A place's stamp in its ink, or still in pencil, turned the way it always is. */
-export async function stamp(g: Pen, spot: Spot, x: number, y: number, size: number, pencil = false) {
+/** Urdu words in the printed hand, from their right edge. Smaller if they would be wider than `max`. */
+export function urdu(g: Pen, words: string, x: number, y: number, size: number, colour: string, max = Infinity) {
+  g.save(); g.font = `700 ${size}px ${family("painter-urdu")}`;
+  const k = Math.min(1, max / g.measureText(words).width);
+  if (k < 1) g.font = `700 ${size * k}px ${family("painter-urdu")}`;
+  g.direction = "rtl"; g.textAlign = "right"; g.textBaseline = "alphabetic"; g.fillStyle = colour; g.fillText(words, x, y);
+  g.restore();
+}
+
+/** What something is, in small narrow capitals. */
+export function label(g: Pen, words: string, x: number, y: number, size: number, colour: string, align: CanvasTextAlign = "left") {
+  g.save(); g.font = `700 condensed ${size}px ${family("mona")}`; g.letterSpacing = `${size * 0.085}px`;
+  g.textAlign = align; g.textBaseline = "alphabetic"; g.fillStyle = colour; g.fillText(words.toUpperCase(), x, y);
+  g.restore();
+}
+
+/** The two code lines of a passport, across `w`. They only repeat what the card says. */
+export function codes(g: Pen, lines: [string, string], x: number, y: number, w: number, colour: string) {
+  g.save(); g.font = `500 100px ${family("code")}`;
+  const size = (100 * w) / lines[0].length / g.measureText("0").width, each = w / lines[0].length;
+  g.font = `500 ${size}px ${family("code")}`; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = colour;
+  lines.forEach((line, i) => [...line].forEach((c, k) => g.fillText(c, x + k * each, y + i * size * 1.42))); // One by one: together, this font turns "<<" into an arrow.
+  g.restore();
+}
+
+/** One curve of words along the foot of a round stamp. A canvas has no text on a path, so each letter is set by itself. */
+function curved(g: Pen, words: string, cx: number, cy: number, r: number, gap: number) {
+  const wide = [...words].map((c) => g.measureText(c).width + gap), all = wide.reduce((a, b) => a + b, 0) - gap;
+  let at = -all / 2;
+  [...words].forEach((c, i) => { const a = (at + (wide[i]! - gap) / 2) / r; g.save(); g.translate(cx + Math.sin(a) * r, cy + Math.cos(a) * r); g.rotate(-a); g.fillText(c, 0, 0); g.restore(); at += wide[i]!; });
+}
+
+/** A place's stamp in its ink, or still in pencil, turned the way it always is. Its foot says how high and when. */
+export async function stamp(g: Pen, spot: Spot, x: number, y: number, size: number, pencil = false, when: string | null = null) {
   const print = await load(stampOf(spot.slug)), side = Math.ceil(size), ink = canvasOf(side, side), i = ink.getContext("2d")!;
   i.drawImage(print, 0, 0, side, side);
-  i.globalCompositeOperation = "source-in"; i.fillStyle = pencil ? "#6f6a72" : INKS[spot.ink]; i.fillRect(0, 0, side, side);
+  const k = side / 300, foot = footOf(spot, when);
+  i.textAlign = "center"; i.textBaseline = "alphabetic"; i.fillStyle = "#000";
+  if (spot.shape === "round" || spot.shape === "scallop") { i.font = sans(20 * k); curved(i, foot, 150 * k, 150 * k, 125 * k, 1.2 * k); }
+  else { i.font = sans(21 * k); i.fillText(foot, 150 * k, (spot.shape === "arch" ? 267 : 243) * k); }
+  i.globalCompositeOperation = "source-in"; i.fillStyle = pencil ? "#6f6a72" : inkOf(spot, when); i.fillRect(0, 0, side, side);
   g.save(); g.globalCompositeOperation = "multiply"; g.globalAlpha = pencil ? 0.5 : 0.92;
   g.translate(x + size / 2, y + size / 2); g.rotate((spot.tilt * Math.PI) / 180); g.drawImage(ink, -size / 2, -size / 2, size, size);
   g.restore();

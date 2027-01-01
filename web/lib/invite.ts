@@ -16,8 +16,8 @@ export const opened = (kind: "card" | "limit") => { try { localStorage.setItem(k
 
 export const count = (moment: Moment, step: Step) => { fetch("/api/invite", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ moment, step }) }).catch(() => {}); };
 
-/** What happens with a passport: a map is started, and a picture of it is shared or saved. */
-export const EVENTS = ["started", ...(["shared", "saved"] as const).flatMap((how) => (["map", "me", "place", "pakka"] as const).map((what) => `${how}-${what}` as const))] as const;
+/** What happens with a passport: a map is started, a link to it is made, two maps are compared, and a picture is shared or saved. */
+export const EVENTS = ["started", "linked", "compared", ...(["shared", "saved"] as const).flatMap((how) => (["map", "me", "place", "pakka", "stamps", "badges", "badge", "together"] as const).map((what) => `${how}-${what}` as const))] as const;
 export type PassportEvent = (typeof EVENTS)[number];
 export const countEvent = (event: PassportEvent) => { fetch("/api/invite", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event }) }).catch(() => {}); };
 

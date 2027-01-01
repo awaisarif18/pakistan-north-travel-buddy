@@ -1,6 +1,7 @@
 """Postgres storage: conversations, trips, per-person limits, provider allowance and feedback. All SQL lives here."""
 
 from pathlib import Path
+import secrets
 
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
@@ -126,7 +127,7 @@ class Store:
         for r in self._all("SELECT moment, step, sum(times)::int AS n FROM invites WHERE day > (now() AT TIME ZONE 'Asia/Karachi')::date - %s GROUP BY moment, step", (days,)):
             invites.setdefault(r["moment"], {})[r["step"]] = r["n"]
         events = {r["event"]: r["n"] for r in self._all("SELECT event, sum(times)::int AS n FROM passport_counts GROUP BY event")}
-        passports = self._one("SELECT (SELECT count(DISTINCT subject) FROM visits) AS people, (SELECT count(*) FROM visits) AS places, (SELECT count(DISTINCT subject) FROM wishes) AS wishing")
+        passports = self._one("SELECT (SELECT count(DISTINCT subject) FROM visits) AS people, (SELECT count(*) FROM visits) AS places, (SELECT count(DISTINCT subject) FROM wishes) AS wishing, (SELECT count(*) FROM passports WHERE link IS NOT NULL) AS links")
         accounts = self._all('SELECT count(*) AS n FROM auth_users WHERE "emailVerified"')[0]["n"]
         return {"totals": self.totals(), "accounts": accounts, "signups": {"google": methods.get("google", 0), "email": methods.get("email", 0)},
                 "invites": invites, "passport": {**passports, "events": events}, "ratings": {"up": ratings.get("up", 0), "down": ratings.get("down", 0)},
@@ -205,16 +206,35 @@ class Store:
 
     # ---------- the passport ----------
     def passport(self, subject):
-        """Where someone has been, what they wish to see in which year, and the painted traveler who stands for them."""
+        """Where someone has been, what they wish to see in which year, the painted traveler who stands for them, the badges they claim and their public link."""
         wishes = {}
         for row in self._all("SELECT year, place FROM wishes WHERE subject = %s ORDER BY year, position", (subject,)):
             wishes.setdefault(str(row["year"]), []).append(row["place"])
-        person = self._one("SELECT person FROM passports WHERE subject = %s", (subject,))
+        own = self._one("SELECT person, link, link_name FROM passports WHERE subject = %s", (subject,)) or {}
         return {"visits": {row["place"]: row["seen_on"] for row in self._all("SELECT place, seen_on FROM visits WHERE subject = %s ORDER BY created_at, place", (subject,))},
-                "wishes": wishes, "person": person and person["person"]}
+                "wishes": wishes, "person": own.get("person"), "link": {"id": own["link"], "name": own["link_name"]} if own.get("link") else None,
+                "claims": [row["badge"] for row in self._all("SELECT badge FROM badge_claims WHERE subject = %s ORDER BY badge", (subject,))]}
 
-    def change_passport(self, subject, *, add=(), remove=(), wishes=None, person=None, most=400):
-        """`add` is {place: when or None}; a place added again keeps its month unless a new one is given. `wishes` is {year: places}."""
+    def public_passport(self, link):
+        """What anyone with the link may know. Not whose it is: only the name they chose to show."""
+        owner = self._one("SELECT subject, person, link_name FROM passports WHERE link = %s", (link,))
+        if not owner:
+            return None
+        whole = self.passport(owner["subject"])
+        return {"name": owner["link_name"], "person": owner["person"], "visits": whole["visits"], "claims": whole["claims"]}
+
+    def link_passport(self, subject, name):
+        """Gives a passport its public address, or a new name on the one it has. No name takes the address back."""
+        with self.pool.connection() as db:
+            if name is None:
+                db.execute("UPDATE passports SET link = NULL, link_name = NULL WHERE subject = %s", (subject,))
+            else:
+                db.execute("INSERT INTO passports (subject, link, link_name) VALUES (%s, %s, %s) ON CONFLICT (subject) DO UPDATE "
+                           "SET link = coalesce(passports.link, excluded.link), link_name = excluded.link_name", (subject, secrets.token_urlsafe(9), _json(name)))
+        return self.passport(subject)
+
+    def change_passport(self, subject, *, add=(), remove=(), wishes=None, person=None, claims=None, most=400):
+        """`add` is {place: when}; a place added again keeps its month unless a new one is given, and "" clears it. `wishes` is {year: places}; `claims` is {badge: whether}."""
         with self.pool.connection() as db:
             db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 2))", (subject,))  # Two open tabs take turns.
             if remove:
@@ -222,7 +242,10 @@ class Store:
             room = most - db.execute("SELECT count(*) AS n FROM visits WHERE subject = %s", (subject,)).fetchone()["n"]
             with db.cursor() as cursor:
                 cursor.executemany("INSERT INTO visits (subject, place, seen_on) VALUES (%s, %s, %s) ON CONFLICT (subject, place) "
-                                   "DO UPDATE SET seen_on = coalesce(excluded.seen_on, visits.seen_on)", [(subject, place, when) for place, when in list(dict(add).items())[:max(0, room)]])
+                                   "DO UPDATE SET seen_on = coalesce(excluded.seen_on, visits.seen_on)", [(subject, place, when or None) for place, when in list(dict(add).items())[:max(0, room)]])
+                cursor.executemany("UPDATE visits SET seen_on = NULL WHERE subject = %s AND place = %s", [(subject, place) for place, when in dict(add).items() if when == ""])
+                cursor.executemany("INSERT INTO badge_claims (subject, badge) VALUES (%s, %s) ON CONFLICT DO NOTHING", [(subject, badge) for badge, on in (claims or {}).items() if on])
+                cursor.executemany("DELETE FROM badge_claims WHERE subject = %s AND badge = %s", [(subject, badge) for badge, on in (claims or {}).items() if not on])
                 for year, places in (wishes or {}).items():
                     cursor.execute("DELETE FROM wishes WHERE subject = %s AND year = %s", (subject, year))
                     cursor.executemany("INSERT INTO wishes (subject, year, place, position) VALUES (%s, %s, %s, %s)", [(subject, year, place, i) for i, place in enumerate(dict.fromkeys(places))])
@@ -250,6 +273,6 @@ class Store:
         """Delete everything a person saved; their request rows stay for the totals, without whose they were."""
         with self.pool.connection() as db:
             db.execute("DELETE FROM conversations WHERE subject = %s", (subject,))
-            for table in ("trips", "visits", "wishes", "passports"):
+            for table in ("trips", "visits", "wishes", "passports", "badge_claims"):
                 db.execute(f"DELETE FROM {table} WHERE subject = %s", (subject,))
             db.execute("UPDATE requests SET subject = 'deleted', address_hash = NULL WHERE subject = %s", (subject,))

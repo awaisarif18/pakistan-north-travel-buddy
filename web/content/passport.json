@@ -489,7 +489,8 @@
 "wide": 1.5,
 "shape": "scallop",
 "ink": "green",
-"tilt": 11
+"tilt": 11,
+"far": true
 },
 {
 "slug": "shimshal-pass",
@@ -635,7 +636,8 @@
 "wide": 1.5,
 "shape": "scallop",
 "ink": "green",
-"tilt": 11
+"tilt": 11,
+"far": true
 },
 {
 "slug": "chilinji-pass",
@@ -815,7 +817,8 @@
 "wide": 0.95,
 "shape": "box",
 "ink": "red",
-"tilt": 2
+"tilt": 2,
+"far": true
 },
 {
 "slug": "askole",
@@ -833,7 +836,8 @@
 "wide": 0.95,
 "shape": "box",
 "ink": "red",
-"tilt": 2
+"tilt": 2,
+"far": true
 },
 {
 "slug": "concordia-and-k2-base-camp",
@@ -905,7 +909,8 @@
 "wide": 1.5,
 "shape": "scallop",
 "ink": "green",
-"tilt": 0
+"tilt": 0,
+"far": true
 },
 {
 "slug": "charakusa-valley",
@@ -1230,7 +1235,8 @@
 "wide": 0.95,
 "shape": "box",
 "ink": "red",
-"tilt": -5
+"tilt": -5,
+"far": true
 },
 {
 "slug": "rupal-valley",
@@ -1374,7 +1380,8 @@
 "wide": 1.5,
 "shape": "scallop",
 "ink": "green",
-"tilt": 11
+"tilt": 11,
+"far": true
 },
 {
 "slug": "gilgit",
@@ -1897,7 +1904,8 @@
 "wide": 0.95,
 "shape": "box",
 "ink": "red",
-"tilt": -3
+"tilt": -3,
+"far": true
 },
 {
 "slug": "ratti-gali-lake",
@@ -2744,7 +2752,8 @@
 "wide": 1.5,
 "shape": "scallop",
 "ink": "green",
-"tilt": -2
+"tilt": -2,
+"far": true
 },
 {
 "slug": "shah-jinali-pass",

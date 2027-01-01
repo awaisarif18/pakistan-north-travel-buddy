@@ -9,7 +9,8 @@ import { whoIsHere } from "./viewer";
 
 const STARTED = "north-passport-started", WAIT = 500, AGAIN = 6000;
 type State = { ready: boolean; member: boolean; passport: Passport; failed: boolean };
-type Change = { add?: Passport["visits"]; remove?: string[]; wishes?: Passport["wishes"]; person?: number };
+/** In `add`, an empty month takes the month off a stamp. */
+type Change = { add?: Passport["visits"]; remove?: string[]; wishes?: Passport["wishes"]; person?: number; claims?: Record<string, boolean> };
 const START: State = { ready: false, member: false, passport: EMPTY, failed: false };
 let state = START, opening: Promise<void> | null = null;
 const listeners = new Set<() => void>();
@@ -19,22 +20,24 @@ const listen = (tell: () => void) => { listeners.add(tell); return () => { liste
 const read = (): Passport => { try { return tidy(JSON.parse(localStorage.getItem(KEPT) ?? "null")); } catch { return EMPTY; } };
 const keep = (passport: Passport) => { try { localStorage.setItem(KEPT, JSON.stringify(passport)); } catch { /* A private window: it lasts as long as the page. */ } };
 
-let waiting: Required<Omit<Change, "person">> & { person?: number } = { add: {}, remove: [], wishes: {} }, timer: ReturnType<typeof setTimeout> | undefined, sending = false;
-const isWaiting = () => Object.keys(waiting.add).length + waiting.remove.length + Object.keys(waiting.wishes).length > 0 || !!waiting.person;
+type Waiting = Required<Omit<Change, "person">> & { person?: number };
+const none = (): Waiting => ({ add: {}, remove: [], wishes: {}, claims: {} });
+let waiting = none(), timer: ReturnType<typeof setTimeout> | undefined, sending = false;
+const isWaiting = () => Object.keys(waiting.add).length + waiting.remove.length + Object.keys(waiting.wishes).length + Object.keys(waiting.claims).length > 0 || !!waiting.person;
 const post = (body: object, leaving = false) => fetch("/api/passport", { method: "POST", keepalive: leaving, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.ok, () => false);
 
 async function send() {
   clearTimeout(timer);
   if (sending || !isWaiting()) return;
   const now = waiting;
-  waiting = { add: {}, remove: [], wishes: {} };
+  waiting = none();
   sending = true;
   const ok = await post(now);
   sending = false;
   if (!ok) { // Put back what did not arrive, under anything changed since.
     const add = { ...now.add, ...waiting.add };
     waiting.remove.forEach((slug) => delete add[slug]);
-    waiting = { add, remove: [...now.remove.filter((slug) => !(slug in add)), ...waiting.remove], wishes: { ...now.wishes, ...waiting.wishes }, person: waiting.person ?? now.person };
+    waiting = { add, remove: [...now.remove.filter((slug) => !(slug in add)), ...waiting.remove], wishes: { ...now.wishes, ...waiting.wishes }, claims: { ...now.claims, ...waiting.claims }, person: waiting.person ?? now.person };
   }
   if (state.failed === ok) set({ failed: !ok });
   if (isWaiting()) timer = setTimeout(send, ok ? 0 : AGAIN);
@@ -42,7 +45,7 @@ async function send() {
 
 function asMember(mine: Passport) {
   const brought = isKept() ? merge(read(), mine) : null; // Known only together, so a page never acts on half of it.
-  set({ ready: true, member: true, passport: brought ? { visits: { ...mine.visits, ...brought.add }, wishes: { ...mine.wishes, ...brought.wishes }, person: mine.person ?? brought.person } : mine });
+  set({ ready: true, member: true, passport: brought ? { ...mine, visits: { ...mine.visits, ...brought.add }, wishes: { ...mine.wishes, ...brought.wishes }, person: mine.person ?? brought.person, claims: [...mine.claims, ...Object.keys(brought.claims)] } : mine });
   if (!brought) { try { localStorage.removeItem(KEPT); } catch { /* Nothing was kept. */ } return; }
   void post(brought).then((ok) => { if (ok) localStorage.removeItem(KEPT); else set({ failed: true }); }); // Otherwise it stays here and the next page tries again.
 }
@@ -60,15 +63,15 @@ export function open(known?: Passport | null): Promise<void> {
   }).catch(() => { opening = null; set({ failed: true }); }));
 }
 
-export function change({ add = {}, remove = [], wishes = {}, person }: Change) {
-  const was = state.passport, visits = { ...was.visits, ...add };
+export function change({ add = {}, remove = [], wishes = {}, person, claims = {} }: Change) {
+  const was = state.passport, visits = { ...was.visits, ...Object.fromEntries(Object.entries(add).map(([slug, when]) => [slug, when || (when === "" ? null : was.visits[slug] ?? null)])) };
   remove.forEach((slug) => delete visits[slug]);
-  const passport = { visits, wishes: Object.fromEntries(Object.entries({ ...was.wishes, ...wishes }).filter(([, list]) => list.length)), person: person ?? was.person };
+  const passport: Passport = { ...was, claims: [...was.claims.filter((c) => claims[c] !== false), ...Object.keys(claims).filter((c) => claims[c] && !was.claims.includes(c))], visits, wishes: Object.fromEntries(Object.entries({ ...was.wishes, ...wishes }).filter(([, list]) => list.length)), person: person ?? was.person };
   set({ passport });
   try { if (Object.keys(add).length && !localStorage.getItem(STARTED)) { localStorage.setItem(STARTED, "1"); if (!Object.keys(was.visits).length) countEvent("started"); } } catch { /* Not counted. */ }
   if (!state.member) return keep(passport);
   for (const slug of remove) delete waiting.add[slug];
-  waiting = { add: { ...waiting.add, ...add }, remove: [...new Set([...waiting.remove.filter((slug) => !(slug in add)), ...remove])], wishes: { ...waiting.wishes, ...wishes }, person: person ?? waiting.person };
+  waiting = { add: { ...waiting.add, ...add }, remove: [...new Set([...waiting.remove.filter((slug) => !(slug in add)), ...remove])], wishes: { ...waiting.wishes, ...wishes }, claims: { ...waiting.claims, ...claims }, person: person ?? waiting.person };
   clearTimeout(timer);
   timer = setTimeout(send, WAIT);
 }
@@ -80,10 +83,24 @@ export function toggleWish(year: number, slug: string) {
   else if (list.length < MOST_WISHES) change({ wishes: { [year]: [...list, slug] } });
 }
 
+/** Makes the public page of a member's passport, renames it, or takes it back. What is still on its way goes first. */
+export async function setLink(name: string | null): Promise<boolean> {
+  await send();
+  const response = await fetch("/api/passport/link", name === null ? { method: "DELETE" } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) }).catch(() => null);
+  if (!response?.ok) return false;
+  const { link } = tidy(await response.json());
+  if (link && !state.passport.link) countEvent("linked");
+  set({ passport: { ...state.passport, link } });
+  return true;
+}
+
 if (typeof window !== "undefined") {
-  addEventListener("pagehide", () => { if (state.member && isWaiting()) { void post(waiting, true); waiting = { add: {}, remove: [], wishes: {} }; } });
+  addEventListener("pagehide", () => { if (state.member && isWaiting()) { void post(waiting, true); waiting = none(); } });
   addEventListener("online", () => void send());
 }
+
+/** What is known now, without asking for anything: for the parts around a page that looks after the asking itself. */
+export const usePassportNow = () => useSyncExternalStore(listen, () => state, () => START);
 
 /** `mine` is what the server already knows: a passport, or null for a guest. Left out on pages that are the same for everyone. */
 export function usePassport(mine?: Passport | null): State {

@@ -5,8 +5,8 @@ import { ADDRESS, fileOf, SIZES, type Size } from "@/lib/cards/kit";
 import { count, countEvent, signUpLink } from "@/lib/invite";
 import { SignIn } from "./sign-in";
 
-type What = "map" | "me" | "place" | "pakka";
-const TITLE: Record<What, string> = { map: "Your map", me: "Your truck card", place: "Your truck card", pakka: "Your list" };
+type What = "map" | "me" | "place" | "pakka" | "stamps" | "badges" | "badge" | "together";
+const TITLE: Record<What, string> = { map: "Your map", me: "Your truck card", place: "Your truck card", pakka: "Your list", stamps: "Your stamps", badges: "Your badges", badge: "Your badge", together: "Painted together" };
 
 /** Two shapes to choose from, for a story or a post. */
 export function SizePick({ size, pick }: { size: Size; pick: (size: Size) => void }) {
@@ -15,9 +15,9 @@ export function SizePick({ size, pick }: { size: Size; pick: (size: Size) => voi
 
 /**
  * The finished picture, ready before anyone taps Share: an iPhone only opens its share sheet straight from a tap. A guest sees the
- * picture too, and joins to take it. `leaving` keeps what the page cannot remember by itself while they sign in.
+ * picture too, and joins to take it.
  */
-export function ShareSheet({ what, make, name, next, member, canSignIn, start = "story", leaving, close }: { what: What; make: (size: Size) => Promise<HTMLCanvasElement>; name: string; next: string; member: boolean; canSignIn: boolean; start?: Size; leaving?: () => void; close: () => void }) {
+export function ShareSheet({ what, make, name, next, member, canSignIn, start = "story", close }: { what: What; make: (size: Size) => Promise<HTMLCanvasElement>; name: string; next: string; member: boolean; canSignIn: boolean; start?: Size; close: () => void }) {
   const box = useRef<HTMLDialogElement>(null), clicked = useRef(false), [size, setSize] = useState<Size>(start), [ready, setReady] = useState<{ file: File; url: string; size: Size } | null>(null), [note, setNote] = useState("");
   const mayTake = member || !canSignIn, maker = useRef(make);
   useEffect(() => { box.current?.showModal(); box.current?.focus(); }, []);
@@ -33,7 +33,7 @@ export function ShareSheet({ what, make, name, next, member, canSignIn, start = 
     if (!now) return;
     try { await navigator.share({ files: [now.file] }); countEvent(`shared-${what}`); setNote("Shared. Shukriya!"); } catch (error) { if ((error as Error).name !== "AbortError") setNote("Your phone could not open its share menu. Save the picture instead."); }
   };
-  const join = () => { if (!clicked.current) { clicked.current = true; count("passport", "clicked"); } leaving?.(); };
+  const join = () => { if (!clicked.current) { clicked.current = true; count("passport", "clicked"); } };
   const copy = () => navigator.clipboard.writeText(`https://${ADDRESS}/safarnama`).then(() => setNote("Link copied. Add it to your story as a link sticker."), () => setNote(`The link is ${ADDRESS}/safarnama`));
   return (
     <dialog ref={box} tabIndex={-1} data-wide aria-labelledby="share-title" className="share-box" onClose={close} onClick={(e) => { if (e.target === box.current) box.current.close(); }}>

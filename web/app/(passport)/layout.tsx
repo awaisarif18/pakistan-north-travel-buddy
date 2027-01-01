@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { AccountMenu } from "@/components/account-menu";
+import { Earned } from "@/components/earned";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { PassportTabs } from "@/components/passport-tabs";
@@ -13,6 +14,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     <>
       <Header><AccountMenu known={{ name: viewer?.name ?? null, canSignIn: auth !== null }} /></Header>
       <PassportTabs />
+      <Earned />
       <main id="main" className="min-w-0">{children}</main>
       <Footer />
     </>

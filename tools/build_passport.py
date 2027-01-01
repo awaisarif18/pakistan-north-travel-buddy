@@ -17,6 +17,8 @@ from zlib import crc32
 CONTENT = Path(__file__).resolve().parent.parent / "web" / "content"
 WEST, EAST, SOUTH, NORTH = 71.15, 77.25, 33.72, 37.2  # The painted map (tools/build_safarnama.py).
 FIRST = ["hunza-valley", "naran", "murree", "skardu", "babusar-pass", "attabad-lake", "lake-saiful-muluk", "khunjerab-pass", "fairy-meadows", "kalam", "deosai", "ratti-gali-lake"]
+# Far-off villages, for a badge: at the end of their road, or remote in the guide's own words.
+FAR = {"shimshal", "chapursan-valley", "arandu", "askole", "hushe", "taobat", "ishkoman-valley", "yarkhun-valley", "tarashing"}
 SEEN = {"rakaposhi", "diran-peak", "golden-peak", "minglik-sar", "distaghil-sar", "laila-peak", "chamra-peak", "falaksar-peak"}
 # The passes: read from the terrain at their point, except Khunjerab (road.json) and Shandur (the guide's text). The peaks: as in build_views.py. Miranjani: the commonly given height.
 HEIGHTS = {"khunjerab-pass": 4706, "shandur-pass": 3700, "burzil-pass": 4200, "karambar-pass": 4320, "gujjar-sar-pass": 4190, "thui-pass": 4510,
@@ -209,9 +211,9 @@ def main():
         height = p["height"] or HEIGHTS.get(slug)
         out.append({"slug": slug, "name": p["name"], "short": short or p["name"], "code": code, "line": line, "kind": p["kind"], "region": p["region"],
                     "height": round(height) if height else None, "x": round(x, 4), "y": round(y, 4), "lat": round(lat, 4), "lon": round(lon, 4),
-                    "wide": WIDE.get(p["kind"], 1), "shape": STAMP[p["kind"]][0], "ink": STAMP[p["kind"]][1], "tilt": crc32(slug.encode()) % 25 - 12, **({"seen": True} if slug in SEEN else {})})
+                    "wide": WIDE.get(p["kind"], 1), "shape": STAMP[p["kind"]][0], "ink": STAMP[p["kind"]][1], "tilt": crc32(slug.encode()) % 25 - 12, **({"seen": True} if slug in SEEN else {}), **({"far": True} if slug in FAR else {})})
     regions = [{"slug": r["slug"], "name": REGIONS[r["slug"]][0], "colour": REGIONS[r["slug"]][1]} for r in data["regions"]]
-    assert all(s in places for s in FIRST)
+    assert all(s in places for s in FIRST) and FAR <= set(places)
     (CONTENT / "passport.json").write_text(json.dumps({"first": FIRST, "regions": regions, "places": out}, ensure_ascii=False, indent=0) + "\n", encoding="utf-8", newline="\n")
     print(len(out), "places,", sum(1 for p in out if not p["height"]), "without a height,", sum(1 for p in out if p.get("seen")), "only seen, longest line", max(len(p["line"]) for p in out), "longest name", max(out, key=lambda p: len(p["short"]))["short"])
 

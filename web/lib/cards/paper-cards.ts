@@ -2,16 +2,9 @@
 // The cards on passport paper: the painted map, and the list for the year.
 import { load, mapOf, personOf } from "../north-map";
 import { placesOf, progress, regions, spots, type Spot } from "../passport";
+import { frameOf } from "../frame";
 import { isLatin } from "../lettering";
 import { DEEP, fonts, foot, letters, paper, portrait, sheet, signature, SIZES, stamp, text, type Size } from "./kit";
-
-/** The part of the map that shows someone's places as large as they fit, in the shape asked for. */
-export function frameOf(places: Spot[], w: number, h: number, shape: number) {
-  const ratio = shape, edge = 0.105, xs = places.map((p) => p.x), ys = places.map((p) => p.y * h / w);
-  const tall = h / w, left = Math.max(0, Math.min(1, ...xs) - edge), right = Math.min(1, Math.max(0, ...xs) + edge), top = Math.max(0, Math.min(tall, ...ys) - edge), bottom = Math.min(tall, Math.max(0, ...ys) + edge);
-  const wide = Math.min(1, tall * ratio, Math.max(0.5, right - left, (bottom - top) * ratio)), high = wide / ratio;
-  return { x: Math.min(1 - wide, Math.max(0, (left + right - wide) / 2)), y: Math.min(tall - high, Math.max(0, (top + bottom - high) / 2)), wide, high };
-}
 
 export async function mapCard({ visits, person, name }: { visits: Record<string, string | null>; person: number; name: string }, size: Size) {
   const places = placesOf(Object.keys(visits)), [c, g] = sheet(size), { w, h, top } = SIZES[size], story = size === "story";

@@ -1,18 +1,14 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { canvasOf, INKS, mapArt, reach, SHAPE, splash, stampOf, type Art } from "@/lib/north-map";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { canvasOf, mapArt, reach, SHAPE, splash, type Art } from "@/lib/north-map";
 import { FIRST, placesOf, spots, type Spot } from "@/lib/passport";
+import { Stamp } from "./stamp";
 
 const SPREAD = 900, LAND = 190, HOLD = 1500, MOST = 6; // How long the paint spreads, when the stamp lands, when it is gone, and how close the map goes.
 const NEAR = 26; // A tap this close to a place means that place.
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = (t: number) => 1 - (1 - t) ** 3;
-
-/** A rubber stamp in its own ink, or still in pencil. */
-export function Stamp({ spot, pencil = false, small = false, className = "", style }: { spot: Spot; pencil?: boolean; small?: boolean; className?: string; style?: CSSProperties }) {
-  return <span aria-hidden className={`stamp ${pencil ? "stamp-pencil" : ""} ${className}`} style={{ "--stamp": `url(${stampOf(spot.slug, small)})`, "--ink": INKS[spot.ink], rotate: `${spot.tilt}deg`, ...style } as CSSProperties} />;
-}
 
 type Label = { spot: Spot; side: "right" | "left" | "top" | "bottom" };
 /** Names only where they fit: never over each other, over a dot of a painted place, or outside the map. Best-known places first. */
@@ -32,7 +28,7 @@ function namesThatFit(painted: Spot[], width: number, zoom: number): Label[] {
  * The map of the north. Ticked places are painted, the rest is pencil; a new one is stamped down and its paint spreads.
  * `onToggle` lets people tap a place and tick it. Without it the map is only to look at.
  */
-export function NorthMap({ painted, onToggle, label, children, lively = true }: { painted: string[]; onToggle?: (slug: string) => void; label: string; children?: React.ReactNode; lively?: boolean }) {
+export function NorthMap({ painted, onToggle, label, children, lively = true, gold }: { /** Dots that stand out, such as the places two people share. */ gold?: string[]; painted: string[]; onToggle?: (slug: string) => void; label: string; children?: React.ReactNode; lively?: boolean }) {
   const box = useRef<HTMLDivElement>(null), table = useRef<HTMLDivElement>(null), paper = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<{ show: (slugs: string[]) => void } | null>(null), view = useRef({ zoom: 1, x: 0, y: 0 });
   const [width, setWidth] = useState(0), [zoom, setZoom] = useState(1), [picked, setPicked] = useState<Spot | null>(null), [landing, setLanding] = useState<{ spot: Spot; n: number } | null>(null), [failed, setFailed] = useState(false);
@@ -141,7 +137,7 @@ export function NorthMap({ painted, onToggle, label, children, lively = true }: 
         <div ref={paper} className="absolute inset-0 origin-top-left">
           <canvas ref={canvas} role="img" aria-label={label} className="absolute inset-0 size-full" />
           {onToggle && spots.map((s) => <i key={s.slug} className="north-dot" data-on={painted.includes(s.slug) || undefined} style={place(s)} />)}
-          {!onToggle && places.map((s) => <i key={s.slug} className="north-dot" data-on style={place(s)} />)}
+          {!onToggle && places.map((s) => <i key={s.slug} className="north-dot" data-on data-gold={gold?.includes(s.slug) || undefined} style={place(s)} />)}
           {labels.map(({ spot, side }) => <b key={spot.slug} className="north-name" data-side={side} aria-hidden style={place(spot)}><span>{spot.short}</span></b>)}
           {picked && <i className="north-ring" style={place(picked)} />}
           {landing && <span key={landing.n} className="north-landing" style={place(landing.spot)}><Stamp spot={landing.spot} className="north-thump" /></span>}

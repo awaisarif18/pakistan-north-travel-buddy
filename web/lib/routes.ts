@@ -4,6 +4,8 @@ const ALLOWED: [string, RegExp][] = [
   ["GET", /^(?:config|usage|conversations|trips|passport)$/],
   ["POST", /^(?:chat|trips|feedback|passport)$/],
   ["GET", new RegExp(`^(?:conversations|trips)/${ID}$`)],
+  ["POST", /^passport\/link$/],
+  ["DELETE", /^passport\/link$/],
   ["DELETE", new RegExp(`^(?:conversations|trips)/${ID}$`)],
   ["GET", new RegExp(`^trips/${ID}/export/(?:md|html|ics)$`)],
 ];

@@ -2,15 +2,19 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import truck from "@/content/truck.json";
+import { badgesOf, nearly, needs } from "@/lib/badges";
 import { mapCard } from "@/lib/cards/paper-cards";
 import { opened } from "@/lib/invite";
-import { personOf } from "@/lib/north-map";
-import { FIRST, isSeason, pakkaYears, placesOf, progress, rankOf, soClose, spots, type Passport, type Spot } from "@/lib/passport";
+import { badgeOf, personOf } from "@/lib/north-map";
+import { FIRST, isSeason, pakkaYears, placesOf, progress, highest, rankOf, regions, soClose, spots, type Passport, type Spot } from "@/lib/passport";
 import { change, toggle, usePassport } from "@/lib/passport-store";
 import { cardName } from "@/lib/kept";
 import { calledBy } from "@/lib/viewer";
-import { NorthMap, Stamp } from "./north-map";
+import { NorthMap } from "./north-map";
+import { Stamp } from "./stamp";
 import { Offer } from "./invite";
+import { Head, Label } from "./passport-parts";
+import { LinkBox } from "./link-box";
 import { People } from "./people";
 import { Scene } from "./scene";
 import { ShareSheet } from "./share-sheet";
@@ -22,12 +26,12 @@ const metres = (s: Spot) => (s.height ? `${s.height.toLocaleString("en")} m` : s
 const ASK_AT = 3; // From this many places on, a guest is told that only this browser knows them.
 
 /** One place on the list: tap it, and its stamp goes from pencil to ink. */
-function Row({ spot, on }: { spot: Spot; on: boolean }) {
+function Row({ spot, on, when }: { spot: Spot; on: boolean; when?: string | null }) {
   const before = useRef(on), fresh = on && !before.current;
   return (
     <li className="flex items-center">
       <button type="button" aria-pressed={on} className="passport-row min-w-0 flex-1" onClick={() => { before.current = on; toggle(spot.slug); }}>
-        <Stamp key={String(on)} spot={spot} small pencil={!on} className={`size-[3.7rem] shrink-0 ${fresh ? "stamp-down" : ""}`} />
+        <Stamp key={String(on)} spot={spot} when={when} small pencil={!on} className={`size-[3.7rem] shrink-0 ${fresh ? "stamp-down" : ""}`} />
         <span className="min-w-0 flex-1 leading-tight"><span className="block font-bold">{spot.name}</span><span className="mt-0.5 block text-[0.92rem] text-muted">{spot.line}</span><span className="sr-only">{spot.seen ? ". Tick it if you have seen it." : ". Tick it if you have been there."}</span></span>
         <span className="passport-tick"><Check /></span>
       </button>
@@ -40,7 +44,7 @@ function Row({ spot, on }: { spot: Spot; on: boolean }) {
 function First({ visits }: { visits: Passport["visits"] }) {
   return (
     <section aria-labelledby="first" className="pt-7">
-      <h2 id="first" className="display text-[clamp(1.6rem,3.2vw,2.1rem)]">Where have you been?</h2>
+      <Head id="first" urdu="کہاں کہاں گئے؟">Where have you been?</Head>
       <p className="mt-2 text-muted">Tap the ones you know. Old trips count, and nobody checks: it’s your diary.</p>
       <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {placesOf(FIRST).map((spot) => {
@@ -65,10 +69,10 @@ function First({ visits }: { visits: Passport["visits"] }) {
 function Places({ visits }: { visits: Passport["visits"] }) {
   const [words, setWords] = useState(""), [open, setOpen] = useState<Set<string>>(new Set());
   const wanted = words.trim().toLowerCase(), found = wanted ? spots.filter((s) => `${s.name} ${s.short} ${s.kind}`.toLowerCase().includes(wanted)) : null;
-  const list = (some: Spot[]) => <ul className="sm:grid sm:grid-cols-2 sm:gap-x-3 lg:grid-cols-1 xl:grid-cols-2">{some.map((s) => <Row key={s.slug} spot={s} on={s.slug in visits} />)}</ul>;
+  const list = (some: Spot[]) => <ul className="sm:grid sm:grid-cols-2 sm:gap-x-3 lg:grid-cols-1 xl:grid-cols-2">{some.map((s) => <Row key={s.slug} spot={s} on={s.slug in visits} when={visits[s.slug]} />)}</ul>;
   return (
     <section aria-labelledby="places" className="pt-9">
-      <h2 id="places" className="display text-[clamp(1.6rem,3.2vw,2.1rem)]">All {spots.length} places</h2>
+      <Head id="places" urdu="تمام مقامات">All {spots.length} places</Head>
       <input type="search" className="field mt-4" aria-label="Find a place" placeholder="Find a place" value={words} onChange={(e) => setWords(e.target.value)} />
       {found ? (
         <div className="mt-3">{found.length ? list(found) : <p className="py-4">No place on the map has that name. Some smaller ones are still missing.</p>}</div>
@@ -94,15 +98,23 @@ function Places({ visits }: { visits: Passport["visits"] }) {
   );
 }
 
-/** A nudge that is true: the last places of a region, or the nearest one they have not been to. */
-function SoClose({ visits }: { visits: Passport["visits"] }) {
-  const near = useMemo(() => soClose(visits), [visits]);
+/** A nudge that is true: a badge one place away, the last places of a region, or the nearest one they have not been to. */
+function SoClose({ passport }: { passport: Passport }) {
+  const near = useMemo(() => soClose(passport.visits), [passport]), badge = useMemo(() => nearly(badgesOf(passport)), [passport]);
+  if (badge)
+    return (
+      <Link href={`/safarnama/badges?open=${badge.id}`} className="group flex items-center gap-4 rounded-3xl bg-glow-soft p-4 pr-5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={badgeOf(badge.id, false)} alt="" className="size-24 shrink-0 transition-[rotate] duration-500 group-hover:rotate-12 motion-reduce:transition-none" />
+        <span className="leading-snug"><Label className="text-[0.86rem] text-ember">So close</Label><span className="mt-1 block text-[1.2rem] font-extrabold leading-tight">{needs(badge)}</span></span>
+      </Link>
+    );
   if (!near) return null;
   const spot = near.kind === "region" ? near.missing[0]! : near.to, more = near.kind === "region" ? near.missing.length : 1;
   return (
     <div className="flex items-center gap-4 rounded-3xl bg-glow-soft p-4 pr-5">
       <Stamp spot={spot} pencil className="size-24 shrink-0" />
-      <p className="leading-snug"><span className="block font-semibold">So close</span><span className="block text-[1.15rem] font-extrabold leading-tight">{near.kind === "region" ? `${more === 1 ? "One more place" : `${more} more places`} and all of ${near.region} is painted: ${near.missing.map((s) => s.short).join(", ")}` : `${near.to.short} is ${Math.max(2, Math.round(near.km))} km from ${near.from.short}, in a straight line`}</span></p>
+      <p className="leading-snug"><Label className="text-[0.86rem] text-ember">So close</Label><span className="mt-1 block text-[1.2rem] font-extrabold leading-tight">{near.kind === "region" ? `${more === 1 ? "One more place" : `${more} more places`} and all of ${near.region} is painted: ${near.missing.map((s) => s.short).join(", ")}` : `${near.to.short} is ${Math.max(2, Math.round(near.km))} km from ${near.from.short}, in a straight line`}</span></p>
     </div>
   );
 }
@@ -142,7 +154,7 @@ function Keep({ close }: { close: () => void }) {
 export function Safarnama({ mine, name, canSignIn }: { mine: Passport | null; name: string | null; canSignIn: boolean }) {
   const { ready, member, passport, failed } = usePassport(mine), { visits } = passport, slugs = useMemo(() => Object.keys(visits), [visits]), count = placesOf(slugs).length;
   const { rank, number, next, missing, part } = rankOf(count), person = passport.person ?? 1;
-  const [showsOwner, setShowsOwner] = useState(!!mine && Object.keys(mine.visits).length > 0), [starter, setStarter] = useState(true), [sheet, setSheet] = useState(false), [keeping, setKeeping] = useState(false), [choosing, setChoosing] = useState(false), [risen, setRisen] = useState(0), [barSeen, setBarSeen] = useState(true), [year, setYear] = useState<number | null>(null);
+  const [showsOwner, setShowsOwner] = useState(!!mine && Object.keys(mine.visits).length > 0), [starter, setStarter] = useState(true), [sheet, setSheet] = useState(false), [keeping, setKeeping] = useState(false), [choosing, setChoosing] = useState(false), [risen, setRisen] = useState(0), [barSeen, setBarSeen] = useState(true), [linking, setLinking] = useState(false), [friend, setFriend] = useState<{ id: string; name: string } | null>(null), [year, setYear] = useState<number | null>(null);
   const bar = useRef<HTMLDivElement>(null), best = useRef<number | null>(null), faces = useRef<HTMLDialogElement>(null);
 
   useEffect(() => { // Once, when the passport is known: what the page opens with.
@@ -150,6 +162,7 @@ export function Safarnama({ mine, name, canSignIn }: { mine: Passport | null; na
     setStarter(count < 5);
     setYear(pakkaYears().at(-1)!);
     best.current = number;
+    try { const it = JSON.parse(localStorage.getItem("north-friend") ?? "null"); if (/^[\w-]{12}$/.test(it?.id) && typeof it.name === "string") setFriend({ id: it.id, name: it.name.slice(0, 40) }); } catch { /* Nobody to compare with. */ }
     const query = new URLSearchParams(location.search);
     if (query.get("share") && count) setSheet(true);
     if (query.size) history.replaceState(null, "", "/safarnama");
@@ -173,6 +186,7 @@ export function Safarnama({ mine, name, canSignIn }: { mine: Passport | null; na
   }, []);
   useEffect(() => { if (choosing) faces.current?.showModal(); }, [choosing]);
 
+  const all = useMemo(() => badgesOf(passport), [passport]), earned = all.filter((b) => b.got).length, badges = all.length, done = progress(visits).filter((r) => r.done).length, top = highest(visits);
   const owner = showsOwner && count > 0, [closeRank] = useState(() => () => setRisen(0));
   const total = <span key={count} className={`passport-number ${ready && count ? "passport-bump" : ""}`}>{count}</span>;
   const pakka = year && isSeason(year) ? `${year} mein pakka!` : year ? `My ${year} list` : "My list";
@@ -191,12 +205,15 @@ export function Safarnama({ mine, name, canSignIn }: { mine: Passport | null; na
                   <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-md bg-white px-2 text-[0.8rem] font-bold text-ink shadow group-hover:bg-glow">Change</span>
                 </button>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[0.95rem] text-white/85">{rank ? `Rank ${number} of 5` : "No rank yet"}</p>
-                  <p className="display text-[clamp(1.5rem,7vw,2.4rem)] lg:text-[2.1rem]">{rank?.name ?? "First place?"}</p>
+                  <Label urdu="درجہ" className="text-[0.86rem] text-[#ffd98a]">{rank ? `Rank ${number} of 5` : "No rank yet"}</Label>
+                  <p className={`mt-1 font-black leading-[0.95] tracking-[-0.035em] [font-stretch:125%] ${(rank?.name.length ?? 0) > 12 ? "text-[clamp(1.35rem,6.2vw,1.9rem)]" : "text-[clamp(1.9rem,9vw,2.7rem)]"}`}>{rank?.name ?? "First place?"}</p>
                   <p className="mt-1.5 text-[0.95rem]">{next ? `${missing} more ${missing === 1 ? "place" : "places"} to ${next.name}` : "There is no rank above this one"}</p>
                   <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/20"><div className="h-full origin-left rounded-full bg-glow transition-transform duration-700 ease-out-soft motion-reduce:transition-none" style={{ transform: `scaleX(${Math.max(0.03, part)})` }} /></div>
                 </div>
               </div>
+              <dl className="grid grid-cols-[1fr_1fr_1.7fr] border-t border-white/20">
+                {([["Regions", <>{done} <small className="text-[0.95rem] font-bold text-white/70">of {regions.length}</small></>, "/safarnama/stamps"], ["Badges", <>{earned} <small className="text-[0.95rem] font-bold text-white/70">of {badges}</small></>, "/safarnama/badges"], ["Highest reached", top ? <>{top.height!.toLocaleString("en")} <small className="text-[0.95rem] font-bold text-white/70">m, {top.short}</small></> : "—", "/safarnama/stamps"]] as const).map(([label, value, href]) => <div key={label} className="border-white/20 px-3 pb-3.5 pt-2.5 not-first:border-l sm:px-5"><dt><Label className="text-[0.72rem] text-white/75">{label}</Label></dt><dd className="mt-1 text-[1.5rem] font-black leading-none tracking-tight [font-stretch:118%]"><Link href={href} className="hover:text-[#ffd98a]">{value}</Link></dd></div>)}
+              </dl>
             </div>
           ) : (
             <div className="px-5 pb-5 pt-7 sm:px-0 sm:pt-9 lg:pt-4">
@@ -217,13 +234,15 @@ export function Safarnama({ mine, name, canSignIn }: { mine: Passport | null; na
               <button type="button" className="solid-button shrink-0 px-5" disabled={!count} onClick={() => setSheet(true)}>Share my map</button>
             </div>
             {!member && ready && canSignIn && count >= ASK_AT && <p className="mt-2.5 border-t border-line pt-2.5 leading-snug">Only this browser knows your map so far. <button type="button" className="link" onClick={() => setKeeping(true)}>Keep it, free</button></p>}
+            {ready && count >= ASK_AT && (member || canSignIn) && <p className="mt-2.5 border-t border-line pt-2.5 leading-snug">{passport.link ? "Your public page is on. " : "Who else has been there? "}<button type="button" className="link" onClick={() => (member ? setLinking(true) : setKeeping(true))}>{passport.link ? "Send the link" : "Compare with friends"}</button></p>}
+            {friend && count > 0 && <p className="mt-2.5 rounded-xl bg-glow-soft px-4 py-3 leading-snug">See your map together with {friend.name}’s. <Link href={`/p/${friend.id}`} className="link">Compare now</Link></p>}
             {failed && <div className="mt-3"><Notice tone="warning">{member ? "Your last change isn’t saved yet. We’re trying again." : "Your passport could not be loaded. Please reload the page."}</Notice></div>}
           </div>
         </div>
 
         <div className="px-4 sm:px-0 lg:-mt-5">
           {starter && <First visits={visits} />}
-          {count > 0 && <div className="pt-6"><SoClose visits={visits} /></div>}
+          {count > 0 && <div className="pt-6"><SoClose passport={passport} /></div>}
           <Places visits={visits} />
           <section aria-label="More from your passport" className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             <Link href="/safarnama/card" className="group relative isolate block min-h-60 overflow-hidden rounded-3xl bg-[#2b2a5a] text-white shadow-lift">
@@ -243,6 +262,7 @@ export function Safarnama({ mine, name, canSignIn }: { mine: Passport | null; na
       </div>
 
       {risen > 0 && !sheet && <RankUp name={rank?.name ?? ""} words={rank?.words ?? ""} number={risen} person={person} share={() => { setRisen(0); setSheet(true); }} close={closeRank} />}
+      {linking && <LinkBox link={passport.link} name={name ? calledBy(name) : ""} close={() => setLinking(false)} />}
       {keeping && <Keep close={() => setKeeping(false)} />}
       {sheet && <ShareSheet what="map" name="my-north" next="/safarnama?share=1" member={member} canSignIn={canSignIn} make={(size) => mapCard({ visits, person, name: name ? calledBy(name) : cardName() }, size)} close={() => setSheet(false)} />}
       {choosing && (

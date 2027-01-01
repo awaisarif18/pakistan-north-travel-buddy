@@ -253,24 +253,42 @@ def passport(url):
     with service(url) as (client, _):
         anna, ben = who("anna-of-hunza"), who("ben-of-swat")
         change = lambda who_, **body: client.post("/v1/passport", headers=who_, json=body)
-        empty = {"visits": {}, "wishes": {}, "person": None}
+        empty = {"visits": {}, "wishes": {}, "person": None, "link": None, "claims": []}
         error(client.get("/v1/passport", headers=who(str(uuid4()), "guest")), 403, "forbidden")
         error(change(who(str(uuid4()), "guest"), add={"passu": None}), 403, "forbidden")
         assert client.get("/v1/passport", headers=anna).json() == empty
         kept = change(anna, add={"passu": None, "deosai": "2024-07", "gilgit": "2023"}, wishes={"2027": ["khaplu", "hushe", "khaplu"]}, person=4).json()
-        assert kept == {"visits": {"deosai": "2024-07", "gilgit": "2023", "passu": None}, "wishes": {"2027": ["khaplu", "hushe"]}, "person": 4}
+        assert kept == {"visits": {"deosai": "2024-07", "gilgit": "2023", "passu": None}, "wishes": {"2027": ["khaplu", "hushe"]}, "person": 4, "link": None, "claims": []}
         kept = change(anna, add={"deosai": None, "passu": "2025-05"}, remove=["gilgit", "never-been"]).json()
         assert kept["visits"] == {"deosai": "2024-07", "passu": "2025-05"} and kept["person"] == 4  # Ticked again elsewhere: the month stays.
         assert change(anna, wishes={"2027": []}).json()["wishes"] == {}
-        for bad in ({"add": {"Not a place": None}}, {"add": {"passu": "2024-13"}}, {"add": {"passu": "May"}}, {"wishes": {"2027": ["a1", "b1", "c1", "d1", "e1", "f1"]}}, {"wishes": {"1999": ["passu"]}}, {"person": 0}, {"rank": 5}):
+        for bad in ({"add": {"Not a place": None}}, {"add": {"passu": "2024-13"}}, {"add": {"passu": "May"}}, {"wishes": {"2027": ["a1", "b1", "c1", "d1", "e1", "f1"]}}, {"wishes": {"1999": ["passu"]}}, {"person": 0}, {"rank": 5}, {"claims": {"king": True}}):
             error(change(anna, **bad), 422, "invalid")
+        assert change(anna, add={"deosai": "", "passu": None}).json()["visits"] == {"deosai": None, "passu": "2025-05"}  # Only an empty month clears one.
+        assert change(anna, claims={"alto": True}).json()["claims"] == ["alto"] and change(anna, claims={"alto": False}).json()["claims"] == []
+        # A public page exists only while its owner wants it, and never says whose it is.
+        link, guest = lambda who_, name: client.post("/v1/passport/link", headers=who_, json={"name": name}), who(str(uuid4()), "guest")
+        error(link(guest, "Me"), 403, "forbidden")
+        error(link(anna, ""), 422, "invalid")
+        first = link(anna, "  Anna   Khan ").json()["link"]
+        assert first["name"] == "Anna Khan" and re.fullmatch(r"[\w-]{12}", first["id"]) and link(anna, "Anna").json()["link"] == {"id": first["id"], "name": "Anna"}
+        page = client.get(f"/v1/public/{first['id']}", headers=guest).json()
+        assert page == {"name": "Anna", "person": 4, "visits": {"deosai": None, "passu": "2025-05"}, "claims": []}
+        assert link(ben, "Ben").json()["link"]["id"] != first["id"]  # Works for someone who never chose a traveler.
+        for wrong in ("x" * 12, "short", "user:anna-of-hunza"):
+            assert client.get(f"/v1/public/{wrong}", headers=guest).status_code in (404, 422)
+        assert client.delete("/v1/passport/link", headers=anna).json()["link"] is None
+        error(client.get(f"/v1/public/{first['id']}", headers=guest), 404, "not_found")
+        again = link(anna, "Anna").json()["link"]["id"]
+        assert again != first["id"]
         change(ben, add={f"place-{i}": None for i in range(300)})
         assert len(change(ben, add={f"more-{i}": None for i in range(300)}).json()["visits"]) == 400  # Nobody fills the disk.
         with psycopg.connect(url) as db:
             db.execute("INSERT INTO passport_counts VALUES (now()::date, 'started', 2), (now()::date - 1, 'started', 1), (now()::date, 'shared-me', 4)")
         page = client.get("/v1/numbers", headers=ben).json()["passport"]
-        assert page == {"people": 2, "places": 402, "wishing": 0, "events": {"started": 3, "shared-me": 4}}
+        assert page == {"people": 2, "places": 402, "wishing": 0, "links": 2, "events": {"started": 3, "shared-me": 4}}
         assert client.delete("/v1/me", headers=anna).status_code == 204
+        error(client.get(f"/v1/public/{again}", headers=guest), 404, "not_found")
         assert client.get("/v1/passport", headers=anna).json() == empty and len(client.get("/v1/passport", headers=ben).json()["visits"]) == 400
 
 

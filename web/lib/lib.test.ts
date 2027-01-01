@@ -12,6 +12,8 @@ import { forBoard, isLatin, rowsOf, widthOf } from "./lettering.ts";
 import { calledBy } from "./viewer.ts";
 import { clientAddress, isAllowed, isSameOrigin, safeNext } from "./routes.ts";
 import { highest, kmBetween, merge, progress, rankOf, soClose, spotOf, spots, tidy, isSeason, pakkaYears, FIRST } from "./passport.ts";
+import { badgesOf, nearly, needs } from "./badges.ts";
+import { codeLines, dateOf, footOf, inkOf, INKS, seasonOf } from "./stamps.ts";
 import { Problem, run, takeEvents } from "./stream.ts";
 
 const id = "7f7dc4a4-2f6f-4b57-9f0b-0a1b2c3d4e5f";
@@ -193,14 +195,45 @@ test("a mountain someone only saw is not the highest place they reached", () => 
 });
 
 test("joining brings everything a browser kept, and overwrites nothing", () => {
-  const mine = { visits: { passu: "2024-07" }, wishes: { 2027: ["khaplu"] }, person: null };
-  assert.deepEqual(merge({ visits: { passu: null, deosai: null }, wishes: { 2027: ["hushe", "khaplu"] }, person: 3 }, mine), { add: { deosai: null }, wishes: { 2027: ["khaplu", "hushe"] }, person: 3 });
-  assert.equal(merge({ visits: { passu: null }, wishes: {}, person: null }, mine), null);
-  assert.deepEqual(tidy({ visits: { passu: "x", nowhere: null, deosai: "2025" }, wishes: { 2027: ["passu", "passu", "nowhere"], soon: ["passu"] }, person: "3" }), { visits: { passu: null, deosai: "2025" }, wishes: { 2027: ["passu"] }, person: null });
-  assert.deepEqual(tidy("broken"), { visits: {}, wishes: {}, person: null });
+  const mine = { visits: { passu: "2024-07" }, wishes: { 2027: ["khaplu"] }, person: null, claims: [], link: null };
+  assert.deepEqual(merge({ ...mine, visits: { passu: null, deosai: null }, wishes: { 2027: ["hushe", "khaplu"] }, person: 3, claims: ["alto"] }, mine), { add: { deosai: null }, wishes: { 2027: ["khaplu", "hushe"] }, person: 3, claims: { alto: true } });
+  assert.equal(merge({ visits: { passu: null }, wishes: {}, person: null, claims: [], link: null }, mine), null);
+  assert.deepEqual(tidy({ visits: { passu: "x", nowhere: null, deosai: "2025" }, wishes: { 2027: ["passu", "passu", "nowhere"], soon: ["passu"] }, person: "3", claims: ["alto", "king"] }), { visits: { passu: null, deosai: "2025" }, wishes: { 2027: ["passu"] }, person: null, claims: ["alto"], link: null });
+  assert.deepEqual(tidy("broken"), { visits: {}, wishes: {}, person: null, claims: [], link: null });
 });
 
 test("the year's list is a promise in December and January", () => {
   assert.deepEqual([new Date(2027, 0, 31), new Date(2027, 1, 1), new Date(2026, 11, 5)].map((d) => isSeason(2027, d)), [true, false, true]);
   assert.deepEqual(pakkaYears(new Date(2027, 11, 1)), [2027, 2028]);
+});
+
+const earned = (visits: Record<string, string | null>, claims: string[] = []) => badgesOf({ visits, claims }).filter((b) => b.got).map((b) => b.id);
+
+test("badges are worked out from places, months and one claim", () => {
+  assert.equal(badgesOf({ visits: {}, claims: [] }).length, 22);
+  assert.deepEqual(earned({}), []);
+  assert.deepEqual(earned(visit("gilgit")), ["first"]);
+  assert.deepEqual(earned(visit("gilgit"), ["alto"]), ["first", "alto"]);
+  assert.deepEqual(earned(visit("sheosar-lake")), ["first", "chai", "bears"]);
+  assert.deepEqual(earned(visit("rakaposhi")), ["first"]); // Seen from the road: no height reached, no trek.
+  assert.deepEqual(earned(visit("rakaposhi", "fairy-meadows", "concordia-and-k2-base-camp")), ["first", "chai", "trek", "giants", "fairy"]);
+  assert.deepEqual(earned({ passu: "2024-04" }), ["first", "blossom"]);
+  assert.deepEqual(earned({ skardu: "2024-04", "babusar-pass": "2024-01" }), ["first", "chai"]); // Not Hunza; and nobody should be on a closed pass.
+  assert.deepEqual(earned({ naltar: "2024-01", "naltar-valley": "2024-01" }), ["first", "snow"]);
+  assert.ok(earned(visit("murree", "nathiagali", "miranjani", "dagri-bangla")).includes("galliyat"));
+  const close = nearly(badgesOf({ visits: visit("fairy-meadows", "minapin"), claims: [] }));
+  assert.equal(close && needs(close), "Three Giants needs one more: K2.");
+  assert.equal(earned(visit(...spots.map((s) => s.slug)), ["alto"]).length, 20); // All but the two that need a month.
+  for (const b of badgesOf({ visits: {}, claims: [] })) for (const end of ["", "-off"]) assert.ok(existsSync(new URL(`../public/passport/badges/${b.id}${end}.webp`, import.meta.url)), b.id + end);
+});
+
+test("a stamp says how high and when, and some months have their own ink", () => {
+  const passu = spotOf("passu")!, hunza = spotOf("hunza-valley")!;
+  assert.deepEqual([footOf(passu, "2024-06"), footOf(passu, null), footOf(hunza, "2023"), footOf(hunza)], ["2,487 M · JUN 2024", "2,487 M", "2023", "VALLEY"]);
+  assert.deepEqual(["2024-03", "2024-04", "2024-05", "2024-10", "2024-12", "2024-02", "2024", null].map(seasonOf), ["blossom", "blossom", null, "gold", "frost", "frost", null, null]);
+  assert.deepEqual([inkOf(passu, "2024-04"), inkOf(passu, "2024-07"), dateOf("2024-12")], [INKS.blossom, INKS.red, "Dec 2024"]);
+  const lines = codeLines("Zoë Khan", "Koh Paima", 26, 159, ["PSU", "DSI"]);
+  assert.deepEqual(lines.map((l) => l.length), [36, 36]);
+  assert.ok(lines[0].startsWith("P<NORTH<<ZOE<KHAN<<KOH<PAIMA<") && lines[1].startsWith("026OF159<<PSU<DSI<"));
+  assert.ok(codeLines("محمد", "Ustad", 50, 159, [])[0].startsWith("P<NORTH<<TRAVELER<<USTAD"));
 });

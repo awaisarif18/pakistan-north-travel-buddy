@@ -45,6 +45,8 @@ People only ever see their own conversations and trips; anyone else's ID answers
 | `GET /v1/trips`, `GET` or `DELETE /v1/trips/{id}` | Saved trips |
 | `GET /v1/trips/{id}/export/{md, html, ics}` | Downloads |
 | `GET /v1/passport`, `POST /v1/passport` | A member's painted places, yearly list and traveler; change them with `{"add": {"passu": null}, "remove": [], "wishes": {"2027": []}, "person": 1}`. Guests get 403: theirs stays in the browser |
+| `POST /v1/passport/link`, `DELETE /v1/passport/link` | Make or rename a passport's public page with `{"name": "Awais"}`, or take it back |
+| `GET /v1/public/{link}` | A shared passport, for the website only: name, traveler, places, claimed badges |
 | `POST /v1/claim` | Move a guest's saved items into the signed-in account: `{"guest_id": "..."}` |
 | `DELETE /v1/me` | Delete everything a person saved |
 

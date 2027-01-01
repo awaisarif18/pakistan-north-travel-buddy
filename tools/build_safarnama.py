@@ -1,7 +1,8 @@
-"""The art of the passport: the map of the north in pencil and in truck paint, a stamp for every place, and the painted travelers.
+"""The art of the passport: the map of the north in pencil and in truck paint, a stamp for every place, the painted travelers, the
+badges, and the picture that a shared passport link shows.
 
     python tools/build_safarnama.py              # all of it, a few minutes
-    python tools/build_safarnama.py map stamps   # only some: map, stamps, people
+    python tools/build_safarnama.py map stamps   # only some: map, stamps, people, badges, print, link
 
 Needs data/terrain (build_views.py heights), web/content/passport.json (build_passport.py), the drawn views, and the site built once
 for its fonts. Writes web/public/passport and web/content/safarnama.json, where every address carries a mark of its content.
@@ -18,8 +19,11 @@ from PIL import Image, ImageFilter, ImageOps
 
 import build_views as views
 from build_passport import EAST, NORTH, SOUTH, WEST
+import build_truck as kit
+from badge_art import PAINTINGS, pictures
 from build_truck import fonts
 from paint_finish import finish, noise, pixels, soft
+from truck_paintings import HIGH, WIDE, paintings
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 OUT, LIST = WEB / "public/passport", WEB / "content/safarnama.json"
@@ -92,9 +96,10 @@ def skyline(slug, seed):
     return Image.fromarray(out, "RGBA")
 
 
-def stamp(place, picture, i):
-    """One stamp in a 300 x 300 square. Its name is always there; the foot holds the height, and leaves the month to the page."""
+def stamp(place, picture, i, whole):
+    """One stamp in a 300 x 300 square. The large one leaves its foot empty: the page writes the height and the month there (lib/stamps.ts)."""
     name, foot = place["short"].upper(), f'{place["height"]:,} M' if place["height"] else place["kind"].upper()
+    foot = foot if whole else ""
     line = lambda size, text, x=150, y=150, weight=800, gap=1: f'<text x="{x}" y="{y}" font-family="Mona" font-weight="{weight}" font-size="{size:.1f}" letter-spacing="{gap}" text-anchor="middle" {FILL}>{text}</text>'
     ring = lambda d, width: f'<path d="{d}" fill="none" stroke="#000" stroke-width="{width}"/>'
     image = lambda clip, x, y, size: f'<clipPath id="c{i}">{clip}</clipPath><image href="{picture}" x="{x}" y="{y}" width="{size}" height="{size}" clip-path="url(#c{i})"/>'
@@ -121,12 +126,12 @@ def build_stamps():
     (OUT / "stamps").mkdir(parents=True, exist_ok=True)
     each, size = COLUMNS * ROWS, round(SIDE * CRISP)
     with tempfile.TemporaryDirectory() as folder:
-        for sheet in range(0, len(places), each):
+        for sheet, whole in ((s, w) for s in range(0, len(places), each) for w in (False, True)):
             some, art = places[sheet:sheet + each], ""
             for i, place in enumerate(some):
                 picture = Path(folder, f'{place["slug"]}.png')
                 skyline(place["slug"], i).save(picture)
-                art += f'<g transform="translate({i % COLUMNS * SIDE} {i // COLUMNS * SIDE})">{stamp(place, picture.as_uri(), i)}</g>'
+                art += f'<g transform="translate({i % COLUMNS * SIDE} {i // COLUMNS * SIDE})">{stamp(place, picture.as_uri(), i, whole)}</g>'
             w, h = COLUMNS * SIDE, ROWS * SIDE
             shot = pixels(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{art}</svg>', w, h, CRISP, fonts())[..., 3]
             for i, place in enumerate(some):
@@ -135,8 +140,7 @@ def build_stamps():
                 print_ = np.zeros((size, size, 4), np.uint8)
                 print_[..., 3] = (shot[y:y + size, x:x + size] * worn * 255).clip(0, 255)
                 image = Image.fromarray(print_, "RGBA")
-                save(image, f'stamps/{place["slug"]}.webp', 60)
-                save(image.resize((132, 132), Image.LANCZOS), f'stamps/{place["slug"]}-small.webp', 60)
+                save(image.resize((132, 132), Image.LANCZOS) if whole else image, f'stamps/{place["slug"]}{"-small" if whole else ""}.webp', 60)
     made = list((OUT / "stamps").glob("*.webp"))
     print("stamps", len(made), sum(f.stat().st_size for f in made) // 1024, "KB")
 
@@ -251,16 +255,79 @@ def build_people():
     print("people", len(PEOPLE))
 
 
+# ---------- the badges ----------
+def build_badges():
+    """Each in a ring of petals: in colour, and grey for one that is still to be earned."""
+    (OUT / "badges").mkdir(parents=True, exist_ok=True)
+    art, columns, side, scale = pictures(), 6, 224, 3
+    subjects = paintings(kit)
+    for name, painting in PAINTINGS.items():
+        middle_x, middle_y, cut = subjects[painting][1]  # The part that its round window on the truck shows.
+        k, left, top = 168 / cut, middle_x - cut / 2, middle_y - cut / 2
+        art[name] = f'<image href="{(WEB / f"public/truck/art-{painting}.webp").as_uri()}" x="{16 - left * k:.1f}" y="{16 - top * k:.1f}" width="{WIDE * k:.1f}" height="{HIGH * k:.1f}"/>'
+    rows, sheet = -(-len(art) // columns), ""
+    petals = "".join(kit.turned(100 + 80 * cos(i * pi / 8), 100 + 80 * sin(i * pi / 8), i * 22.5, kit.petal(25, 13, ["#ffd21f", "#d81e27", "#0d8a45", "#f5831f"][i % 4], "#fff", 2)) for i in range(16))
+    for i, drawing in enumerate(art.values()):
+        sheet += (f'<svg x="{i % columns * side}" y="{i // columns * side}" width="{side}" height="{side}" viewBox="-12 -12 224 224">{petals}<clipPath id="b{i}"><circle cx="100" cy="100" r="78"/></clipPath><g clip-path="url(#b{i})">{drawing}</g>'
+                  '<circle cx="100" cy="100" r="79" fill="none" stroke="#ffd21f" stroke-width="9"/><circle cx="100" cy="100" r="79" fill="none" stroke="#d81e27" stroke-width="2.5" stroke-dasharray="6 6"/></svg>')
+    w, h, each = columns * side, rows * side, round(side * scale)
+    picture = finish(pixels(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{sheet}</svg>', w, h, scale), scale, wobble=0.45, worn=0.3, seed=33)
+    for i, name in enumerate(art):
+        one = picture.crop((i % columns * each, i // columns * each, (i % columns + 1) * each, (i // columns + 1) * each))
+        save(one, f"badges/{name}-big.webp", 80)
+        one = one.resize((336, 336), Image.LANCZOS)
+        save(one, f"badges/{name}.webp", 82)
+        pale = np.asarray(one, dtype=np.float32).copy()
+        grey = pale[..., :3] @ np.array([0.3, 0.59, 0.11], dtype=np.float32)
+        pale[..., :3] = (150 + (grey - 110) * 0.42)[..., None] * np.array([1.0, 0.975, 0.91], dtype=np.float32)
+        pale[..., 3] *= 0.62
+        save(Image.fromarray(pale.clip(0, 255).astype(np.uint8), "RGBA"), f"badges/{name}-off.webp", 74)
+    print("badges", len(art), sum(f.stat().st_size for f in (OUT / "badges").glob("*.webp")) // 1024, "KB")
+
+
+# ---------- the fine lines of a passport page ----------
+def build_print():
+    """What is printed on every page before the first stamp: waves that repeat, and a rosette of turning curves."""
+    waves = "".join(f'<path d="M0,{y}q45,{-lift} 90,0t90,0" stroke="{c}"/>' for y, lift, c in ((18, 30, "#b2222a"), (44, 22, "#1c3f8c"), (69, 14, "#146842")))
+    (OUT / "waves.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="180" height="78" viewBox="0 0 180 78"><g fill="none" stroke-width="1.1" opacity=".3">{waves}</g></svg>\n', encoding="utf-8", newline="\n")
+    curves = ""
+    for k, (size, deep, folds, c) in enumerate(((188, 0.16, 12, "#146842"), (150, 0.24, 9, "#b2222a"), (108, 0.34, 7, "#1c3f8c"), (64, 0.4, 5, "#a86f05"))):
+        for turn in range(6):
+            points = []
+            for i in range(241):
+                a = 2 * pi * i / 240
+                r = size * (1 - deep + deep * cos(folds * a + turn * pi / 3))
+                points.append(f"{200 + r * cos(a + turn * 0.02):.1f},{200 + r * sin(a + turn * 0.02):.1f}")
+            curves += f'<path d="M{"L".join(points)}Z" stroke="{c}"/>'
+    (OUT / "rosette.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><g fill="none" stroke-width=".7">{curves}</g></svg>\n', encoding="utf-8", newline="\n")
+    print("print", (OUT / "rosette.svg").stat().st_size // 1024, "KB")
+
+
+# ---------- the picture of a shared link ----------
+def build_link():
+    """What WhatsApp shows for a passport link, without what is someone's own: their map, traveler, name and number (lib/preview.ts puts them in)."""
+    w, h = 1200, 630
+    waves = "".join(f'<path d="M-20,{y}' + "".join(f"q45,{-34 + (y // 26 % 3) * 9} 90,0t90,0" for _ in range(7)) + f'" fill="none" stroke="{["#b2222a", "#1c3f8c", "#146842"][y // 26 % 3]}" stroke-width="2"/>' for y in range(20, 660, 26))
+    words = lambda x, y, size, text, colour="#13233f", weight=700: f'<text x="{x}" y="{y}" font-family="Mona" font-weight="{weight}" font-size="{size}" fill="{colour}">{text}</text>'
+    art = (f'<defs><radialGradient id="p" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#fbf3df"/><stop offset=".75" stop-color="#f0e2c2"/><stop offset="1" stop-color="#e2cfa6"/></radialGradient></defs><rect width="{w}" height="{h}" fill="url(#p)"/><g opacity=".16">{waves}</g>'
+           + words(64, 92, 35, "A passport of the north") + words(64, 480, 42, "of 159 places painted", "#13233f", 800) + words(64, 572, 27, "Paint yours at north.awaisarif.tech", "#7d0c13")
+           + '<rect x="560" y="46" width="594" height="538" fill="#3c280a" opacity=".16" rx="4" transform="translate(6 12)"/><rect x="560" y="46" width="594" height="538" fill="#fff"/>')
+    image = pixels(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{art}</svg>', w, h, 1, fonts())
+    Image.fromarray((image[..., :3] * 255 + 0.5).astype(np.uint8)).save(OUT / "link.webp", quality=90, method=6)
+    print("link")
+
+
 def main():
-    wanted = sys.argv[1:] or ["map", "stamps", "people"]
+    wanted = sys.argv[1:] or ["map", "stamps", "people", "badges", "print", "link"]
     OUT.mkdir(parents=True, exist_ok=True)
     for part in wanted:
-        {"map": build_map, "stamps": build_stamps, "people": build_people}[part]()
+        {"map": build_map, "stamps": build_stamps, "people": build_people, "badges": build_badges, "print": build_print, "link": build_link}[part]()
     mark = lambda data: sha256(data).hexdigest()[:8]
-    art = {f.stem: f"/passport/{f.name}?v={mark(f.read_bytes())}" for f in sorted(OUT.glob("*.webp"))}
+    art = {f.stem: f"/passport/{f.name}?v={mark(f.read_bytes())}" for f in sorted([*OUT.glob("*.webp"), *OUT.glob("*.svg")])}
+    badges = mark(b"".join(f.read_bytes() for f in sorted((OUT / "badges").glob("*.webp"))))
     stamps = mark(b"".join(f.read_bytes() for f in sorted((OUT / "stamps").glob("*.webp"))))  # One mark for all of them, so the page does not carry 318 addresses.
     size = Image.open(OUT / "paint-1600.webp").size
-    LIST.write_text(json.dumps({"stamps": stamps, "shape": round(size[1] / size[0], 4), "people": [name for name, _ in PEOPLE], "art": art}, indent=2) + "\n", encoding="utf-8", newline="\n")
+    LIST.write_text(json.dumps({"stamps": stamps, "badges": badges, "shape": round(size[1] / size[0], 4), "people": [name for name, _ in PEOPLE], "art": art}, indent=2) + "\n", encoding="utf-8", newline="\n")
     print("all", sum(f.stat().st_size for f in OUT.rglob("*.webp")) // 1024, "KB")
 
 
