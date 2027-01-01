@@ -245,6 +245,10 @@ export function Safarnama({ mine, name, canSignIn }: { mine: Passport | null; na
           {count > 0 && <div className="pt-6"><SoClose passport={passport} /></div>}
           <Places visits={visits} />
           <section aria-label="More from your passport" className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            <Link href="/safarnama/crew" className="group relative isolate flex min-h-44 flex-col justify-end overflow-hidden rounded-3xl bg-[#0e5db0] p-5 text-white shadow-lift sm:col-span-2 lg:col-span-1 xl:col-span-2">
+              <span aria-hidden className="absolute right-4 top-5 flex -space-x-4 transition-transform duration-500 ease-out-soft group-hover:-translate-x-1 motion-reduce:transition-none">{[2, 3, 8, 5].map((n) => <img key={n} src={personOf(n)} alt="" loading="lazy" className="size-[4.4rem] rounded-full border-4 border-[#ffd21f] sm:size-20" />)}<span className="grid size-[4.4rem] place-items-center rounded-full border-4 border-dashed border-[#ffd21f] bg-[#0b4a8c] text-3xl font-extrabold text-[#ffd21f] sm:size-20">+</span></span>
+              <span className="display block text-[1.5rem]">Six friends, one truck</span><span className="mt-1.5 block max-w-[24rem] font-medium leading-snug">Name your trip, send the link, and everyone takes a window.</span>
+            </Link>
             <Link href="/safarnama/card" className="group relative isolate block min-h-60 overflow-hidden rounded-3xl bg-[#2b2a5a] text-white shadow-lift">
               {/* eslint-disable @next/next/no-img-element */}
               <img src={truck.dusk} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover" />

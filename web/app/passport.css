@@ -77,3 +77,31 @@
 .pips { display: flex; justify-content: center; gap: 0.25rem; > i { width: 0.95rem; height: 0.38rem; border-radius: 0.2rem; background: #cdbd95; &[data-on] { background: #b2222a; } } }
 .earned { position: fixed; z-index: 44; inset: auto 0.75rem max(0.75rem, env(safe-area-inset-bottom)); margin: 0 auto; width: auto; max-width: 24rem; overflow: visible; border: 0; display: flex; align-items: center; gap: 0.9rem; padding: 0.5rem 0.9rem 0.5rem 0.5rem; border-radius: 5rem; background: var(--color-night); color: white; box-shadow: 0 0.8rem 2.6rem -0.4rem rgb(4 7 13 / 0.75); animation: arrive 0.4s var(--ease-out-soft); }
 @media (prefers-reduced-motion: reduce) { .badge-spin, .earned { animation: none; } .badge-button > img, .book-stamp { transition: none; } .book-pages { scroll-behavior: auto; } }
+
+/* The crew truck (components/crew-truck.tsx). Places on the truck are in parts of its own 800 x 960 drawing; --i is the window. */
+.truck-switch { display: flex; width: fit-content; margin-inline: auto; padding: 0.25rem; border-radius: 0.95rem; background: var(--color-night); > a { padding: 0.62rem 1.2rem; border-radius: 0.72rem; color: rgb(255 255 255 / 0.82); font-weight: 700; line-height: 1; white-space: nowrap; &:hover { color: white; } &[aria-current] { background: #ffd21f; color: var(--color-ink); } } }
+.crew-scene { position: relative; isolation: isolate; overflow: clip; padding: clamp(1.6rem, 5vw, 2.6rem) 1rem 0; background: #9bd3ee; color: white; text-align: center; &[data-night] { background: #2b2a5a; } }
+.crew-road { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.crew-words { text-shadow: 0 2px 18px #0f4f8f, 0 0 3px rgb(15 79 143 / 0.6); [data-night] > & { text-shadow: 0 2px 16px rgb(12 16 50 / 0.85); } }
+.crew-stand { width: min(100%, 35rem, (100svh - 13rem) * 0.8334); min-width: min(100%, 19rem); margin: 1rem auto 0; padding-bottom: clamp(2.5rem, 9vw, 4.5rem); }
+.crew-truck { position: relative; aspect-ratio: 800 / 960; container-type: inline-size; > * { position: absolute; } }
+.crew-view { left: 7.5%; top: 16.6%; width: 85%; height: 36.4%; overflow: hidden; background: var(--color-night); > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; } }
+.crew-window { left: calc(5.9% + var(--i) * 15.25%); top: 54%; width: 12%; aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: #0f2350; > img { width: 100%; height: 100%; object-fit: cover; } > i { display: grid; place-items: center; height: 100%; font-style: normal; font-size: 8cqw; font-weight: 800; line-height: 1; color: #ffd21f; animation: waiting 2.4s ease-in-out infinite; } }
+@keyframes waiting { 50% { opacity: 0.35; transform: scale(0.82); } }
+.crew-body { inset: 0; width: 100%; height: 100%; }
+.crew-beads { left: 0; bottom: 0; width: 100%; transform-origin: 50% 12%; }
+.crew-crown { left: 22.25%; top: 4.4%; width: 55.5%; height: 7.1%; font-size: 5.6cqw !important; }
+.crew-name { left: calc(4.25% + var(--i) * 15.25%); top: 64.6%; width: 15.25%; height: 2.9%; display: grid; place-items: center; overflow: hidden; color: #ffe9a8; font-size: 2.35cqw; font-weight: 700; line-height: 1; white-space: nowrap; }
+.crew-board { left: 15%; top: 68.2%; width: 70%; height: 14%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.1cqw; > .lettered { font-size: min(9.2cqw, 66cqw / var(--all)); line-height: 1; } }
+.crew-under { font-size: max(0.72rem, 2.9cqw); font-weight: 700; line-height: 1.1; text-shadow: none; }
+.crew-plate { left: 11.5%; top: 83.96%; width: 77%; height: 6.04%; display: grid; place-items: center; border: 0.55cqw solid #13233f; border-radius: 1.3cqw; background: #ffd23c; color: #13233f; font-size: 4.6cqw; font-weight: 850; font-stretch: 125%; line-height: 1; }
+.crew-pick { left: calc(4.25% + var(--i) * 15.25%); top: 53.5%; width: 15.25%; height: 14%; border-radius: 0.6rem; &:hover { background: rgb(255 210 31 / 0.25); } }
+.crew-horn { left: 83%; top: 15%; width: 9.75%; height: 6.9%; > img { width: 100%; height: 100%; object-fit: contain; transition: scale 0.15s; } &:hover > img { scale: 1.12; } }
+.crew-rock { animation: crew-rock 0.9s var(--ease-out-soft); > .crew-beads { animation: crew-sway 1.9s ease-out; } }
+@keyframes crew-rock { 18% { transform: translateY(1.6cqw) rotate(0.5deg); } 40% { transform: translateY(-0.9cqw) rotate(-0.35deg); } 62% { transform: translateY(0.5cqw); } }
+@keyframes crew-sway { 0% { transform: skewX(0); } 12% { transform: skewX(9deg); } 30% { transform: skewX(-7deg); } 50% { transform: skewX(4.5deg); } 72% { transform: skewX(-2deg); } 100% { transform: skewX(0); } }
+/* The seats as a list: large enough to know a face. */
+.crew-seat { position: relative; display: grid; justify-items: center; gap: 0.55rem; text-align: center; }
+.crew-ring { position: relative; width: min(100%, 8.2rem); aspect-ratio: 1; padding: 0.45rem; border-radius: 50%; background: repeating-conic-gradient(#d81e27 0 7.5deg, #ffd21f 7.5deg 15deg, #0d8a45 15deg 22.5deg, #ffd21f 22.5deg 30deg); box-shadow: 0 0.5rem 1.2rem -0.5rem rgb(60 38 8 / 0.6); > img, > span { width: 100%; height: 100%; border-radius: 50%; border: 3px solid white; object-fit: cover; } > span { display: grid; place-items: center; background: #fdf7e8; color: #7d0c13; font-size: 2.6rem; font-weight: 800; line-height: 1; } &[data-free] { background: none; padding: 0; box-shadow: none; > span { border: 3px dashed #b9a77c; transition: border-color 0.2s, background-color 0.2s; } } }
+button.crew-ring:hover > span { border-color: #7d0c13; background: white; }
+@media (prefers-reduced-motion: reduce) { .crew-window > i, .crew-rock, .crew-rock > .crew-beads { animation: none; } }

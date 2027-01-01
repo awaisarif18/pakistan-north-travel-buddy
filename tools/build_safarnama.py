@@ -314,6 +314,10 @@ def build_link():
            + '<rect x="560" y="46" width="594" height="538" fill="#3c280a" opacity=".16" rx="4" transform="translate(6 12)"/><rect x="560" y="46" width="594" height="538" fill="#fff"/>')
     image = pixels(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{art}</svg>', w, h, 1, fonts())
     Image.fromarray((image[..., :3] * 255 + 0.5).astype(np.uint8)).save(OUT / "link.webp", quality=90, method=6)
+    # The sign over a crew truck, for the same pictures: the server has no Urdu letters.
+    sign = "".join(f'<text x="{400 + d}" y="{92 + d}" font-family="Urdu" font-size="60" text-anchor="middle" direction="rtl" fill="{c}">دیکھ مگر پیار سے</text>' for d, c in ((4, "#e02229"), (2, "#e02229"), (0, "#ffc814")))
+    crown = pixels(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 150">{sign}</svg>', 800, 150, 1, fonts())
+    save(Image.fromarray((crown * 255 + 0.5).astype(np.uint8), "RGBA"), "crown.webp", 86)
     print("link")
 
 

@@ -1,10 +1,12 @@
 // The only API calls a browser may make through /api. Anything else is a 404 here and never reaches the API.
 const ID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
+// A crew truck and a seat in it have routes of their own (app/api/crews): one is open to friends without an account, the other cleans photos first.
 const ALLOWED: [string, RegExp][] = [
-  ["GET", /^(?:config|usage|conversations|trips|passport)$/],
-  ["POST", /^(?:chat|trips|feedback|passport)$/],
+  ["GET", /^(?:config|usage|conversations|trips|passport|crews)$/],
+  ["POST", /^(?:chat|trips|feedback|passport|crews)$/],
   ["GET", new RegExp(`^(?:conversations|trips)/${ID}$`)],
   ["POST", /^passport\/link$/],
+  ["DELETE", /^crews\/[A-Za-z0-9_-]{12}\/seats\/[1-6]$/],
   ["DELETE", /^passport\/link$/],
   ["DELETE", new RegExp(`^(?:conversations|trips)/${ID}$`)],
   ["GET", new RegExp(`^trips/${ID}/export/(?:md|html|ics)$`)],

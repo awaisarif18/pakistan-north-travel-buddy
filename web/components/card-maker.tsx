@@ -10,6 +10,7 @@ import { CARD as KEPT } from "@/lib/kept";
 import { calledBy } from "@/lib/viewer";
 import { People } from "./people";
 import { ShareSheet, SizePick } from "./share-sheet";
+import { TruckSwitch } from "./truck-switch";
 import { Notice } from "./ui";
 
 const CLOSEST = 4;
@@ -26,13 +27,14 @@ function kept(): Partial<Settings> {
 /** The card maker: a picture, a place and a name on the back of a painted truck. What is on screen is the card itself. */
 export function CardMaker({ mine, name, canSignIn, urdu }: { mine: Passport | null; name: string | null; canSignIn: boolean; urdu: string }) {
   const { ready, member, passport } = usePassport(mine), [s, setS] = useState<Settings>(START), [loaded, setLoaded] = useState(false), [photo, setPhoto] = useState<HTMLCanvasElement | null>(null), [problem, setProblem] = useState(""), [again, setAgain] = useState(false), [finished, setFinished] = useState(false), [drawn, setDrawn] = useState(false);
-  const canvas = useRef<HTMLCanvasElement>(null), picker = useRef<HTMLInputElement>(null), draw = useRef<Draw | null>(null), view = useRef({ x: 0.5, y: 0.5, zoom: 1 }), frame = useRef(0), beads = useRef({ swing: 0, speed: 0, all: true });
+  const canvas = useRef<HTMLCanvasElement>(null), picker = useRef<HTMLInputElement>(null), opened = useRef(false), draw = useRef<Draw | null>(null), view = useRef({ x: 0.5, y: 0.5, zoom: 1 }), frame = useRef(0), beads = useRef({ swing: 0, speed: 0, all: true });
   const person = passport.person ?? 1, spot = spotOf(s.slug)!, set = (next: Partial<Settings>) => setS((was) => ({ ...was, ...next }));
   const years = useMemo(() => Array.from({ length: 40 }, (_, i) => String(new Date().getFullYear() - i)), []);
   const been = placesOf(Object.keys(passport.visits));
 
   useEffect(() => { // Once: what was being made before signing in, else a good start for this person.
-    if (!ready || loaded) return;
+    if (!ready || loaded || opened.current) return;
+    opened.current = true; // Only once: the photo that waited can be taken out a single time.
     const query = new URLSearchParams(location.search), was = kept(), asked = query.get("place"), latest = Object.keys(passport.visits).at(-1);
     const first = { ...START, year: String(new Date().getFullYear()), ...(latest && spotOf(latest) && { slug: latest }), ...was, ...(asked && spotOf(asked) && { slug: asked }), name: was.name || (name ? calledBy(name) : "") };
     setS(first);
@@ -50,7 +52,7 @@ export function CardMaker({ mine, name, canSignIn, urdu }: { mine: Passport | nu
 
   useEffect(() => { // A guest joins from the finished card, which leaves the page. Kept now, so that a slow phone has time for it.
     if (!finished || member || s.kind !== "photo" || !photo) return;
-    void keepPhoto(photo);
+    keepPhoto(photo);
     return dropPhoto;
   }, [finished, member, s.kind, photo]);
 
@@ -118,6 +120,7 @@ export function CardMaker({ mine, name, canSignIn, urdu }: { mine: Passport | nu
   return (
     <div className="mx-auto max-w-[72rem] px-4 pb-28 pt-5 sm:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-14 lg:pb-16 lg:pt-10">
       <h1 className="sr-only">Your truck card</h1>
+      <div className="mb-5 lg:col-span-2 lg:mb-8"><TruckSwitch /></div>
       <div className="grid place-items-center lg:sticky lg:top-6 lg:self-start">
         <div className="relative" style={{ width: `min(100%, calc(${s.size === "story" ? "max(23rem, 54svh)" : "max(21rem, 48svh)"} * ${w / h}))` }}>
           <canvas ref={canvas} width={w} height={h} tabIndex={movable ? 0 : -1} role="img" aria-label={`A painted truck with the name ${s.name || "Musafir"} on it, at ${spot.name}`} className={`block h-auto w-full rounded-2xl bg-[#2b2a5a] shadow-lift ${movable ? "cursor-grab" : ""}`} style={{ touchAction: movable ? "none" : "auto" }} onPointerDown={down} onPointerMove={(e) => { if (e.pointerType === "mouse") nudge(between(e.movementX * 0.012, -0.4, 0.4)); move(e); }} onPointerUp={up} onPointerCancel={up} onKeyDown={keys} />

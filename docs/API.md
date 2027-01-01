@@ -47,6 +47,9 @@ People only ever see their own conversations and trips; anyone else's ID answers
 | `GET /v1/passport`, `POST /v1/passport` | A member's painted places, yearly list and traveler; change them with `{"add": {"passu": null}, "remove": [], "wishes": {"2027": []}, "person": 1}`. Guests get 403: theirs stays in the browser |
 | `POST /v1/passport/link`, `DELETE /v1/passport/link` | Make or rename a passport's public page with `{"name": "Awais"}`, or take it back |
 | `GET /v1/public/{link}` | A shared passport, for the website only: name, traveler, places, claimed badges |
+| `GET /v1/crews`, `POST /v1/crews` | A member's crew trucks; make one with `{"name", "place", "when", "night", "called", "person"}` |
+| `GET`, `POST`, `DELETE /v1/crews/{id}` | See a truck (anyone with the address), change or delete it (its owner) |
+| `POST /v1/crews/{id}/seat`, `DELETE /v1/crews/{id}/seats/{n}`, `GET /v1/crews/{id}/faces/{n}` | Take or change one's seat, empty one, and a friend's photo |
 | `POST /v1/claim` | Move a guest's saved items into the signed-in account: `{"guest_id": "..."}` |
 | `DELETE /v1/me` | Delete everything a person saved |
 

@@ -1,6 +1,7 @@
 "use client";
 // Someone's own photo for a card. It is opened, drawn and kept in their browser only. When a guest's card is
 // finished, it waits in the browser's own storage for up to a day, because signing in leaves the page. Closing the card removes it.
+import { hold } from "./hold";
 import { canvasOf } from "./north-map";
 
 const LARGEST = 1800, DAY = 864e5;
@@ -24,16 +25,17 @@ const store = <T>(mode: IDBTransactionMode, act: (s: IDBObjectStore) => IDBReque
     opening.onupgradeneeded = () => opening.result.createObjectStore("photo");
     opening.onerror = () => done(null);
     opening.onsuccess = () => {
-      const db = opening.result, asked = act(db.transaction("photo", mode).objectStore("photo"));
-      asked.onsuccess = () => { done(asked.result); db.close(); };
-      asked.onerror = () => { done(null); db.close(); };
+      const db = opening.result, work = db.transaction("photo", mode), asked = act(work.objectStore("photo"));
+      work.oncomplete = () => { done(asked.result); db.close(); }; // Written for good, not only accepted.
+      work.onerror = work.onabort = () => { done(null); db.close(); };
     };
   } catch { done(null); } // A private window. We ask for the photo again.
 });
-export const keepPhoto = (photo: HTMLCanvasElement) => new Promise<void>((done) => photo.toBlob((blob) => { void store("readwrite", (s) => s.put({ blob, at: Date.now() }, "card")).then(() => done()); }, "image/jpeg", 0.92));
-export const dropPhoto = () => void store("readwrite", (s) => s.delete("card"));
-export async function takePhoto(): Promise<HTMLCanvasElement | null> {
-  const kept = (await store("readonly", (s) => s.get("card"))) as { blob: Blob; at: number } | null | undefined;
-  if (kept) void store("readwrite", (s) => s.delete("card"));
+/** `place` is what the photo is for: a card, or a seat on a crew truck. */
+export const keepPhoto = (photo: HTMLCanvasElement, place: "card" | "seat" = "card") => hold(new Promise<void>((done) => photo.toBlob((blob) => { void store("readwrite", (s) => s.put({ blob, at: Date.now() }, place)).then(() => done()); }, "image/jpeg", 0.92)));
+export const dropPhoto = (place: "card" | "seat" = "card") => void store("readwrite", (s) => s.delete(place));
+export async function takePhoto(place: "card" | "seat" = "card"): Promise<HTMLCanvasElement | null> {
+  const kept = (await store("readonly", (s) => s.get(place))) as { blob: Blob; at: number } | null | undefined;
+  if (kept) void store("readwrite", (s) => s.delete(place));
   return kept?.blob && Date.now() - kept.at < DAY ? openPhoto(kept.blob).catch(() => null) : null;
 }

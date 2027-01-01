@@ -52,6 +52,7 @@ The API creates the account tables when it starts, so start it before the site.
 | `/safarnama/badges` | 22 badges: earned, still to earn, and one for each whole region |
 | `/p/<id>` | A passport someone has shared, and both maps painted together for a friend who has one. Never in search engines |
 | `/safarnama/card` | A truck card with their photo, a painted traveler or the place |
+| `/safarnama/crew`, `/safarnama/crew/<id>` | A truck for up to six friends: name the trip, send the link, and each takes a window. Never in search engines |
 | `/safarnama/2027` | Five places for the year; from February it is called "My 2027 list" |
 | `/numbers` | Sign-ups, questions, trips and people per day, and how well each invitation to join works, for the addresses in `OWNER_EMAILS` only; 404 to anyone else |
 | `/account` | Name, email, what is left this hour, sign out, delete |
@@ -143,6 +144,11 @@ keeps its drawn view.
 - **The public page** exists while `passports.link` has an address; taking it back clears the address, and a new one is different. The
   server works out the badges and never sends the months (`lib/shared.ts`). Its chat picture is painted on the server
   (`lib/preview.ts`), with the letters' shapes from `content/letters.json` (`node tools/build_letters.mjs`), so no fonts are needed.
+- **Crew trucks** (`components/crew-page.tsx`, `lib/crew.ts`, `api/crews` routes). Whoever has the address sees the truck; only accounts
+  sit in it. A photo for a window comes in by one door, `app/api/crews/[id]/seat`, which redraws it at 256 pixels (`lib/face.ts`), so
+  nothing hidden in it is kept. Whoever looks after the truck can empty any window; when they leave or delete their account it passes to
+  the friend who sat down first. An open page looks for new friends every 20 seconds. A group photo is only drawn on the card, in the
+  browser. What a guest chose waits in their browser while they join, and signing in waits until a photo is stored (`lib/hold.ts`).
 - **Type** (`components/passport-parts.tsx`): wide, heavy figures for what counts; narrow capitals for what a thing is, in English and
   Urdu; code lines (Azeret Mono) that only repeat the page; painted letters only for celebration.
 - **Counts.** `passport_counts` holds how often a map was started and each picture shared or saved, without who.

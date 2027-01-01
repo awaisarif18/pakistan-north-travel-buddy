@@ -4,12 +4,14 @@ import { join } from "node:path";
 import sharp from "sharp";
 import letters from "@/content/letters.json";
 import { frameOf } from "./frame";
-import { forBoard } from "./lettering";
-import { placesOf, spots } from "./passport";
+import { forBoard, isLatin } from "./lettering";
+import type { Crew, Seat } from "./crew";
+import { plateOf, SEATS } from "./crew";
+import { placesOf, spotOf, spots } from "./passport";
 
 const SPREAD = 0.07; // As in lib/north-map.ts.
 const BOX = { x: 574, y: 60, w: 566, h: 510 }; // The hole in the frame of tools/build_safarnama.py build_link().
-const file = (name: string) => join(process.cwd(), "public", "passport", name);
+const file = (name: string) => join(process.cwd(), "public", "passport", name), truckFile = (name: string) => join(process.cwd(), "public", "truck", name);
 type Raw = { data: Buffer; width: number; height: number };
 const raw = async (name: string, channels: 3 | 4): Promise<Raw> => { const { data, info } = await (channels === 4 ? sharp(file(name)).ensureAlpha() : sharp(file(name)).removeAlpha()).raw().toBuffer({ resolveWithObject: true }); return { data, width: info.width, height: info.height }; };
 let art: Promise<{ paint: Raw; sketch: Raw; splashes: Raw[] }> | null = null;
@@ -50,4 +52,36 @@ export async function linkPicture({ name, person, places: slugs }: { name: strin
     { input: Buffer.from(over), left: 0, top: 0 }, { input: face, left: 1064 - 74, top: 506 - 74 },
   ]).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
 }
-export const ALL = spots.length;
+
+const PAINTED: Record<string, string> = { "ratti-gali-lake": "ratti-gali", "attabad-lake": "attabad", passu: "passu", "fairy-meadows": "fairy-meadows", deosai: "deosai", "mahodand-lake": "mahodand" }; // As in lib/cards/truck-card.ts.
+/** A crew truck for a chat: the truck with its friends aboard on the right, its name and the free seats on the left. */
+export async function crewPicture(crew: Crew, seats: (Seat & { photo: Buffer | null })[]): Promise<Buffer> {
+  const spot = spotOf(crew.place) ?? spotOf("hunza-valley")!, left = SEATS - seats.length, w = 496, h = Math.round(w * 1.2), X = 672, Y = 22, k = w / 800, at = (v: number) => Math.round(v * k);
+  const round = (side: number) => Buffer.from(`<svg width="${side}" height="${side}"><circle cx="${side / 2}" cy="${side / 2}" r="${side / 2}"/></svg>`), side = at(96);
+  const road = await sharp(truckFile(crew.night ? "dusk.webp" : "scene.webp")).resize(1200, 630, { fit: "cover", position: "centre" }).toBuffer();
+  const view = PAINTED[spot.slug] ? truckFile(`art-${PAINTED[spot.slug]}.webp`) : join(process.cwd(), "public", "views", `${spot.slug}.webp`);
+  const inside = await sharp(view).resize(at(688), at(350), { fit: "cover" }).toBuffer(), spare = ["ratti-gali", "attabad", "passu", "fairy-meadows", "deosai", "mahodand"];
+  const faces = await Promise.all(spare.map(async (name, i) => {
+    const seat = seats.find((s) => s.seat === i + 1), from = seat ? seat.photo ?? file(`person-${seat.person}.webp`) : truckFile(`art-${name}-small.webp`);
+    return { input: await sharp(from).resize(side, side).composite([{ input: round(side), blend: "dest-in" }]).png().toBuffer(), left: X + at(47 + 122 * i), top: Y + at(519) };
+  }));
+  const board = isLatin(crew.name) ? crew.name : "", half = board.split(" "), cut = Math.ceil(half.length / 2), two = board.length > 11 && half.length > 1 ? [half.slice(0, cut).join(" "), half.slice(cut).join(" ")] : [board], say = left === 0 ? "Full house" : left === SEATS ? "Six seats free" : `${left} ${left === 1 ? "seat" : "seats"} left`;
+  const over = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="dim" x2="1"><stop offset="0" stop-color="#0c1a33" stop-opacity=".82"/><stop offset=".5" stop-color="#0c1a33" stop-opacity=".45"/><stop offset=".62" stop-color="#0c1a33" stop-opacity="0"/></linearGradient></defs><rect width="1200" height="630" fill="url(#dim)"/>`
+    + two.map((line, i) => lettered(line, 60, (two.length > 1 ? 196 : 250) + i * 118, 112, 560) ?? "").join("") + plain(say, 62, 452, 62, 560, "#fff") + plain(left ? "Take yours" : "north.awaisarif.tech", 62, 528, left ? 62 : 44, 560, "#fff") + "</svg>";
+  const signs = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect x="${X + at(92)}" y="${Y + at(806)}" width="${at(616)}" height="${at(58)}" rx="6" fill="#ffd23c" stroke="#13233f" stroke-width="3"/>`
+    + centred(board, X + 400 * k, Y + 752 * k, 74 * k, 545 * k) + plain(plateOf(spot, crew.when).replace(" · ", " "), X + 400 * k, Y + 849 * k, 40 * k, 560 * k, "#13233f", true) + seats.map((s) => plain(s.name.split(" ")[0]!, X + (95 + 122 * (s.seat - 1)) * k, Y + 641 * k, 21 * k, 108 * k, "#ffe9a8", true)).join("") + "</svg>";
+  return sharp(road).composite([
+    { input: Buffer.from(over), left: 0, top: 0 }, { input: inside, left: X + at(56), top: Y + at(158) }, ...faces,
+    { input: await sharp(truckFile("wide.webp")).resize(w, h).png().toBuffer(), left: X, top: Y }, { input: await sharp(truckFile("wide-fringe.webp")).resize(w).png().toBuffer(), left: X, top: Y + h - Math.round((w * 136) / 1360) },
+    { input: Buffer.from(signs), left: 0, top: 0 }, { input: await sharp(file("crown.webp")).resize(at(620)).png().toBuffer(), left: X + at(90), top: Y + at(26) },
+  ]).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
+}
+const shapes = letters.glyphs as unknown as Record<string, [number, string]>, widthOf = (words: string) => [...words].reduce((sum, c) => sum + (shapes[c]?.[0] ?? 0), 0) / letters.unit;
+const centred = (words: string, x: number, y: number, size: number, max: number) => { const s = Math.min(size, max / (widthOf(words) || 1)); return lettered(words, x - (widthOf(words) * s) / 2, y, s, max + 1) ?? ""; };
+/** Words in one flat colour, from `x` or around it. */
+const plain = (words: string, x: number, y: number, size: number, max: number, colour: string, middle = false) => {
+  const s = Math.min(size, max / (widthOf(words) || 1)), k = s / letters.unit;
+  let at = 0;
+  const word = [...words].map((c) => { const g = shapes[c]; if (!g) return ""; const path = `<path transform="translate(${at} 0)" d="${g[1]}"/>`; at += g[0]; return path; }).join("");
+  return `<g transform="translate(${middle ? x - (widthOf(words) * s) / 2 : x} ${y}) scale(${k} ${-k})" fill="${colour}">${word}</g>`;
+};

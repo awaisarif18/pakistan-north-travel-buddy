@@ -127,7 +127,7 @@ class Store:
         for r in self._all("SELECT moment, step, sum(times)::int AS n FROM invites WHERE day > (now() AT TIME ZONE 'Asia/Karachi')::date - %s GROUP BY moment, step", (days,)):
             invites.setdefault(r["moment"], {})[r["step"]] = r["n"]
         events = {r["event"]: r["n"] for r in self._all("SELECT event, sum(times)::int AS n FROM passport_counts GROUP BY event")}
-        passports = self._one("SELECT (SELECT count(DISTINCT subject) FROM visits) AS people, (SELECT count(*) FROM visits) AS places, (SELECT count(DISTINCT subject) FROM wishes) AS wishing, (SELECT count(*) FROM passports WHERE link IS NOT NULL) AS links")
+        passports = self._one("SELECT (SELECT count(DISTINCT subject) FROM visits) AS people, (SELECT count(*) FROM visits) AS places, (SELECT count(DISTINCT subject) FROM wishes) AS wishing, (SELECT count(*) FROM passports WHERE link IS NOT NULL) AS links, (SELECT count(*) FROM crews) AS crews, (SELECT count(*) FROM crew_members) AS seats")
         accounts = self._all('SELECT count(*) AS n FROM auth_users WHERE "emailVerified"')[0]["n"]
         return {"totals": self.totals(), "accounts": accounts, "signups": {"google": methods.get("google", 0), "email": methods.get("email", 0)},
                 "invites": invites, "passport": {**passports, "events": events}, "ratings": {"up": ratings.get("up", 0), "down": ratings.get("down", 0)},
@@ -253,6 +253,86 @@ class Store:
                 db.execute("INSERT INTO passports (subject, person) VALUES (%s, %s) ON CONFLICT (subject) DO UPDATE SET person = excluded.person", (subject, person))
         return self.passport(subject)
 
+    # ---------- the crew truck ----------
+    def crew(self, subject, crew_id):
+        """A truck as anyone with its address sees it, and which seat is theirs. Never whose accounts they are."""
+        row = self._one("SELECT id, subject, name, place, seen_on, night FROM crews WHERE id = %s", (crew_id,))
+        if not row:
+            return None
+        seats = self._all("SELECT seat, subject, name, person, left(md5(face), 8) AS face FROM crew_members WHERE crew = %s ORDER BY seat", (crew_id,))
+        painted = self._one("SELECT count(DISTINCT place) AS n FROM visits WHERE subject IN (SELECT subject FROM crew_members WHERE crew = %s)", (crew_id,))["n"]
+        return {"id": row["id"], "name": row["name"], "place": row["place"], "when": row["seen_on"], "night": row["night"], "owner": row["subject"] == subject,
+                "mine": next((s["seat"] for s in seats if s["subject"] == subject), None), "painted": painted if len(seats) > 1 else 0,
+                "seats": [{"seat": s["seat"], "name": s["name"], "person": s["person"], "face": s["face"]} for s in seats]}
+
+    def crews(self, subject):
+        return self._all("SELECT c.id, c.name, c.place, c.seen_on AS when, c.subject = %(me)s AS owner, count(m.seat)::int AS seats FROM crews c LEFT JOIN crew_members m ON m.crew = c.id "
+                         "WHERE c.subject = %(me)s OR c.id IN (SELECT crew FROM crew_members WHERE subject = %(me)s) GROUP BY c.id ORDER BY c.created_at DESC", {"me": subject})
+
+    def make_crew(self, subject, *, name, place, when, night, called, person, most=20):
+        """A new truck, with whoever made it in the first window. None when they look after too many already."""
+        crew_id = secrets.token_urlsafe(9)
+        with self.pool.connection() as db:
+            db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 3))", (subject,))
+            if db.execute("SELECT count(*) AS n FROM crews WHERE subject = %s", (subject,)).fetchone()["n"] >= most:
+                return None
+            db.execute("INSERT INTO crews (id, subject, name, place, seen_on, night) VALUES (%s, %s, %s, %s, %s, %s)", (crew_id, subject, _json(name), place, when, night))
+            db.execute("INSERT INTO crew_members (crew, seat, subject, name, person) VALUES (%s, 1, %s, %s, %s)", (crew_id, subject, _json(called), person))
+        return self.crew(subject, crew_id)
+
+    def change_crew(self, subject, crew_id, *, name, place, when, night):
+        return self._one("UPDATE crews SET name = %s, place = %s, seen_on = %s, night = %s WHERE id = %s AND subject = %s RETURNING id",
+                         (_json(name), place, when, night, crew_id, subject)) is not None
+
+    def delete_crew(self, subject, crew_id):
+        return self._one("DELETE FROM crews WHERE id = %s AND subject = %s RETURNING id", (crew_id, subject)) is not None
+
+    def sit(self, subject, crew_id, *, seat, called, person, face, keep_face):
+        """Takes a seat, or changes the one they have. `seat` None is the first free one. Gives "gone", "full" or "taken" when it cannot be."""
+        with self.pool.connection() as db:
+            if not db.execute("SELECT 1 FROM crews WHERE id = %s FOR UPDATE", (crew_id,)).fetchone():  # Two friends tapping one window take turns.
+                return "gone"
+            taken = {r["seat"]: r["subject"] for r in db.execute("SELECT seat, subject FROM crew_members WHERE crew = %s", (crew_id,))}
+            mine = next((n for n, who in taken.items() if who == subject), None)
+            free = [n for n in range(1, 7) if n not in taken]
+            to = seat or mine or (free[0] if free else None)
+            if to is None:
+                return "full"
+            if taken.get(to, subject) != subject:
+                return "taken"
+            if mine:
+                db.execute("UPDATE crew_members SET seat = %s, name = %s, person = %s, face = CASE WHEN %s THEN face ELSE %s END WHERE crew = %s AND subject = %s",
+                           (to, _json(called), person, keep_face, face, crew_id, subject))
+            else:
+                db.execute("INSERT INTO crew_members (crew, seat, subject, name, person, face) VALUES (%s, %s, %s, %s, %s, %s)", (crew_id, to, subject, _json(called), person, face))
+        return None
+
+    def leave(self, subject, crew_id, seat):
+        """Empties a seat: one's own, or any for whoever looks after the truck. When they get off themselves, the truck passes to the next friend, or goes."""
+        with self.pool.connection() as db:
+            crew = db.execute("SELECT subject FROM crews WHERE id = %s FOR UPDATE", (crew_id,)).fetchone()
+            row = db.execute("SELECT subject FROM crew_members WHERE crew = %s AND seat = %s", (crew_id, seat)).fetchone()
+            if not crew or not row or subject not in (crew["subject"], row["subject"]):
+                return False
+            db.execute("DELETE FROM crew_members WHERE crew = %s AND seat = %s", (crew_id, seat))
+            if row["subject"] == crew["subject"]:
+                self._pass_on(db, [crew_id])
+        return True
+
+    @staticmethod
+    def _pass_on(db, crew_ids):
+        """Gives trucks without their owner aboard to whoever sat down first. An empty one goes."""
+        for crew_id in crew_ids:
+            heir = db.execute("SELECT subject FROM crew_members WHERE crew = %s ORDER BY sat_at, seat LIMIT 1", (crew_id,)).fetchone()
+            if heir:
+                db.execute("UPDATE crews SET subject = %s WHERE id = %s", (heir["subject"], crew_id))
+            else:
+                db.execute("DELETE FROM crews WHERE id = %s", (crew_id,))
+
+    def face(self, crew_id, seat):
+        row = self._one("SELECT face FROM crew_members WHERE crew = %s AND seat = %s AND face IS NOT NULL", (crew_id, seat))
+        return row and bytes(row["face"])
+
     # ---------- feedback and account data ----------
     def rate(self, turn_id, rating, reason, flags):
         with self.pool.connection() as db:
@@ -273,6 +353,7 @@ class Store:
         """Delete everything a person saved; their request rows stay for the totals, without whose they were."""
         with self.pool.connection() as db:
             db.execute("DELETE FROM conversations WHERE subject = %s", (subject,))
-            for table in ("trips", "visits", "wishes", "passports", "badge_claims"):
+            for table in ("trips", "visits", "wishes", "passports", "badge_claims", "crew_members"):
                 db.execute(f"DELETE FROM {table} WHERE subject = %s", (subject,))
+            self._pass_on(db, [row["id"] for row in db.execute("SELECT id FROM crews WHERE subject = %s", (subject,)).fetchall()])
             db.execute("UPDATE requests SET subject = 'deleted', address_hash = NULL WHERE subject = %s", (subject,))

@@ -14,6 +14,7 @@ import { clientAddress, isAllowed, isSameOrigin, safeNext } from "./routes.ts";
 import { highest, kmBetween, merge, progress, rankOf, soClose, spotOf, spots, tidy, isSeason, pakkaYears, FIRST } from "./passport.ts";
 import { badgesOf, nearly, needs } from "./badges.ts";
 import { codeLines, dateOf, footOf, inkOf, INKS, seasonOf } from "./stamps.ts";
+import { friends, invitation, isCrewId, plateOf, tripOf, underOf } from "./crew.ts";
 import { Problem, run, takeEvents } from "./stream.ts";
 
 const id = "7f7dc4a4-2f6f-4b57-9f0b-0a1b2c3d4e5f";
@@ -236,4 +237,15 @@ test("a stamp says how high and when, and some months have their own ink", () =>
   assert.deepEqual(lines.map((l) => l.length), [36, 36]);
   assert.ok(lines[0].startsWith("P<NORTH<<ZOE<KHAN<<KOH<PAIMA<") && lines[1].startsWith("026OF159<<PSU<DSI<"));
   assert.ok(codeLines("محمد", "Ustad", 50, 159, [])[0].startsWith("P<NORTH<<TRAVELER<<USTAD"));
+});
+
+test("a crew truck says only what is true", () => {
+  const seat = (n: number) => ({ seat: n, name: "A", person: 1, face: null }), crew = { id: "x", name: "Chalo", place: "passu", when: "2026-06", night: true, owner: true, mine: 1, painted: 0, seats: [seat(1)] };
+  assert.deepEqual([1, 2, 6].map(friends), ["Six seats, one truck", "Two friends, one truck", "Six friends, one truck"]);
+  assert.deepEqual([tripOf(spotOf("passu")!, "2026-06"), tripOf(spotOf("passu")!, "2026"), tripOf(spotOf("passu")!, null)], ["Passu, June 2026", "Passu, 2026", "Passu"]);
+  assert.equal(plateOf(spotOf("passu")!, "2026-06"), "PSU · 2026");
+  assert.deepEqual([underOf(crew), underOf({ ...crew, painted: 31 }), underOf({ ...crew, place: "hunza-valley" })], ["Passu, 2,487 m", "Between us, 31 of 159 places painted", "Old forts above the highway"]);
+  assert.equal(invitation(crew), "Chalo: 5 seats left on our truck. Take yours!");
+  assert.equal(invitation({ ...crew, seats: [1, 2, 3, 4, 5].map(seat) }), "Chalo: 1 seat left on our truck. Take yours!");
+  assert.ok(isCrewId("abcDEF123_-x") && !isCrewId("abc") && !isCrewId("../../secrets"));
 });

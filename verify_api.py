@@ -7,6 +7,7 @@ Each run uses its own schema and drops it at the end.
 
 import os
 os.environ.update(LIVE_DATA="off", LANGSMITH_TRACING="false", RETRIEVAL_MODE="dense")
+from base64 import b64decode, b64encode
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
@@ -286,10 +287,71 @@ def passport(url):
         with psycopg.connect(url) as db:
             db.execute("INSERT INTO passport_counts VALUES (now()::date, 'started', 2), (now()::date - 1, 'started', 1), (now()::date, 'shared-me', 4)")
         page = client.get("/v1/numbers", headers=ben).json()["passport"]
-        assert page == {"people": 2, "places": 402, "wishing": 0, "links": 2, "events": {"started": 3, "shared-me": 4}}
+        assert page == {"people": 2, "places": 402, "wishing": 0, "links": 2, "crews": 0, "seats": 0, "events": {"started": 3, "shared-me": 4}}
         assert client.delete("/v1/me", headers=anna).status_code == 204
         error(client.get(f"/v1/public/{again}", headers=guest), 404, "not_found")
         assert client.get("/v1/passport", headers=anna).json() == empty and len(client.get("/v1/passport", headers=ben).json()["visits"]) == 400
+
+
+def crews(url):
+    """Six windows, one truck: whoever has the address sees it, only accounts sit in it, and nobody is named by their account."""
+    with service(url) as (client, _):
+        people = [who(f"crew-{n}") for n in "abcdefgh"]
+        anna, ben, *rest = people
+        stranger, photo = who(str(uuid4()), "guest"), b64encode(b"RIFF\x10\x00\x00\x00WEBPVP8 " + b"x" * 300).decode()
+        new = {"name": " Bas 5  Minute Aur ", "place": "hunza-valley", "when": "2026-06", "called": "Anna", "person": 2}
+        sit = lambda who_, crew_id, **body: client.post(f"/v1/crews/{crew_id}/seat", headers=who_, json={"called": "Friend", "person": 3, **body})
+        see = lambda person, crew_id: client.get(f"/v1/crews/{crew_id}", headers=person)
+        error(client.post("/v1/crews", headers=stranger, json=new), 403, "forbidden")
+        made = client.post("/v1/crews", headers=anna, json=new).json()
+        truck = made["id"]
+        assert made == {"id": truck, "name": "Bas 5 Minute Aur", "place": "hunza-valley", "when": "2026-06", "night": True, "owner": True, "mine": 1, "painted": 0, "seats": [{"seat": 1, "name": "Anna", "person": 2, "face": None}]}
+        error(sit(stranger, truck), 403, "forbidden")
+        error(sit(ben, "x" * 12), 404, "not_found")
+        error(sit(ben, truck, seat=1), 409, "taken")
+        for bad in ({"seat": 7}, {"person": 0}, {"called": ""}, {"face": "not base64!"}, {"face": b64encode(b"<svg onload=alert(1)>").decode()}, {"face": "A" * 90_000}):
+            error(sit(ben, truck, **bad), 422, "invalid")
+        seated = sit(ben, truck, seat=4, called="Ben", face=photo).json()
+        assert seated["mine"] == 4 and not seated["owner"] and len(seated["seats"][1]["face"]) == 8
+        picture = client.get(f"/v1/crews/{truck}/faces/4", headers=stranger)
+        assert picture.headers["content-type"] == "image/webp" and picture.content == b64decode(photo)
+        error(client.get(f"/v1/crews/{truck}/faces/1", headers=stranger), 404, "not_found")
+        # Places the crew knows, counted once each, and only once there is a crew.
+        for person, places in ((anna, ["passu", "deosai"]), (ben, ["passu", "gilgit"])):
+            client.post("/v1/passport", headers=person, json={"add": dict.fromkeys(places)})
+        page = see(stranger, truck).json()
+        assert page["painted"] == 3 and page["mine"] is None and page["owner"] is False and "crew-" not in json.dumps(page)
+        assert sit(ben, truck, seat=2, called="Ben", keep_face=True).json()["seats"][1] == seated["seats"][1] | {"seat": 2, "person": 3}  # Moves, and keeps the photo.
+        assert sit(ben, truck, called="Ben").json()["seats"][1]["face"] is None  # Back to a painted traveler: the photo is gone.
+        # Six at most, also when everyone taps at once.
+        with ThreadPoolExecutor(6) as pool:
+            codes = sorted(r.status_code for r in pool.map(lambda p: sit(p, truck), rest))
+        assert codes == [200] * 4 + [409] * 2 and len(see(anna, truck).json()["seats"]) == 6
+        # Only its owner changes it or empties someone else's seat; anyone may get off.
+        change = {"name": "Chalo", "place": "skardu", "when": None, "night": False}
+        error(client.post(f"/v1/crews/{truck}", headers=ben, json=change), 404, "not_found")
+        assert client.post(f"/v1/crews/{truck}", headers=anna, json=change).json() | {"seats": []} == page | change | {"owner": True, "mine": 1, "seats": []}
+        error(client.delete(f"/v1/crews/{truck}/seats/1", headers=ben), 404, "not_found")
+        error(client.delete(f"/v1/crews/{truck}", headers=ben), 404, "not_found")
+        assert client.delete(f"/v1/crews/{truck}/seats/6", headers=anna).status_code == client.delete(f"/v1/crews/{truck}/seats/2", headers=ben).status_code == 204
+        assert [s["seat"] for s in see(anna, truck).json()["seats"]] == [1, 3, 4, 5]
+        assert [c["id"] for c in client.get("/v1/crews", headers=anna).json()["crews"]] == [truck] and client.get("/v1/crews", headers=ben).json()["crews"] == []
+        # Whoever made it deletes their account: the truck goes on with the friend who sat down first.
+        assert client.delete("/v1/me", headers=anna).status_code == 204
+        after = see(stranger, truck).json()
+        assert [s["seat"] for s in after["seats"]] == [3, 4, 5]
+        heirs = [p for p in rest if see(p, truck).json()["owner"]]
+        assert len(heirs) == 1
+        for p in [p for p in rest if see(p, truck).json()["mine"]]:
+            client.delete(f"/v1/crews/{truck}/seats/{see(p, truck).json()['mine']}", headers=p)
+        error(see(stranger, truck), 404, "not_found")  # The last one off takes it away.
+        for _ in range(20):
+            last = client.post("/v1/crews", headers=ben, json=new)
+        error(client.post("/v1/crews", headers=ben, json=new), 409, "full")
+        assert client.delete(f"/v1/crews/{last.json()['id']}", headers=ben).status_code == 204
+        counts = client.get("/v1/numbers", headers=ben).json()["passport"]
+        assert counts["crews"] == counts["seats"] == 19
+        client.delete("/v1/me", headers=ben)
 
 
 def numbers(url):
@@ -448,7 +510,7 @@ def main():
     with psycopg.connect(BASE, autocommit=True) as db:
         db.execute(f"CREATE SCHEMA {schema}")
         try:
-            for check in (access, conversation, limits, accounts, passport, numbers, concurrency, daily_allowance, trips, heights, same_as_streamlit, packaging):
+            for check in (access, conversation, limits, accounts, passport, crews, numbers, concurrency, daily_allowance, trips, heights, same_as_streamlit, packaging):
                 check(url)
                 print(f"ok  {check.__name__}", flush=True)
         finally:

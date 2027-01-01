@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { held } from "@/lib/hold";
 import { landing, type Moment } from "@/lib/invite";
 import { DeleteButton, Notice } from "./ui";
 
@@ -18,6 +19,7 @@ export function SignIn({ next, from, label = "Continue with Google", wide = fals
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
   const start = async () => {
     setState("busy");
+    await held(); // A photo may still be on its way into this browser's storage.
     const response = await post("sign-in/social", { provider: "google", callbackURL: landing(next), newUserCallbackURL: landing(next, { fresh: true, from }), errorCallbackURL: window.location.pathname === "/signup" ? "/signup" : "/signin" }).catch(() => null);
     const url = response?.ok ? (await response.json()).url : null;
     if (url) window.location.assign(url);

@@ -17,6 +17,9 @@ export default function Page() {
       <p>The places you tick, the months you write on your stamps, your list for the year, the badge you claim and the painted traveler you choose stay in your browser until you join. Once you have an account, we save them so they’re there on every device. Nobody else can see them unless you share a picture yourself.</p>
       <p>If you make a public page, anyone with its link can see the name you chose for it, your traveler, and your places, stamps and badges. It never shows your months, your list or your email, and search engines are asked to leave it out. Take the link back and the page is gone at once; a chat app may keep the picture it already showed. When you open a friend’s page, your browser remembers it so you can compare, and we aren’t told who looked.</p>
       <p>A photo you put on a truck card never reaches us. Your own phone paints the card. While you join to take one, your browser keeps the photo until you’re back, for a day at most.</p>
+      <H>Crew trucks</H>
+      <p>Anyone with a crew truck’s link can see the trip, and the name and face in each window. We also show how many places the crew has painted between them, without saying who painted which. Search engines are asked to leave these pages out.</p>
+      <p>If you put your own photo in a window, we make it small, take out everything hidden in it, such as where and when it was taken, and keep only that small picture. You can change it or get off the truck at any time, and it’s deleted from our database at once. Whoever looks after the truck can empty any window. If they delete their account, the truck passes to the friend who sat down first. A group photo you add to a shared picture never leaves your phone.</p>
       <H>If you create an account</H>
       <p>We keep your name and email address, so your saved items follow you to other devices. With Google, we also keep your Google account number; we don’t keep your photo, and we never see your Google password, mail or contacts. With a password, we keep only a scrambled form that can’t be turned back into it. A cookie keeps you signed in for up to 30 days.</p>
       <H>Who else handles your questions</H>
@@ -29,7 +32,7 @@ export default function Page() {
       <H>Making the guide better</H>
       <p>We may read saved questions, answers and trips to find mistakes and gaps, and to test improvements. When we do, we look at them without names or email addresses. Deleting something removes it from this too.</p>
       <H>Deleting it</H>
-      <p>You can delete any question or trip where you read it. If you have an account, <Link href="/account" className="link">your account page</Link> deletes your name, email, passport, questions and trips together. We keep a count of requests, of sign-ups, of how often an invitation to join was shown or used, and of how many maps were started and cards shared, without whose they were.</p>
+      <p>You can delete any question or trip where you read it. If you have an account, <Link href="/account" className="link">your account page</Link> deletes your name, email, passport, crew seats, questions and trips together. We keep a count of requests, of sign-ups, of how often an invitation to join was shown or used, and of how many maps were started and cards shared, without whose they were.</p>
       <p>The site and its database run on our server at Oracle Cloud. We back up the database every night and keep each backup for about two weeks, so something you delete is gone from the backups after that.</p>
     </div>
   );

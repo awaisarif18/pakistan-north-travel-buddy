@@ -6,6 +6,8 @@ forward any of them from a browser.
 """
 
 import asyncio
+from base64 import b64decode
+import binascii
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from datetime import date
@@ -203,6 +205,31 @@ class Link(Body):
     name: Annotated[str, Field(min_length=1, max_length=40)]  # What the public page calls them.
 
 
+CrewId = Annotated[str, PathParam(pattern=r"^[A-Za-z0-9_-]{12}$")]
+Seat = Annotated[int, PathParam(ge=1, le=6)]
+Called = Annotated[str, Field(min_length=1, max_length=40)]
+
+
+class Crew(Body):
+    name: Annotated[str, Field(min_length=1, max_length=28)]  # As long as the board on the truck can take.
+    place: Place
+    when: Annotated[str, Field(pattern=r"^\d{4}(-(0[1-9]|1[0-2]))?$")] | None = None
+    night: bool = True
+
+
+class NewCrew(Crew):
+    called: Called
+    person: Annotated[int, Field(ge=1, le=99)]
+
+
+class Sit(Body):
+    seat: Annotated[int, Field(ge=1, le=6)] | None = None
+    called: Called
+    person: Annotated[int, Field(ge=1, le=99)]
+    face: Annotated[str, Field(max_length=82_000)] | None = None  # WebP in base64, made small and clean by the website (web/lib/face.ts).
+    keep_face: bool = False
+
+
 class Claim(Body):
     guest_id: UUID
 
@@ -329,6 +356,67 @@ def unlink_passport(request: Request, subject: Subject):
 def public_passport(request: Request, subject: Subject, link: Annotated[str, PathParam(pattern=r"^[A-Za-z0-9_-]{12}$")]):
     """For the website's own page of a shared passport. It never passes this path on from a browser."""
     return found(request.app.state.store.public_passport(link), "passport")
+
+
+def tidy_name(text, otherwise):
+    return " ".join(text.split()) or otherwise
+
+
+@app.get("/v1/crews")
+def crews(request: Request, subject: Subject):
+    return {"crews": request.app.state.store.crews(member(subject))}
+
+
+@app.post("/v1/crews")
+def make_crew(request: Request, subject: Subject, body: NewCrew):
+    made = request.app.state.store.make_crew(member(subject), name=tidy_name(body.name, "Our trip"), place=body.place, when=body.when, night=body.night, called=tidy_name(body.called, "A traveler"), person=body.person)
+    if not made:
+        raise ApiError(409, "full", "You have 20 trucks already. Delete one you no longer need.")
+    return made
+
+
+@app.get("/v1/crews/{crew_id}")
+def crew(request: Request, subject: Subject, crew_id: CrewId):
+    return found(request.app.state.store.crew(subject, crew_id), "truck")
+
+
+@app.post("/v1/crews/{crew_id}")
+def change_crew(request: Request, subject: Subject, crew_id: CrewId, body: Crew):
+    store = request.app.state.store
+    found(store.change_crew(member(subject), crew_id, name=tidy_name(body.name, "Our trip"), place=body.place, when=body.when, night=body.night), "truck")
+    return store.crew(subject, crew_id)
+
+
+@app.delete("/v1/crews/{crew_id}", status_code=204)
+def delete_crew(request: Request, subject: Subject, crew_id: CrewId):
+    found(request.app.state.store.delete_crew(member(subject), crew_id), "truck")
+
+
+@app.post("/v1/crews/{crew_id}/seat")
+def sit(request: Request, subject: Subject, crew_id: CrewId, body: Sit):
+    """Only the website's own route calls this, after it has made the photo small and taken everything but the picture out of it."""
+    try:
+        face = b64decode(body.face, validate=True) if body.face else None
+    except binascii.Error:
+        raise ApiError(422, "invalid", "That picture could not be read.") from None
+    if face and not (face[:4] == b"RIFF" and face[8:12] == b"WEBP" and len(face) <= 60_000):
+        raise ApiError(422, "invalid", "That picture could not be read.")
+    store = request.app.state.store
+    problem = store.sit(member(subject), crew_id, seat=body.seat, called=tidy_name(body.called, "A traveler"), person=body.person, face=face, keep_face=body.keep_face)
+    if problem:
+        raise {"gone": ApiError(404, "not_found", "This truck was not found."), "full": ApiError(409, "full", "All six seats are taken."),
+               "taken": ApiError(409, "taken", "Someone has just taken that seat. Pick another one.")}[problem]
+    return store.crew(subject, crew_id)
+
+
+@app.delete("/v1/crews/{crew_id}/seats/{seat}", status_code=204)
+def leave(request: Request, subject: Subject, crew_id: CrewId, seat: Seat):
+    found(request.app.state.store.leave(member(subject), crew_id, seat), "seat")
+
+
+@app.get("/v1/crews/{crew_id}/faces/{seat}")
+def face(request: Request, subject: Subject, crew_id: CrewId, seat: Seat):
+    return Response(found(request.app.state.store.face(crew_id, seat), "photo"), media_type="image/webp")
 
 
 @app.post("/v1/claim")

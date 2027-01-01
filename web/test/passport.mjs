@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import pg from "pg";
@@ -15,6 +15,7 @@ assert.ok(BROWSER, "No Edge or Chrome found; set BROWSER.");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), db = new pg.Pool({ connectionString: process.env.DATABASE_URL }), folder = mkdtempSync(join(tmpdir(), "north-passport-")), people = [];
 const someone = (name) => { const it = { name, email: `${name.split(" ")[0].toLowerCase()}-${randomBytes(4).toString("hex")}@example.test`, sub: randomBytes(8).toString("hex") }; people.push(it.email); return it; };
 const counted = async (table, where, values) => Number((await db.query(`SELECT coalesce(sum(times), 0) n FROM ${table} WHERE ${where}`, values)).rows[0].n);
+const crewsOf = async (person) => (await db.query("SELECT c.id FROM crews c WHERE c.subject = (SELECT 'user:' || id FROM auth_users WHERE email = $1)", [person.email])).rows.map((r) => r.id);
 const pageOf = async (person) => (await db.query("SELECT link FROM passports WHERE subject = (SELECT 'user:' || id FROM auth_users WHERE email = $1)", [person.email])).rows[0]?.link ?? null;
 const saved = async (person) => (await db.query(`SELECT place FROM visits WHERE subject = (SELECT 'user:' || id FROM auth_users WHERE email = $1) ORDER BY place`, [person.email])).rows.map((r) => r.place);
 
@@ -68,7 +69,7 @@ class Visitor {
   }
   cookies() { return this.do("Network.getCookies", { urls: [SITE] }).then((r) => r.cookies.map((c) => c.name)); }
 }
-const fits = `document.documentElement.scrollWidth <= innerWidth && ![...document.querySelectorAll("main *, nav *, header *")].some((e) => { const b = e.getBoundingClientRect(); return b.width && b.right > innerWidth + 1 && e.checkVisibility() && !e.closest(".name-board, .north-map, .view, .book-pages, .print-rosette, dialog"); })`;
+const fits = `document.documentElement.scrollWidth <= innerWidth && ![...document.querySelectorAll("main *, nav *, header *")].some((e) => { const b = e.getBoundingClientRect(); return b.width && b.right > innerWidth + 1 && e.checkVisibility() && !e.closest(".name-board, .north-map, .view, .book-pages, .print-rosette, .crew-scene, dialog"); })`;
 /** How colourful the map is at a place: paint is, pencil on paper is not. */
 const colour = (slug) => `(async () => { const c = document.querySelector(".north-map canvas"), [x, y] = ${JSON.stringify({ hunza: [0.5757, 0.2525], chitral: [0.1043, 0.3892] })}[${JSON.stringify(slug)}], d = c.getContext("2d").getImageData(c.width * x - 12, c.height * y + 8, 24, 24).data; let sum = 0; for (let i = 0; i < d.length; i += 4) sum += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]); return sum / (d.length / 4); })()`;
 const FIVE = ["Hunza", "Naran", "Skardu", "Attabad Lake", "Deosai"], SLUGS = ["attabad-lake", "deosai", "hunza-valley", "naran", "skardu"];
@@ -137,6 +138,7 @@ const checks = {
     await v.do("Input.dispatchMouseEvent", { type: "mouseReleased", x: box[0], y: box[1] + 35, button: "left", clickCount: 1 });
     await sleep(300); assert.notEqual(await middle(), before, "the photo moved");
     await v.picture("phone-card-photo");
+    await v.run(`{ const real = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function (done, type, quality) { setTimeout(() => real.call(this, done, type, quality), quality === 0.92 ? 3000 : 0); }; }`); // A slow phone: keeping the photo takes longer than reaching for the button.
     await v.click("My card is ready"); assert.deepEqual(await v.card("me-photo"), [1080, 1920]);
     await v.click("Continue with Google", ".share-box");
     await v.until(`location.pathname === "/safarnama/card" && document.querySelector(".share-box")?.innerText.includes("Save picture")`, 25_000);
@@ -195,10 +197,10 @@ const checks = {
   async "everything fits, at every width, and without motion"() {
     await Promise.all([320, 360, 390, 768, 1024, 1440].map(async (width) => {
       const v = await Visitor.arrive({ width, height: 800, calm: width === 360 });
-      for (const path of ["/safarnama", "/safarnama/stamps", "/safarnama/badges", "/safarnama/card", "/safarnama/2027", "/places/passu"]) {
+      for (const path of ["/safarnama", "/safarnama/stamps", "/safarnama/badges", "/safarnama/crew", "/safarnama/card", "/safarnama/2027", "/places/passu"]) {
         await v.go(path); await v.until(`!!document.querySelector("h1")`); await sleep(900);
         if (path === "/safarnama") { await v.click("Hunza", ".passport-tile, x"); await v.click("Hunza and Nagar", "section"); await sleep(1000); await v.run("scrollTo(0, 0)"); await sleep(400); }
-        assert.ok(await v.run(fits), `${path} at ${width}: ${await v.run(`[...document.querySelectorAll("main *, nav *, header *")].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest(".name-board, .north-map, .view, .book-pages, .print-rosette, dialog")).slice(0, 3).map((e) => e.outerHTML.slice(0, 120)).join(" || ")`)}`);
+        assert.ok(await v.run(fits), `${path} at ${width}: ${await v.run(`[...document.querySelectorAll("main *, nav *, header *")].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest(".name-board, .north-map, .view, .book-pages, .print-rosette, .crew-scene, dialog")).slice(0, 3).map((e) => e.outerHTML.slice(0, 120)).join(" || ")`)}`);
         if (width === 320 || width === 768) await v.picture(`w${width}${path.replaceAll("/", "-")}`);
       }
       assert.deepEqual(v.errors, []);
@@ -265,6 +267,62 @@ const checks = {
     for (const path of [`/p/${link}`, `/p/${link}/card.jpg`, "/p/nothing-here", "/p/aaaaaaaaaaaa"]) assert.equal((await fetch(SITE + path)).status, 404, path);
     assert.ok((await counted("passport_counts", "event = 'linked'")) > 0 && (await counted("passport_counts", "event = 'compared'")) > 0);
   },
+  async "a crew: named as a guest, kept by joining, filled by friends, shared, and emptied again"() {
+    const awais = someone("Muhammad Awais"), hina = someone("Hina Baig"), v = await Visitor.arrive({ google: awais });
+    await v.go("/safarnama/crew"); await v.until(`!!document.querySelector(".crew-truck")`); await sleep(1200);
+    await v.click("Bas 5 Minute Aur"); await v.run(`(() => { const i = document.querySelector('input[autocomplete="given-name"]'); i.focus(); i.select(); })()`); await v.do("Input.insertText", { text: "Awais" });
+    await v.until(`document.querySelector(".crew-board").innerText.includes("Bas 5 Minute Aur") && document.querySelector(".crew-name").textContent === "Awais"`); // The truck is painted while it is named.
+    await v.run("scrollTo(0, 0)"); await sleep(500); await v.picture("crew-start");
+    assert.deepEqual(await v.cookies(), []);
+    await v.click("Make our truck"); await v.until(`document.querySelector("dialog")?.innerText.includes("Your truck is ready")`); await sleep(400); await v.picture("crew-join");
+    await v.click("Continue with Google", "dialog");
+    await v.until(`/^\\/safarnama\\/crew\\/[\\w-]{12}$/.test(location.pathname)`, 25_000);
+    const [truck] = await crewsOf(awais), path = `/safarnama/crew/${truck}`;
+    await v.until(`document.body.innerText.includes("1 of 6 aboard")`);
+    // A friend opens the link without an account, picks the fourth window and a photo that says where it was taken.
+    const f = await Visitor.arrive({ google: hina });
+    await f.go(path); await f.until(`document.body.innerText.includes("Take a seat")`); await sleep(900); await f.picture("crew-friend", true);
+    assert.deepEqual(await f.cookies(), []);
+    await f.click("Take window 4", ".crew-truck"); await f.until(`!!document.querySelector("dialog")`);
+    await f.run(`(() => { const i = document.querySelector('dialog input[autocomplete="given-name"]'); i.focus(); i.select(); })()`); await f.do("Input.insertText", { text: "Hina" });
+    const { root } = await f.do("DOM.getDocument"), { nodeId } = await f.do("DOM.querySelector", { nodeId: root.nodeId, selector: 'dialog input[type="file"]' });
+    await f.do("DOM.setFileInputFiles", { nodeId, files: [withPlace] });
+    await f.until(`!!document.querySelector("dialog canvas")`); await sleep(400); await f.picture("crew-seat-photo");
+    await f.click("Take this seat", "dialog"); await f.until(`document.querySelector("dialog").innerText.includes("Your seat is waiting")`);
+    await f.click("Continue with Google", "dialog");
+    await f.until(`location.pathname === ${JSON.stringify(path)} && document.body.innerText.includes("2 of 6 aboard")`, 25_000);
+    const seat = (await db.query("SELECT seat, name, face FROM crew_members WHERE crew = $1 AND seat = 4", [truck])).rows[0];
+    assert.equal(seat.name, "Hina"); assert.ok(seat.face.length < 60_000 && seat.face.subarray(8, 12).toString() === "WEBP");
+    for (const secret of ["Exif", "GPS", "SECRET-PLACE"]) assert.ok(!seat.face.includes(secret), `the kept photo still has ${secret}`); // Only the picture is left.
+    // The first one sees it without reloading, and the rest of the crew arrives.
+    for (const [n, name, person] of [[2, "Bilal", 3], [3, "Sana", 4], [5, "Omar", 5], [6, "Zara", 6]]) await db.query("INSERT INTO crew_members (crew, seat, subject, name, person) VALUES ($1, $2, $3, $4, $5)", [truck, n, `user:extra-${truck}-${n}`, name, person]);
+    await v.run(`document.dispatchEvent(new Event("visibilitychange"))`); await v.until(`document.body.innerText.includes("6 of 6 aboard")`); await v.until(`[...document.querySelectorAll(".crew-ring img")].every((i) => i.complete && i.naturalWidth)`);
+    await sleep(2200); await v.picture("crew-full", true); assert.ok(await v.run(fits));
+    await v.click("Share our truck"); assert.deepEqual(await v.card("crew"), [1080, 1920]); await v.click("Post", ".share-box"); await sleep(700); await v.card("crew-post");
+    const before = v.sent.length, { root: r2 } = await v.do("DOM.getDocument"), pick = await v.do("DOM.querySelector", { nodeId: r2.nodeId, selector: 'input[aria-label="Our group photo"]' });
+    await v.do("DOM.setFileInputFiles", { nodeId: pick.nodeId, files: [withPlace] }); await v.until(`document.querySelector(".share-box").innerText.includes("Use another group photo")`); await sleep(1200); await v.card("crew-group");
+    assert.ok(!v.sent.slice(before).some((url) => url.includes("/api/")), "the group photo stays on the phone"); await v.click("Close", ".share-box");
+    // The chat picture, and what a stranger is told.
+    const html = await (await fetch(SITE + path)).text(), card = await fetch(`${SITE}${path}/card.jpg`), bytes = Buffer.from(await card.arrayBuffer());
+    assert.ok(card.ok && bytes.length < 300_000, `${bytes.length} bytes`); if (SHOTS) writeFileSync(join(SHOTS, "crew-link.jpg"), bytes);
+    assert.match(html, /<meta name="robots" content="noindex, nofollow"/); assert.match(html, /Bas 5 Minute Aur: Hunza Valley/);
+    for (const secret of [awais.email, hina.email, "user:", "Baig"]) assert.ok(!html.includes(secret), `the page gives away ${secret}`);
+    // No way in for anything but a small picture, and none from another site.
+    const sit = (body, headers = {}) => f.run(`fetch("/api/crews/${truck}/seat", { method: "POST", body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.status)`);
+    assert.equal(await sit({ called: "Hina", person: 2, face: Buffer.from("<svg xmlns='http://www.w3.org/2000/svg' onload='alert(1)'/>").toString("base64") }), 422);
+    assert.equal(await sit({ called: "Hina", person: 2, face: "A".repeat(230_000) }), 413); assert.equal(await sit({ called: "Hina", person: 2, seat: 2 }), 409);
+    assert.equal((await fetch(`${SITE}/api/crews/${truck}/seat`, { method: "POST", headers: { origin: "https://evil.test", "sec-fetch-site": "cross-site" }, body: "{}" })).status, 403);
+    assert.equal((await fetch(`${SITE}/api/crews/${truck}/faces/4`)).headers.get("content-type"), "image/webp");
+    // Hina goes back to a painted traveler, and her photo is gone. Then the owner empties a window, and a friend gets off.
+    await f.do("Page.reload"); await f.click("Change", ".crew-seat"); await f.click("Painted me", "dialog"); await f.click("Save", "dialog"); await f.until(`!document.querySelector("dialog")`);
+    assert.equal((await db.query("SELECT face FROM crew_members WHERE crew = $1 AND seat = 4", [truck])).rows[0].face, null); assert.equal((await fetch(`${SITE}/api/crews/${truck}/faces/4`)).status, 404);
+    await v.click("Remove Zara", ".crew-seat"); await v.click("Sure?", ".crew-seat"); await v.until(`document.body.innerText.includes("5 of 6 aboard")`);
+    await f.click("Get off this truck"); await f.click("Sure? Get off"); await f.until(`document.body.innerText.includes("Take a seat")`);
+    await v.go("/safarnama/crew"); await v.until(`document.body.innerText.includes("Your trucks")`); await sleep(700); await v.picture("crew-list");
+    await v.click("Bas 5 Minute Aur", "main"); await v.until(`location.pathname === ${JSON.stringify(path)}`);
+    await v.click("Delete the truck"); await v.click("Sure? It goes for everyone"); await v.until(`location.pathname === "/safarnama/crew"`);
+    for (const gone of [path, `${path}/card.jpg`, `/api/crews/${truck}`, "/safarnama/crew/nothing-here"]) assert.equal((await fetch(SITE + gone)).status, 404, gone);
+  },
   async "nobody can read or fake a passport from outside"() {
     assert.equal((await fetch(`${SITE}/api/public/aaaaaaaaaaaa`)).status, 404); // The website never passes that call on.
     const v = await Visitor.arrive();
@@ -275,6 +333,11 @@ const checks = {
     for (const [path, status] of [["/safarnama/2026", 404], ["/safarnama/2031", 404], ["/safarnama/abc", 404], ["/safarnama/2027", 200]]) assert.equal((await fetch(SITE + path)).status, status, path);
   },
 };
+
+// A photo that says where it was taken, as phones write it.
+const withPlace = join(folder, "with-place.jpg");
+writeFileSync(withPlace, await (await import("sharp")).default(existsSync("../data/safarnama/mine.jpg") ? "../data/safarnama/mine.jpg" : "public/photos/passu.webp").resize(900).withExif({ IFD0: { ImageDescription: "SECRET-PLACE" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "34/1 49/1 46/1" } }).jpeg().toBuffer());
+assert.ok(readFileSync(withPlace).includes("SECRET-PLACE"));
 
 const counts = Object.fromEntries(await Promise.all(["invites", "signups", "passport_counts"].map(async (t) => [t, (await db.query(`SELECT *, day::text AS day FROM ${t}`)).rows])));
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--port", "3110"], { stdio: ["ignore", "ignore", "inherit"],
@@ -294,11 +357,13 @@ try {
     else if (m.method === "Network.requestWillBeSent") { v.sent.push(m.params.request.url); v.largest = Math.max(v.largest ?? 0, m.params.request.postData?.length ?? 0, Number(m.params.request.headers["Content-Length"] ?? 0)); }
     else if (m.method === "Runtime.exceptionThrown") v.errors.push(m.params.exceptionDetails.exception?.description?.slice(0, 300) ?? m.params.exceptionDetails.text);
   };
-  await Promise.all(Object.entries(checks).filter(([name]) => !ONLY || name.includes(ONLY)).map(async ([name, check]) => { try { await check(); console.log("ok  ", name); } catch (error) { failed++; console.log("FAIL", name, "\n", error.message, error.stack?.split("\n").find((l) => l.includes("passport.mjs:"))); } }));
+  const wanted = Object.entries(checks).filter(([name]) => !ONLY || name.includes(ONLY));
+  assert.ok(wanted.length, `no check has "${ONLY}" in its name`);
+  await Promise.all(wanted.map(async ([name, check]) => { try { await check(); console.log("ok  ", name); } catch (error) { failed++; console.log("FAIL", name, "\n", error.message, error.stack?.split("\n").find((l) => l.includes("passport.mjs:"))); } }));
 } finally {
   server.kill(); browser.kill();
   const subjects = (await db.query("SELECT 'user:' || id s FROM auth_users WHERE email = ANY($1)", [people])).rows.map((r) => r.s);
-  for (const table of ["visits", "wishes", "passports", "badge_claims", "requests"]) await db.query(`DELETE FROM ${table} WHERE subject = ANY($1)`, [subjects]);
+  for (const table of ["visits", "wishes", "passports", "badge_claims", "crews", "crew_members", "requests"]) await db.query(`DELETE FROM ${table} WHERE subject = ANY($1)`, [subjects]);
   await db.query("DELETE FROM auth_users WHERE email = ANY($1)", [people]);
   for (const [table, rows] of Object.entries(counts)) { await db.query(`DELETE FROM ${table}`); for (const r of rows) await db.query(`INSERT INTO ${table} (${Object.keys(r)}) VALUES (${Object.keys(r).map((_, i) => `$${i + 1}`)})`, Object.values(r)); } // The local counts from before go back.
   await db.end();
