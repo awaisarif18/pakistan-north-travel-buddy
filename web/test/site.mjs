@@ -2,9 +2,11 @@
 //   npm run build && npm run test:site
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const SITE = "http://localhost:3106";
+// Publishing puts the public folder beside the built server. If the build already made one there, every picture ends up one folder too deep.
+assert.ok(!existsSync(".next/standalone/public"), "the build copied a part of public into .next/standalone");
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--port", "3106"], { stdio: "ignore", env: { ...process.env, API_URL: "" } });
 try {
   for (let i = 0; i < 80 && !(await fetch(`${SITE}/icon.svg`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 250));
@@ -32,7 +34,7 @@ try {
     if (html.length > heaviest[0]) heaviest = [html.length, path];
   };
   for (let i = 0; i < pages.length; i += 12) await Promise.all(pages.slice(i, i + 12).map(visit));
-  const signedOut = /^\/(?:ask|trips|account|signin|signup)(?:$|\?)/; // These need the API; the sign-in tests and the browser cover them.
+  const signedOut = /^\/(?:ask|trips|account|signin|signup|safarnama)(?:$|[?/])/; // These need the API; the sign-in tests and the browser cover them.
   await Promise.all([...links].filter((l) => !signedOut.test(l)).map(async (link) => {
     const [path, id] = link.split("#"), response = await fetch(SITE + path);
     if (response.status !== 200) problems.push(`link ${link} answers ${response.status}`);

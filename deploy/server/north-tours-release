@@ -31,14 +31,15 @@ echo "== Website"
 cd "$release/web"
 as_app npm ci --no-audit --no-fund --loglevel=error
 as_app env SITE_URL="$SITE" SITE_LIVE="$(cat /etc/north-tours/site-live 2>/dev/null || echo no)" npm run build
-as_app cp -r public .next/standalone/public
+as_app mkdir -p .next/standalone/public
+as_app cp -r public/. .next/standalone/public/ # Its contents, wherever the build has already made the folder.
 as_app cp -r .next/static .next/standalone/.next/static
 rm -rf -- node_modules .next/cache
 cd /
 
 healthy() {
   for _ in $(seq 60); do
-    if curl -fso /dev/null -m 5 http://127.0.0.1:3410/health && curl -fso /dev/null -m 5 http://127.0.0.1:3411/ask; then return 0; fi
+    if curl -fso /dev/null -m 5 http://127.0.0.1:3410/health && curl -fso /dev/null -m 5 http://127.0.0.1:3411/ask && curl -fso /dev/null -m 5 http://127.0.0.1:3411/truck/wide.webp && curl -fso /dev/null -m 5 http://127.0.0.1:3411/photos/passu.webp; then return 0; fi
     sleep 1
   done
   return 1
