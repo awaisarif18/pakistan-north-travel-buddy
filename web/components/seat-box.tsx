@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Crew } from "@/lib/crew";
 import { count, signUpLink } from "@/lib/invite";
 import { dropPhoto, keepPhoto, openPhoto, takePhoto } from "@/lib/photo-keep";
-import { cutFace, FacePhoto } from "./face-photo";
+import { cutPhoto, MovePhoto } from "./face-photo";
 import { People } from "./people";
 import { SignIn } from "./sign-in";
 import { Notice } from "./ui";
@@ -32,7 +32,7 @@ export function SeatBox({ crew, seat, called: first, person: start, member, canS
   useEffect(() => { if (joining) count("crew", "shown"); }, [joining]);
   const choose = async (file?: File) => { if (!file) return; setProblem(""); try { setPhoto(await openPhoto(file)); setView({ x: 0.5, y: 0.35, zoom: 1 }); setKind("photo"); } catch { setProblem("That picture can’t be opened here. Try a JPG or a screenshot of it."); } };
   const sit = async () => {
-    const face = wish.photo ? cutFace(photo!, view) : null;
+    const face = wish.photo ? cutPhoto(photo!, view) : null;
     if (!member) { keepSeat(wish); if (face) keepPhoto(face, "seat"); setJoining(true); return; }
     setBusy(true); setProblem("");
     const answer = await sitDown(wish, face, keeps);
@@ -57,7 +57,7 @@ export function SeatBox({ crew, seat, called: first, person: start, member, canS
               <input ref={picker} type="file" accept="image/*" className="hidden" aria-label="Your photo" onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ""; }} />
             </fieldset>
             {kind === "painted" ? <People person={person} pick={setPerson} />
-              : photo ? <FacePhoto photo={photo} view={view} change={setView} />
+              : photo ? <MovePhoto photo={photo} view={view} change={setView} />
               /* eslint-disable-next-line @next/next/no-img-element */
               : keeps ? <div className="grid justify-items-center"><img src={`/api/crews/${crew.id}/faces/${crew.mine}?v=${mine!.face}`} alt="Your photo now" className="w-44 rounded-full border-[6px] border-[#ffd21f]" /></div>
               : <button type="button" className="mx-auto grid size-44 place-items-center rounded-full border-[5px] border-dashed border-[#b9a77c] bg-[#fbf3df] text-center font-bold" onClick={() => picker.current?.click()}>Choose<br />a photo</button>}
@@ -73,4 +73,4 @@ export function SeatBox({ crew, seat, called: first, person: start, member, canS
   );
 }
 /** The photo that waited while its owner joined. */
-export const keptFace = () => takePhoto("seat");
+export const keptFace = () => takePhoto("seat", true);

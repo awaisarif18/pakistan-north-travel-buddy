@@ -287,7 +287,7 @@ def passport(url):
         with psycopg.connect(url) as db:
             db.execute("INSERT INTO passport_counts VALUES (now()::date, 'started', 2), (now()::date - 1, 'started', 1), (now()::date, 'shared-me', 4)")
         page = client.get("/v1/numbers", headers=ben).json()["passport"]
-        assert page == {"people": 2, "places": 402, "wishing": 0, "links": 2, "crews": 0, "seats": 0, "events": {"started": 3, "shared-me": 4}}
+        assert page == {"people": 2, "places": 402, "wishing": 0, "links": 2, "crews": 0, "seats": 0, "pages": 0, "photos": 0, "megabytes": 0, "events": {"started": 3, "shared-me": 4}}
         assert client.delete("/v1/me", headers=anna).status_code == 204
         error(client.get(f"/v1/public/{again}", headers=guest), 404, "not_found")
         assert client.get("/v1/passport", headers=anna).json() == empty and len(client.get("/v1/passport", headers=ben).json()["visits"]) == 400
@@ -352,6 +352,65 @@ def crews(url):
         counts = client.get("/v1/numbers", headers=ben).json()["passport"]
         assert counts["crews"] == counts["seats"] == 19
         client.delete("/v1/me", headers=ben)
+
+
+def pages(url):
+    """A trip on one page: only its owner sees it until they make a link, and a photo goes when it is replaced, taken off or deleted."""
+    with service(url) as (client, _):
+        anna, ben, guest = who("pages-anna"), who("pages-ben"), who(str(uuid4()), "guest")
+        picture = lambda fill: b64encode(b"RIFF\x10\x00\x00\x00WEBPVP8 " + fill * 300).decode()
+        new = {"title": " Hunza  in six days ", "called": "Anna", "when": "2026-06", "km": 620, "items": [{"place": "attabad-lake", "caption": " Day  3 ", "photo": picture(b"a")}, {"place": "passu"}, {"place": "khunjerab-pass", "caption": "Cold!", "photo": picture(b"c")}]}
+        make = lambda person, **more: client.post("/v1/pages", headers=person, json=new | more)
+        save = lambda person, page, **more: client.post(f"/v1/pages/{page['id']}", headers=person, json={k: page[k] for k in ("title", "called", "when", "km")} | {"items": [{"id": i["id"], "place": i["place"], "caption": i["caption"], "keep": i["photo"]} for i in page["items"]]} | more)
+        see = lambda person, address, rest="": client.get(f"/v1/pages/{address}{rest}", headers=person)
+        error(make(guest), 403, "forbidden")
+        for bad in ({"title": ""}, {"items": []}, {"items": new["items"] * 2}, {"km": 0}, {"when": "June"}, {"items": [{"place": "passu", "photo": b64encode(b"<svg onload=alert(1)>").decode()}]}, {"items": [{"place": "passu", "photo": "A" * 250_000}]}, {"items": [{"place": "passu", "caption": "x" * 29}]}):
+            error(make(anna, **bad), 422, "invalid")
+        page = make(anna).json()
+        assert (page["title"], page["link"], page["owner"]) == ("Hunza in six days", None, True) and [(i["place"], i["caption"], i["photo"]) for i in page["items"]] == [("attabad-lake", "Day 3", True), ("passu", "", False), ("khunjerab-pass", "Cold!", True)]
+        first, painted, last = page["items"]
+        assert see(anna, page["id"], f"/photos/{first['id']}").content == b64decode(picture(b"a")) and see(anna, page["id"], f"/photos/{painted['id']}").status_code == 404
+        for person in (ben, guest):  # Knowing the id is not enough.
+            error(see(person, page["id"]), 404, "not_found")
+            error(see(person, page["id"], f"/photos/{first['id']}"), 404, "not_found")
+        error(save(ben, page), 404, "not_found")
+        for answer in (client.delete(f"/v1/pages/{page['id']}", headers=ben), client.post(f"/v1/pages/{page['id']}/link", headers=ben), client.delete(f"/v1/pages/{page['id']}/link", headers=ben)):
+            error(answer, 404, "not_found")
+        # Turned round, with another caption: both photos stay as they are. Then one is replaced and one taken off.
+        turned = save(anna, page | {"items": [last | {"caption": "So cold"}, painted, first]}, when=None, km=None).json()
+        assert turned == page | {"when": None, "km": None, "items": [last | {"caption": "So cold"}, painted, first]}
+        changed = save(anna, page, items=[{"id": first["id"], "place": "attabad-lake", "photo": picture(b"b")}, {"id": last["id"], "place": "khunjerab-pass", "keep": False}]).json()
+        assert [i["photo"] for i in changed["items"]] == [True, False] and not {i["id"] for i in changed["items"]} & {first["id"], painted["id"], last["id"]}
+        for old in (first, last):
+            error(see(anna, page["id"], f"/photos/{old['id']}"), 404, "not_found")
+        # A photo of someone else's page cannot be taken over by naming it.
+        other = make(ben).json()
+        taken = save(ben, other, items=[{"id": changed["items"][0]["id"], "place": "passu", "keep": True}]).json()
+        assert not taken["items"][0]["photo"] and see(anna, page["id"]).json() == changed
+        # The link: the page and its photos for anyone, nothing that leads to its owner, and gone when taken back.
+        link = client.post(f"/v1/pages/{page['id']}/link", headers=anna).json()["link"]
+        assert link != page["id"] and client.post(f"/v1/pages/{page['id']}/link", headers=anna).json()["link"] == link
+        shown = see(guest, link).json()
+        assert shown == {k: v for k, v in changed.items() if k not in ("id", "link")} | {"owner": False} and page["id"] not in json.dumps(shown)
+        assert see(guest, link, f"/photos/{changed['items'][0]['id']}").headers["content-type"] == "image/webp"
+        error(client.post(f"/v1/pages/{link}", headers=anna, json=new), 404, "not_found")  # Changed by its id only.
+        assert client.delete(f"/v1/pages/{page['id']}/link", headers=anna).json()["link"] is None
+        error(see(guest, link), 404, "not_found")
+        error(see(guest, link, f"/photos/{changed['items'][0]['id']}"), 404, "not_found")
+        assert client.post(f"/v1/pages/{page['id']}/link", headers=anna).json()["link"] != link
+        assert client.get("/v1/pages", headers=anna).json()["pages"] == [{"id": page["id"], "title": "Hunza in six days", "when": "2026-06", "linked": True, "places": ["attabad-lake", "khunjerab-pass"]}]
+        # Nobody fills the disk, also not with many at once.
+        with ThreadPoolExecutor(6) as pool:
+            codes = sorted(r.status_code for r in pool.map(lambda _: make(ben, items=[{"place": "passu"}]), range(14)))
+        assert codes == [200] * 11 + [409] * 3
+        assert app.state.store.save_page("user:pages-cy", None, title="t", called="c", when=None, km=None, items=[{"id": None, "place": "passu", "caption": "", "photo": b"x", "keep": False}], space=0) == "space"
+        counts = client.get("/v1/numbers", headers=ben).json()["passport"]
+        assert (counts["pages"], counts["photos"]) == (13, 1)
+        assert client.delete(f"/v1/pages/{other['id']}", headers=ben).status_code == 204
+        for person in (anna, ben):
+            assert client.delete("/v1/me", headers=person).status_code == 204
+        with psycopg.connect(url) as db:
+            assert db.execute("SELECT (SELECT count(*) FROM trip_pages), (SELECT count(*) FROM trip_photos)").fetchone() == (0, 0)
 
 
 def numbers(url):
@@ -510,7 +569,7 @@ def main():
     with psycopg.connect(BASE, autocommit=True) as db:
         db.execute(f"CREATE SCHEMA {schema}")
         try:
-            for check in (access, conversation, limits, accounts, passport, crews, numbers, concurrency, daily_allowance, trips, heights, same_as_streamlit, packaging):
+            for check in (access, conversation, limits, accounts, passport, crews, pages, numbers, concurrency, daily_allowance, trips, heights, same_as_streamlit, packaging):
                 check(url)
                 print(f"ok  {check.__name__}", flush=True)
         finally:

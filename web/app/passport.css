@@ -79,7 +79,7 @@
 @media (prefers-reduced-motion: reduce) { .badge-spin, .earned { animation: none; } .badge-button > img, .book-stamp { transition: none; } .book-pages { scroll-behavior: auto; } }
 
 /* The crew truck (components/crew-truck.tsx). Places on the truck are in parts of its own 800 x 960 drawing; --i is the window. */
-.truck-switch { display: flex; width: fit-content; margin-inline: auto; padding: 0.25rem; border-radius: 0.95rem; background: var(--color-night); > a { padding: 0.62rem 1.2rem; border-radius: 0.72rem; color: rgb(255 255 255 / 0.82); font-weight: 700; line-height: 1; white-space: nowrap; &:hover { color: white; } &[aria-current] { background: #ffd21f; color: var(--color-ink); } } }
+.truck-switch { display: flex; width: fit-content; margin-inline: auto; padding: 0.25rem; border-radius: 0.95rem; background: var(--color-night); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22); > a { padding: 0.62rem 1.2rem; border-radius: 0.72rem; color: rgb(255 255 255 / 0.82); font-weight: 700; line-height: 1; white-space: nowrap; &:hover { color: white; } &[aria-current] { background: #ffd21f; color: var(--color-ink); } } }
 .crew-scene { position: relative; isolation: isolate; overflow: clip; padding: clamp(1.6rem, 5vw, 2.6rem) 1rem 0; background: #9bd3ee; color: white; text-align: center; &[data-night] { background: #2b2a5a; } }
 .crew-road { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
 .crew-words { text-shadow: 0 2px 18px #0f4f8f, 0 0 3px rgb(15 79 143 / 0.6); [data-night] > & { text-shadow: 0 2px 16px rgb(12 16 50 / 0.85); } }
@@ -105,3 +105,24 @@
 .crew-ring { position: relative; width: min(100%, 8.2rem); aspect-ratio: 1; padding: 0.45rem; border-radius: 50%; background: repeating-conic-gradient(#d81e27 0 7.5deg, #ffd21f 7.5deg 15deg, #0d8a45 15deg 22.5deg, #ffd21f 22.5deg 30deg); box-shadow: 0 0.5rem 1.2rem -0.5rem rgb(60 38 8 / 0.6); > img, > span { width: 100%; height: 100%; border-radius: 50%; border: 3px solid white; object-fit: cover; } > span { display: grid; place-items: center; background: #fdf7e8; color: #7d0c13; font-size: 2.6rem; font-weight: 800; line-height: 1; } &[data-free] { background: none; padding: 0; box-shadow: none; > span { border: 3px dashed #b9a77c; transition: border-color 0.2s, background-color 0.2s; } } }
 button.crew-ring:hover > span { border-color: #7d0c13; background: white; }
 @media (prefers-reduced-motion: reduce) { .crew-window > i, .crew-rock, .crew-rock > .crew-beads { animation: none; } }
+
+/* A trip on one page (components/trip-sheet.tsx). Everything on it is placed in parts of a sheet 1080 wide, as on the picture to share. */
+.memo-desk { padding: clamp(1rem, 4vw, 2.6rem) clamp(0.7rem, 3.5vw, 2.6rem) clamp(1.6rem, 5vw, 3rem); }
+.memo-stand { container-type: inline-size; width: min(100%, 36rem, (100svh - 9rem) * 0.77); min-width: min(100%, 20rem); margin-inline: auto; }
+.memo-sheet { border-radius: 0.5rem; color: var(--color-ink); box-shadow: 0 1.4rem 3rem -0.8rem rgb(0 0 0 / 0.7); --u: calc(100cqw / 1080); }
+.memo-head { padding: calc(56 * var(--u)) calc(60 * var(--u)) calc(26 * var(--u)); }
+.memo-title { color: #7d0c13; font-size: min(calc(92 * var(--u)), calc(960 * var(--u)) / var(--all)); font-weight: 850; font-stretch: 125%; line-height: 1; letter-spacing: -0.035em; white-space: nowrap; }
+.memo-title-urdu { color: #7d0c13; font-size: calc(62 * var(--u)); line-height: 1.7; text-align: right; }
+.memo-by { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: calc(14 * var(--u)); font-size: max(0.95rem, calc(38 * var(--u))); font-weight: 650; line-height: 1.2; > .urdu { color: #7d0c13; font-size: 1.16em; line-height: 1; } }
+.memo-body { position: relative; height: calc(var(--high) * var(--u)); > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } }
+.memo-frame { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); aspect-ratio: 1 / 0.9134; padding: calc(var(--w) * 0.036 * var(--u)) calc(var(--w) * 0.036 * var(--u)) 0; display: flex; flex-direction: column; text-align: left; background: #fffefb; box-shadow: 0 calc(14 * var(--u)) calc(34 * var(--u)) rgb(60 38 8 / 0.42); rotate: var(--tilt); transition: rotate 0.35s var(--ease-out-soft), scale 0.35s var(--ease-out-soft); animation: memo-drop 0.55s var(--ease-out-soft) calc(var(--i) * 0.16s) backwards; &:is(button, a):hover { scale: 1.025; rotate: calc(var(--tilt) * 0.4); z-index: 1; }
+  &[data-free] { background: rgb(255 254 251 / 0.55); box-shadow: none; outline: 2.5px dashed #b9a77c; outline-offset: -2.5px; &:hover { background: #fffefb; } } }
+.memo-photo { display: block; flex: none; overflow: hidden; background: #e9dfc6; > img { width: 100%; height: 100%; object-fit: cover; } > b { display: grid; place-items: center; height: 100%; color: #7d0c13; font-size: calc(150 * var(--u)); font-weight: 700; line-height: 1; } }
+.memo-words { display: block; text-align: start; padding: calc(var(--w) * 0.024 * var(--u)) calc(6 * var(--u)) 0; overflow: visible; color: var(--color-ink); font-family: var(--font-painter), serif; font-size: min(calc(var(--w) * 0.078 * var(--u)), calc(var(--w) * 0.9 * var(--part) * var(--u)) / var(--all)); line-height: 1.15; white-space: nowrap; &.urdu { font-family: var(--font-painter-urdu), serif; font-size: calc(var(--w) * 0.054 * var(--u)); line-height: 1.5; } }
+.memo-tape { position: absolute; top: calc(var(--w) * -0.035 * var(--u)); width: 26%; height: 7.7%; rotate: -3.5deg; }
+.memo-stamp { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); pointer-events: none; mix-blend-mode: multiply; z-index: 2; }
+.memo-press { animation: stamp-down 0.34s calc(0.5s + var(--i) * 0.22s) both; }
+.memo-one { position: absolute; left: calc(64 * var(--u)); bottom: calc(14 * var(--u)); max-width: 54%; > span { display: block; font-size: max(0.95rem, calc(38 * var(--u))); font-weight: 650; line-height: 1.2; } > .figure { margin-bottom: calc(22 * var(--u)); color: #7d0c13; font-size: calc(118 * var(--u)); font-weight: 900; line-height: 0.8; white-space: nowrap; } }
+.memo-fact { padding: calc(34 * var(--u)) 1rem calc(44 * var(--u)); text-align: center; font-size: max(0.9rem, calc(36 * var(--u))); font-weight: 650; line-height: 1.25; }
+@keyframes memo-drop { from { opacity: 0; transform: translateY(-1.2rem) scale(1.12) rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .memo-frame, .memo-press { animation: none; transition: none; } }

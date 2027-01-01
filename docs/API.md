@@ -50,6 +50,9 @@ People only ever see their own conversations and trips; anyone else's ID answers
 | `GET /v1/crews`, `POST /v1/crews` | A member's crew trucks; make one with `{"name", "place", "when", "night", "called", "person"}` |
 | `GET`, `POST`, `DELETE /v1/crews/{id}` | See a truck (anyone with the address), change or delete it (its owner) |
 | `POST /v1/crews/{id}/seat`, `DELETE /v1/crews/{id}/seats/{n}`, `GET /v1/crews/{id}/faces/{n}` | Take or change one's seat, empty one, and a friend's photo |
+| `GET /v1/pages`, `POST /v1/pages` | A member's trip pages; keep a new one with `{"title", "called", "when", "km", "items": [{"place", "caption", "photo"}]}` |
+| `GET`, `POST`, `DELETE /v1/pages/{id}` | See a page (its owner by its id, anyone by its link), change or delete it. An item with its `id` and `"keep": true` holds on to its photo |
+| `POST`, `DELETE /v1/pages/{id}/link`, `GET /v1/pages/{id}/photos/{photo}` | Give friends an address or take it back, and one photo |
 | `POST /v1/claim` | Move a guest's saved items into the signed-in account: `{"guest_id": "..."}` |
 | `DELETE /v1/me` | Delete everything a person saved |
 

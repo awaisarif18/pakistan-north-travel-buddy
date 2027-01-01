@@ -8,6 +8,8 @@ import { forBoard, isLatin } from "./lettering";
 import type { Crew, Seat } from "./crew";
 import { plateOf, SEATS } from "./crew";
 import { placesOf, spotOf, spots } from "./passport";
+import { inkOf } from "./stamps";
+import { byLine, FRAME, type TripPage } from "./trip-page";
 
 const SPREAD = 0.07; // As in lib/north-map.ts.
 const BOX = { x: 574, y: 60, w: 566, h: 510 }; // The hole in the frame of tools/build_safarnama.py build_link().
@@ -85,3 +87,25 @@ const plain = (words: string, x: number, y: number, size: number, max: number, c
   const word = [...words].map((c) => { const g = shapes[c]; if (!g) return ""; const path = `<path transform="translate(${at} 0)" d="${g[1]}"/>`; at += g[0]; return path; }).join("");
   return `<g transform="translate(${middle ? x - (widthOf(words) * s) / 2 : x} ${y}) scale(${k} ${-k})" fill="${colour}">${word}</g>`;
 };
+
+/** A trip page for a chat: its photos fanned out on passport paper, a stamp, and what the trip is called. */
+export async function tripPicture(page: TripPage, photos: (Buffer | null)[]): Promise<Buffer> {
+  const n = page.items.length, W = n === 1 ? 500 : n === 2 ? 404 : 356, e = Math.round(W * FRAME.edge), H = Math.round(W * FRAME.high), inner = [W - e * 2, Math.round(W * FRAME.photo)] as const;
+  const at = n === 1 ? [[890, 292, 3]] : n === 2 ? [[790, 214, -5], [960, 410, 4]] : [[732, 196, -6], [992, 236, 5], [822, 436, -2]];
+  const waves = Array.from({ length: 26 }, (_, i) => { const y = 10 + i * 25; return `<path d="M-20,${y}${Array.from({ length: 7 }, () => "q45,-26 90,0q45,26 90,0").join("")}" stroke="${["#b2222a", "#1c3f8c", "#146842"][i % 3]}"/>`; }).join("");
+  const ground = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><radialGradient id="p" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#fbf3df"/><stop offset=".75" stop-color="#f0e2c2"/><stop offset="1" stop-color="#e2cfa6"/></radialGradient></defs><rect width="1200" height="630" fill="url(#p)"/><g fill="none" stroke-width="2" opacity=".16">${waves}</g></svg>`);
+  const frames = await Promise.all(page.items.map(async (item, i) => {
+    const from = photos[i] ?? (PAINTED[item.place] ? truckFile(`art-${PAINTED[item.place]}.webp`) : join(process.cwd(), "public", "views", `${item.place}.webp`)), [cx, cy, turn] = at[i] as [number, number, number], pad = 40;
+    const flat = await sharp({ create: { width: W + pad * 2, height: H + pad * 2, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite([
+      { input: await sharp(Buffer.from(`<svg width="${W + pad * 2}" height="${H + pad * 2}"><rect x="${pad}" y="${pad + 8}" width="${W}" height="${H}" fill="#3c2608" opacity=".5"/></svg>`)).blur(12).png().toBuffer() },
+      { input: Buffer.from(`<svg width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fffefb"/>${plain(i === n - 1 ? item.caption : "", e + 4, e + inner[1] + W * 0.092, W * 0.078, inner[0] - 8, "#13233f")}</svg>`), left: pad, top: pad },
+      { input: await sharp(from).resize(...inner, { fit: "cover" }).toBuffer(), left: pad + e, top: pad + e },
+    ]).png().toBuffer(), turned = await sharp(flat).rotate(turn, { background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer({ resolveWithObject: true });
+    return { input: turned.data, left: Math.round(cx - turned.info.width / 2), top: Math.max(0, Math.round(cy - turned.info.height / 2)) };
+  }));
+  const spot = spotOf(page.items[0]!.place)!, side = 196, ink = await sharp({ create: { width: side, height: side, channels: 3, background: inkOf(spot, page.when) } }).png().toBuffer();
+  const print = await sharp(ink).composite([{ input: await sharp(join(process.cwd(), "public", "passport", "stamps", `${spot.slug}.webp`)).resize(side, side).ensureAlpha().png().toBuffer(), blend: "dest-in" }]).png().toBuffer();
+  const title = isLatin(page.title) ? page.title : "Safarnama", half = title.split(" "), cut = Math.ceil(half.length / 2), two = title.length > 11 && half.length > 1 ? [half.slice(0, cut).join(" "), half.slice(cut).join(" ")] : [title];
+  const words = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">${two.map((line, i) => lettered(line, 56, (two.length > 1 ? 150 : 190) + i * 104, 100, 460) ?? "").join("")}${plain(byLine(page), 60, (two.length > 1 ? 150 + 104 : 190) + 78, 40, 440, "#13233f")}${plain("north.awaisarif.tech", 60, 598, 32, 420, "#7d0c13")}</svg>`;
+  return sharp(ground).composite([{ input: print, left: 60, top: 354 }, ...frames, { input: Buffer.from(words), left: 0, top: 0 }]).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
+}

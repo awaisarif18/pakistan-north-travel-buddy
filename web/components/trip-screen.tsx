@@ -10,6 +10,7 @@ import { LiveDetails, MapView } from "./live-panel";
 import { Profile } from "./profile";
 import { remove, useSaved } from "./saved";
 import { lookUp } from "@/lib/lookup";
+import { spotOf } from "@/lib/passport";
 import { DeleteButton, Notice, useWide } from "./ui";
 import { pictured, Scene } from "./scene";
 import { View } from "./view";
@@ -124,6 +125,7 @@ export function TripScreen({ trip }: { trip: Trip }) {
           <h2 className={heading}>Take it with you</h2>
           <div className="flex flex-wrap gap-2.5">
             {lookUp(trip.preferences.destination) && <Link href={`/safarnama/crew?${new URLSearchParams({ place: lookUp(trip.preferences.destination)!.slug, ...(trip.start_date && { when: trip.start_date.slice(0, 7) }) })}`} className="quiet-button">Make a crew truck</Link>}
+            {spotOf(lookUp(trip.preferences.destination)?.slug ?? "") && <Link href={`/safarnama/trip?trip=${trip.id}`} className="quiet-button">Make a trip page</Link>}
             {trip.exports.map((kind) => <a key={kind} className="quiet-button" href={`/api/trips/${trip.id}/export/${kind}`} download>{EXPORTS[kind]}</a>)}
             {trip.route_url && <a className="quiet-button" href={trip.route_url} target="_blank" rel="noopener">Route in Google Maps</a>}
             <Link className="quiet-button" href={change(p)}>Change and plan again</Link>

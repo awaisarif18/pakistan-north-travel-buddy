@@ -42,7 +42,7 @@ export function CardMaker({ mine, name, canSignIn, urdu }: { mine: Passport | nu
     setLoaded(true);
     const back = query.has("back");
     if (query.size) history.replaceState(null, "", "/safarnama/card");
-    void takePhoto().then((image) => {
+    void takePhoto("card", back && first.kind === "photo").then((image) => {
       if (image) setPhoto(image);
       else if (back && first.kind === "photo") setAgain(true);
       if (back && (image || first.kind !== "photo")) setFinished(true);

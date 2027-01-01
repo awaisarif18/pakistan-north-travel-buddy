@@ -1,7 +1,7 @@
 // The invitations to join: which moments there are, how long each stays away, and what is kept while someone joins.
 
-/** answer, trip: after reading one. start: back on a starting page. questions, trips: today's free ones are used up. passport: keeping or sharing what they made there. crew: a truck for friends, or a seat in one. */
-export const MOMENTS = ["answer", "trip", "start", "questions", "trips", "passport", "crew"] as const;
+/** answer, trip: after reading one. start: back on a starting page. questions, trips: today's free ones are used up. passport: keeping or sharing what they made there. crew: a truck for friends, or a seat in one. page: a trip page. */
+export const MOMENTS = ["answer", "trip", "start", "questions", "trips", "passport", "crew", "page"] as const;
 export type Moment = (typeof MOMENTS)[number];
 export type Step = "shown" | "clicked";
 export const isMoment = (value: unknown): value is Moment => MOMENTS.includes(value as Moment);
@@ -17,7 +17,7 @@ export const opened = (kind: "card" | "limit") => { try { localStorage.setItem(k
 export const count = (moment: Moment, step: Step) => { fetch("/api/invite", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ moment, step }) }).catch(() => {}); };
 
 /** What happens with a passport: a map is started, a link to it is made, two maps are compared, and a picture is shared or saved. */
-export const EVENTS = ["started", "linked", "compared", ...(["shared", "saved"] as const).flatMap((how) => (["map", "me", "place", "pakka", "stamps", "badges", "badge", "together", "crew"] as const).map((what) => `${how}-${what}` as const))] as const;
+export const EVENTS = ["started", "linked", "compared", ...(["shared", "saved"] as const).flatMap((how) => (["map", "me", "place", "pakka", "stamps", "badges", "badge", "together", "crew", "page"] as const).map((what) => `${how}-${what}` as const))] as const;
 export type PassportEvent = (typeof EVENTS)[number];
 export const countEvent = (event: PassportEvent) => { fetch("/api/invite", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event }) }).catch(() => {}); };
 

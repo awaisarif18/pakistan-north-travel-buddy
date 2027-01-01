@@ -13,6 +13,7 @@ import { OwnerPage } from "./owner-page";
 import { Crest, Head, Paper } from "./passport-parts";
 import { ShareSheet } from "./share-sheet";
 import { Stamp } from "./stamp";
+import { BookSwitch } from "./truck-switch";
 import { Arrow } from "./ui";
 
 /** Where the i-th stamp of a page lands: three across and four down, never quite in line. */
@@ -97,7 +98,8 @@ export function StampsBook({ mine, name, canSignIn }: { mine: Passport | null; n
 
   const page = Math.max(0, Math.min(leaves - 1, at - 2)), shown = places.slice(page * PER_PAGE, (page + 1) * PER_PAGE), forCard = shown.length >= 6 || places.length <= PER_PAGE ? shown : places.slice(-PER_PAGE); // A page that has only just begun would make a thin card.
   return (
-    <div className="desk pb-14 pt-8 sm:pt-11">
+    <div className="desk pb-14 pt-5 sm:pt-7">
+      <div className="mb-7"><BookSwitch /></div>
       <div className="mx-auto max-w-[66rem] px-5 sm:px-8">
         <Head level="h1" urdu="مہریں">Stamps</Head>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">

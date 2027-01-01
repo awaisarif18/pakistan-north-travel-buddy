@@ -127,7 +127,7 @@ class Store:
         for r in self._all("SELECT moment, step, sum(times)::int AS n FROM invites WHERE day > (now() AT TIME ZONE 'Asia/Karachi')::date - %s GROUP BY moment, step", (days,)):
             invites.setdefault(r["moment"], {})[r["step"]] = r["n"]
         events = {r["event"]: r["n"] for r in self._all("SELECT event, sum(times)::int AS n FROM passport_counts GROUP BY event")}
-        passports = self._one("SELECT (SELECT count(DISTINCT subject) FROM visits) AS people, (SELECT count(*) FROM visits) AS places, (SELECT count(DISTINCT subject) FROM wishes) AS wishing, (SELECT count(*) FROM passports WHERE link IS NOT NULL) AS links, (SELECT count(*) FROM crews) AS crews, (SELECT count(*) FROM crew_members) AS seats")
+        passports = self._one("SELECT (SELECT count(DISTINCT subject) FROM visits) AS people, (SELECT count(*) FROM visits) AS places, (SELECT count(DISTINCT subject) FROM wishes) AS wishing, (SELECT count(*) FROM passports WHERE link IS NOT NULL) AS links, (SELECT count(*) FROM crews) AS crews, (SELECT count(*) FROM crew_members) AS seats, (SELECT count(*) FROM trip_pages) AS pages, (SELECT count(*) FROM trip_photos WHERE photo IS NOT NULL) AS photos, (SELECT coalesce(sum(length(photo)), 0) / 1000000 FROM trip_photos)::int AS megabytes")
         accounts = self._all('SELECT count(*) AS n FROM auth_users WHERE "emailVerified"')[0]["n"]
         return {"totals": self.totals(), "accounts": accounts, "signups": {"google": methods.get("google", 0), "email": methods.get("email", 0)},
                 "invites": invites, "passport": {**passports, "events": events}, "ratings": {"up": ratings.get("up", 0), "down": ratings.get("down", 0)},
@@ -333,6 +333,57 @@ class Store:
         row = self._one("SELECT face FROM crew_members WHERE crew = %s AND seat = %s AND face IS NOT NULL", (crew_id, seat))
         return row and bytes(row["face"])
 
+    # ---------- trip pages ----------
+    def page(self, subject, address):
+        """A trip page by its own id for its owner, or by its link for anyone. Whoever comes by the link sees what friends see."""
+        row = self._one("SELECT id, subject, title, called, seen_on, km, link FROM trip_pages WHERE (id = %s AND subject = %s) OR link = %s", (address, subject, address))
+        if not row:
+            return None
+        owner = row["subject"] == subject
+        return {"title": row["title"], "called": row["called"], "when": row["seen_on"], "km": row["km"], "owner": owner, **({"id": row["id"], "link": row["link"]} if owner else {}),
+                "items": self._all("SELECT id, place, caption, photo IS NOT NULL AS photo FROM trip_photos WHERE page = %s ORDER BY position", (row["id"],))}
+
+    def pages(self, subject):
+        return self._all("SELECT p.id, p.title, p.seen_on AS when, p.link IS NOT NULL AS linked, array_agg(t.place ORDER BY t.position) AS places FROM trip_pages p "
+                         "JOIN trip_photos t ON t.page = p.id WHERE p.subject = %s GROUP BY p.id ORDER BY p.created_at DESC", (subject,))
+
+    def save_page(self, subject, page_id, *, title, called, when, km, items, most=12, space=1_500_000_000):
+        """Writes a whole page, a new one when `page_id` is None. Each item is {id, place, caption, photo, keep}: `keep` holds on to the photo it
+        already has. Gives its id, or "gone", "full" (too many pages) or "space" when it cannot be."""
+        with self.pool.connection() as db:
+            db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 4))", (subject,))  # Two open tabs take turns.
+            if any(item["photo"] for item in items) and db.execute("SELECT pg_total_relation_size('trip_photos') AS n").fetchone()["n"] > space:
+                return "space"  # The disk is shared with everything else here.
+            if page_id is None:
+                if db.execute("SELECT count(*) AS n FROM trip_pages WHERE subject = %s", (subject,)).fetchone()["n"] >= most:
+                    return "full"
+                page_id = secrets.token_urlsafe(9)
+                db.execute("INSERT INTO trip_pages (id, subject, title, called, seen_on, km) VALUES (%s, %s, %s, %s, %s, %s)", (page_id, subject, _json(title), _json(called), when, km))
+            elif not db.execute("UPDATE trip_pages SET title = %s, called = %s, seen_on = %s, km = %s WHERE id = %s AND subject = %s RETURNING id", (_json(title), _json(called), when, km, page_id, subject)).fetchone():
+                return "gone"
+            kept = []
+            for position, item in enumerate(items):
+                known = item["id"] not in kept and db.execute("SELECT photo IS NOT NULL AS photo FROM trip_photos WHERE id = %s AND page = %s", (item["id"], page_id)).fetchone()
+                if known and not item["photo"] and known["photo"] == item["keep"]:
+                    db.execute("UPDATE trip_photos SET position = %s, place = %s, caption = %s WHERE id = %s", (position, item["place"], _json(item["caption"]), item["id"]))
+                    kept.append(item["id"])
+                else:  # A new photo, or none any more: a new row with a new address.
+                    kept.append(secrets.token_urlsafe(9))
+                    db.execute("INSERT INTO trip_photos (id, page, position, place, caption, photo) VALUES (%s, %s, %s, %s, %s, %s)", (kept[-1], page_id, position, item["place"], _json(item["caption"]), item["photo"]))
+            db.execute("DELETE FROM trip_photos WHERE page = %s AND NOT id = ANY(%s)", (page_id, kept))
+        return page_id
+
+    def link_page(self, subject, page_id, on):
+        """Gives a page an address for friends, or takes it back. A new one is never the old one."""
+        return self._one("UPDATE trip_pages SET link = CASE WHEN %s THEN coalesce(link, %s) END WHERE id = %s AND subject = %s RETURNING id", (on, secrets.token_urlsafe(9), page_id, subject)) is not None
+
+    def delete_page(self, subject, page_id):
+        return self._one("DELETE FROM trip_pages WHERE id = %s AND subject = %s RETURNING id", (page_id, subject)) is not None
+
+    def page_photo(self, subject, address, photo_id):
+        row = self._one("SELECT t.photo FROM trip_photos t JOIN trip_pages p ON p.id = t.page WHERE ((p.id = %s AND p.subject = %s) OR p.link = %s) AND t.id = %s AND t.photo IS NOT NULL", (address, subject, address, photo_id))
+        return row and bytes(row["photo"])
+
     # ---------- feedback and account data ----------
     def rate(self, turn_id, rating, reason, flags):
         with self.pool.connection() as db:
@@ -353,7 +404,7 @@ class Store:
         """Delete everything a person saved; their request rows stay for the totals, without whose they were."""
         with self.pool.connection() as db:
             db.execute("DELETE FROM conversations WHERE subject = %s", (subject,))
-            for table in ("trips", "visits", "wishes", "passports", "badge_claims", "crew_members"):
+            for table in ("trips", "visits", "wishes", "passports", "badge_claims", "crew_members", "trip_pages"):
                 db.execute(f"DELETE FROM {table} WHERE subject = %s", (subject,))
             self._pass_on(db, [row["id"] for row in db.execute("SELECT id FROM crews WHERE subject = %s", (subject,)).fetchall()])
             db.execute("UPDATE requests SET subject = 'deleted', address_hash = NULL WHERE subject = %s", (subject,))

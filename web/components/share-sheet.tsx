@@ -5,8 +5,8 @@ import { ADDRESS, fileOf, SIZES, type Size } from "@/lib/cards/kit";
 import { count, countEvent, signUpLink, type Moment } from "@/lib/invite";
 import { SignIn } from "./sign-in";
 
-type What = "map" | "me" | "place" | "pakka" | "stamps" | "badges" | "badge" | "together" | "crew";
-const TITLE: Record<What, string> = { map: "Your map", me: "Your truck card", place: "Your truck card", pakka: "Your list", stamps: "Your stamps", badges: "Your badges", badge: "Your badge", together: "Painted together", crew: "Our truck" };
+type What = "map" | "me" | "place" | "pakka" | "stamps" | "badges" | "badge" | "together" | "crew" | "page";
+const TITLE: Record<What, string> = { map: "Your map", me: "Your truck card", place: "Your truck card", pakka: "Your list", stamps: "Your stamps", badges: "Your badges", badge: "Your badge", together: "Painted together", crew: "Our truck", page: "Your trip page" };
 
 /** Two shapes to choose from, for a story or a post. */
 export function SizePick({ size, pick }: { size: Size; pick: (size: Size) => void }) {

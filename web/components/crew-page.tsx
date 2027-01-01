@@ -10,6 +10,7 @@ import { CrewTruck, Face } from "./crew-truck";
 import { Head, Paper } from "./passport-parts";
 import { dropSeat, keptFace, keptSeat, SeatBox, sitDown } from "./seat-box";
 import { ShareSheet } from "./share-sheet";
+import { Sure } from "./sure";
 import { TripFields, whenOf, type TripOf } from "./trip-fields";
 import { Notice } from "./ui";
 
@@ -25,13 +26,6 @@ function Edit({ crew, done, close }: { crew: Crew; done: (crew: Crew) => void; c
       <form className="space-y-5 p-5 sm:p-6" onSubmit={(e) => { e.preventDefault(); void save(); }}><h2 id="edit-title" className="display text-[1.6rem]">Change the trip</h2><TripFields trip={trip} set={(next) => setTrip((was) => ({ ...was, ...next }))} />{failed && <Notice tone="error">That didn’t work. Please try again.</Notice>}<button type="submit" className="solid-button w-full text-lg" disabled={busy || !trip.name.trim()}>Save</button><button type="button" className="rounded-lg py-1 font-semibold text-muted hover:text-ink" onClick={() => box.current?.close()}>Close</button></form>
     </dialog>
   );
-}
-
-/** Asks once more before something goes. */
-function Sure({ children, sure, act, className = "" }: { children: React.ReactNode; sure: string; act: () => void; className?: string }) {
-  const [asked, setAsked] = useState(false);
-  useEffect(() => { if (!asked) return; const timer = setTimeout(() => setAsked(false), 4500); return () => clearTimeout(timer); }, [asked]);
-  return <button type="button" className={`rounded-lg py-1.5 font-semibold underline-offset-4 hover:underline ${asked ? "text-ember" : "text-[#5b5548]"} ${className}`} onClick={() => (asked ? act() : setAsked(true))}>{asked ? sure : children}</button>;
 }
 
 /** A crew's truck and its six seats, as everyone with the link sees them. */

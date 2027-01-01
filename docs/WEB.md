@@ -53,6 +53,7 @@ The API creates the account tables when it starts, so start it before the site.
 | `/p/<id>` | A passport someone has shared, and both maps painted together for a friend who has one. Never in search engines |
 | `/safarnama/card` | A truck card with their photo, a painted traveler or the place |
 | `/safarnama/crew`, `/safarnama/crew/<id>` | A truck for up to six friends: name the trip, send the link, and each takes a window. Never in search engines |
+| `/safarnama/trip`, `/safarnama/trip/<id>` | A trip on one page: up to three photos with their places’ stamps. Its owner changes it at its id; friends see it at its link. Never in search engines |
 | `/safarnama/2027` | Five places for the year; from February it is called "My 2027 list" |
 | `/numbers` | Sign-ups, questions, trips and people per day, and how well each invitation to join works, for the addresses in `OWNER_EMAILS` only; 404 to anyone else |
 | `/account` | Name, email, what is left this hour, sign out, delete |
@@ -149,6 +150,13 @@ keeps its drawn view.
   nothing hidden in it is kept. Whoever looks after the truck can empty any window; when they leave or delete their account it passes to
   the friend who sat down first. An open page looks for new friends every 20 seconds. A group photo is only drawn on the card, in the
   browser. What a guest chose waits in their browser while they join, and signing in waits until a photo is stored (`lib/hold.ts`).
+- **Trip pages** (`components/trip-maker.tsx`, `lib/trip-page.ts`, `api/pages` routes). `layOut()` says where photos and stamps lie, for
+  the page on screen (`components/trip-sheet.tsx`) and the picture to share (`lib/cards/trip-card.ts`) alike. A frame without a photo
+  shows our painting. A page has an id for its owner and, while they want one, a different address for friends. Photos come in by one
+  door, `savePage()` in `lib/page-server.ts`, which redraws them at 1000 x 800; a new photo is a new row, so an address never changes
+  its picture. A kept page saves its own changes, and sends a photo only once. Limits: 12 pages a person, 180 KB a photo, and no new
+  photos once the table reaches 1.5 GB (they are also in 15 nightly backups).
+- **Photos that wait** while someone joins (`lib/photo-keep.ts`) are removed only after they have been opened or kept, never before.
 - **Type** (`components/passport-parts.tsx`): wide, heavy figures for what counts; narrow capitals for what a thing is, in English and
   Urdu; code lines (Azeret Mono) that only repeat the page; painted letters only for celebration.
 - **Counts.** `passport_counts` holds how often a map was started and each picture shared or saved, without who.

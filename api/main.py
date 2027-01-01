@@ -230,6 +230,26 @@ class Sit(Body):
     keep_face: bool = False
 
 
+PageId = CrewId
+RowId = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{12}$")]
+
+
+class PageItem(Body):
+    id: RowId | None = None  # A photo that is already on the page.
+    place: Place
+    caption: Annotated[str, Field(max_length=28)] = ""  # As long as the white edge under a photo can take.
+    photo: Annotated[str, Field(max_length=240_000)] | None = None  # WebP in base64, made clean by the website (web/lib/face.ts).
+    keep: bool = False  # Holds on to the photo that `id` has.
+
+
+class TripPage(Body):
+    title: Annotated[str, Field(min_length=1, max_length=34)]
+    called: Called
+    when: Annotated[str, Field(pattern=r"^\d{4}(-(0[1-9]|1[0-2]))?$")] | None = None
+    km: Annotated[int, Field(ge=1, le=9999)] | None = None
+    items: Annotated[list[PageItem], Field(min_length=1, max_length=3)]
+
+
 class Claim(Body):
     guest_id: UUID
 
@@ -358,6 +378,17 @@ def public_passport(request: Request, subject: Subject, link: Annotated[str, Pat
     return found(request.app.state.store.public_passport(link), "passport")
 
 
+def read_webp(text, most):
+    """A picture as the website sends it, or None for none."""
+    try:
+        picture = b64decode(text, validate=True) if text else None
+    except binascii.Error:
+        raise ApiError(422, "invalid", "That picture could not be read.") from None
+    if picture and not (picture[:4] == b"RIFF" and picture[8:12] == b"WEBP" and len(picture) <= most):
+        raise ApiError(422, "invalid", "That picture could not be read.")
+    return picture
+
+
 def tidy_name(text, otherwise):
     return " ".join(text.split()) or otherwise
 
@@ -395,13 +426,7 @@ def delete_crew(request: Request, subject: Subject, crew_id: CrewId):
 @app.post("/v1/crews/{crew_id}/seat")
 def sit(request: Request, subject: Subject, crew_id: CrewId, body: Sit):
     """Only the website's own route calls this, after it has made the photo small and taken everything but the picture out of it."""
-    try:
-        face = b64decode(body.face, validate=True) if body.face else None
-    except binascii.Error:
-        raise ApiError(422, "invalid", "That picture could not be read.") from None
-    if face and not (face[:4] == b"RIFF" and face[8:12] == b"WEBP" and len(face) <= 60_000):
-        raise ApiError(422, "invalid", "That picture could not be read.")
-    store = request.app.state.store
+    face, store = read_webp(body.face, 60_000), request.app.state.store
     problem = store.sit(member(subject), crew_id, seat=body.seat, called=tidy_name(body.called, "A traveler"), person=body.person, face=face, keep_face=body.keep_face)
     if problem:
         raise {"gone": ApiError(404, "not_found", "This truck was not found."), "full": ApiError(409, "full", "All six seats are taken."),
@@ -417,6 +442,58 @@ def leave(request: Request, subject: Subject, crew_id: CrewId, seat: Seat):
 @app.get("/v1/crews/{crew_id}/faces/{seat}")
 def face(request: Request, subject: Subject, crew_id: CrewId, seat: Seat):
     return Response(found(request.app.state.store.face(crew_id, seat), "photo"), media_type="image/webp")
+
+
+@app.get("/v1/pages")
+def pages(request: Request, subject: Subject):
+    return {"pages": request.app.state.store.pages(member(subject))}
+
+
+def save_page(request, subject, page_id, body):
+    """Only the website's own route calls this, after it has redrawn each photo so that nothing but the picture is left in it."""
+    items, store = [{"id": i.id, "place": i.place, "caption": " ".join(i.caption.split()), "photo": read_webp(i.photo, 180_000), "keep": i.keep} for i in body.items], request.app.state.store
+    saved = store.save_page(member(subject), page_id, title=tidy_name(body.title, "My trip"), called=tidy_name(body.called, "A traveler"), when=body.when, km=body.km, items=items)
+    if saved in ("gone", "full", "space"):
+        raise {"gone": ApiError(404, "not_found", "This page was not found."), "full": ApiError(409, "full", "You have 12 trip pages already. Delete one you no longer need."),
+               "space": ApiError(409, "space", "We have no room for more photos right now. Save the picture to your phone instead.")}[saved]
+    return store.page(subject, saved)
+
+
+@app.post("/v1/pages")
+def make_page(request: Request, subject: Subject, body: TripPage):
+    return save_page(request, subject, None, body)
+
+
+@app.get("/v1/pages/{page_id}")
+def page(request: Request, subject: Subject, page_id: PageId):
+    return found(request.app.state.store.page(subject, page_id), "page")
+
+
+@app.post("/v1/pages/{page_id}")
+def change_page(request: Request, subject: Subject, page_id: PageId, body: TripPage):
+    return save_page(request, subject, page_id, body)
+
+
+@app.delete("/v1/pages/{page_id}", status_code=204)
+def delete_page(request: Request, subject: Subject, page_id: PageId):
+    found(request.app.state.store.delete_page(member(subject), page_id), "page")
+
+
+@app.post("/v1/pages/{page_id}/link")
+def link_page(request: Request, subject: Subject, page_id: PageId):
+    found(request.app.state.store.link_page(member(subject), page_id, True), "page")
+    return request.app.state.store.page(subject, page_id)
+
+
+@app.delete("/v1/pages/{page_id}/link")
+def unlink_page(request: Request, subject: Subject, page_id: PageId):
+    found(request.app.state.store.link_page(member(subject), page_id, False), "page")
+    return request.app.state.store.page(subject, page_id)
+
+
+@app.get("/v1/pages/{page_id}/photos/{photo_id}")
+def page_photo(request: Request, subject: Subject, page_id: PageId, photo_id: PageId):
+    return Response(found(request.app.state.store.page_photo(subject, page_id, photo_id), "photo"), media_type="image/webp")
 
 
 @app.post("/v1/claim")

@@ -15,6 +15,7 @@ import { highest, kmBetween, merge, progress, rankOf, soClose, spotOf, spots, ti
 import { badgesOf, nearly, needs } from "./badges.ts";
 import { codeLines, dateOf, footOf, inkOf, INKS, seasonOf } from "./stamps.ts";
 import { friends, invitation, isCrewId, plateOf, tripOf, underOf } from "./crew.ts";
+import { byLine, factOf, FRAME, inviteTo, isPageId, layOut, titleFor, TITLE_ROOM, trail } from "./trip-page.ts";
 import { Problem, run, takeEvents } from "./stream.ts";
 
 const id = "7f7dc4a4-2f6f-4b57-9f0b-0a1b2c3d4e5f";
@@ -248,4 +249,21 @@ test("a crew truck says only what is true", () => {
   assert.equal(invitation(crew), "Chalo: 5 seats left on our truck. Take yours!");
   assert.equal(invitation({ ...crew, seats: [1, 2, 3, 4, 5].map(seat) }), "Chalo: 1 seat left on our truck. Take yours!");
   assert.ok(isCrewId("abcDEF123_-x") && !isCrewId("abc") && !isCrewId("../../secrets"));
+});
+
+test("a trip page says only what is known, and everything lies on the sheet", () => {
+  const items = ["attabad-lake", "khunjerab-pass", "rakaposhi"].map((place) => ({ id: "x", place, caption: "", photo: false }));
+  assert.deepEqual([titleFor("Hunza", 6), titleFor("Hunza", 14), titleFor("Concordia and K2 Base Camp", 10)], ["Hunza in six days", "Hunza in 14 days", "Concordia and K2 Base Camp"]);
+  assert.ok(titleFor("A very long name for a place in the north", 6).length <= TITLE_ROOM);
+  assert.deepEqual([byLine({ called: " Awais ", when: "2026-06" }), byLine({ called: "", when: "2026" }), byLine({ called: "Awais", when: null })], ["Awais, June 2026", "2026", "Awais"]);
+  assert.equal(factOf({ km: null, items }), "Up to 4,706 m at Khunjerab"); // Rakaposhi is only seen.
+  assert.equal(factOf({ km: 1240, items }), "1,240 km by road, up to 4,706 m at Khunjerab");
+  assert.deepEqual([factOf({ km: null, items: items.slice(0, 1) }), factOf({ km: 620, items: items.slice(0, 1) })], ["", "620 km by road"]);
+  assert.equal(inviteTo({ title: "Hunza", items }), "Hunza: Attabad Lake, Khunjerab, Rakaposhi");
+  for (const high of [1100, 1020]) for (const n of [1, 2, 3]) {
+    const lays = layOut(n, high);
+    assert.equal(lays.length, n); assert.ok(!trail(n, high).includes("NaN"));
+    for (const l of lays) assert.ok(l.x >= 0 && l.x + l.w <= 1080 && l.y >= 0 && l.y + l.w * FRAME.high <= high + 1 && l.sx - l.ss / 2 >= 0 && l.sx + l.ss / 2 <= 1080 && l.sy + l.ss / 2 <= high + 20, `${n} at ${high}: ${JSON.stringify(l)}`);
+  }
+  assert.ok(isPageId("abcDEF123_-x") && !isPageId("../../secrets"));
 });

@@ -23,7 +23,7 @@ let socket, last = 0;
 const answers = new Map(), pages = new Map();
 const send = (method, params = {}, sessionId) => new Promise((done, fail) => { answers.set(++last, (m) => (m.error ? fail(new Error(`${method}: ${m.error.message}`)) : done(m.result))); socket.send(JSON.stringify({ id: last, method, params, sessionId })); });
 class Visitor {
-  sent = []; errors = [];
+  sent = []; errors = []; warnings = [];
   static async arrive({ width = 390, height = 844, google, calm = false } = {}) {
     const it = new Visitor(), phone = width < 700;
     Object.assign(it, { google, width, height });
@@ -51,7 +51,7 @@ class Visitor {
     for (const end = Date.now() + ms; ;) {
       const value = await this.run(expression).catch(() => null);
       if (value) return value;
-      if (Date.now() > end) throw new Error(`Waited for ${expression}; now ${await this.run("location.href + ' | ' + document.body.innerText.slice(0, 300)")} ${this.errors.join("; ")}`);
+      if (Date.now() > end) throw new Error(`Waited for ${expression}; now ${await this.run("(localStorage.getItem('dbg') ?? '') + location.href + ' | ' + [...document.querySelectorAll('dialog, [role=status], [role=alert]')].map((e) => e.innerText).join(' | ') + ' | ' + document.body.innerText.slice(0, 200)")} ${[...this.errors, ...this.warnings].join("; ")}`);
       await sleep(80);
     }
   }
@@ -69,9 +69,11 @@ class Visitor {
   }
   cookies() { return this.do("Network.getCookies", { urls: [SITE] }).then((r) => r.cookies.map((c) => c.name)); }
 }
-const fits = `document.documentElement.scrollWidth <= innerWidth && ![...document.querySelectorAll("main *, nav *, header *")].some((e) => { const b = e.getBoundingClientRect(); return b.width && b.right > innerWidth + 1 && e.checkVisibility() && !e.closest(".name-board, .north-map, .view, .book-pages, .print-rosette, .crew-scene, dialog"); })`;
+const fits = `document.documentElement.scrollWidth <= innerWidth && ![...document.querySelectorAll("main *, nav *, header *")].some((e) => { const b = e.getBoundingClientRect(); return b.width && b.right > innerWidth + 1 && e.checkVisibility() && !e.closest(".name-board, .north-map, .view, .book-pages, .print-rosette, .crew-scene, .memo-sheet, dialog"); })`;
 /** How colourful the map is at a place: paint is, pencil on paper is not. */
 const colour = (slug) => `(async () => { const c = document.querySelector(".north-map canvas"), [x, y] = ${JSON.stringify({ hunza: [0.5757, 0.2525], chitral: [0.1043, 0.3892] })}[${JSON.stringify(slug)}], d = c.getContext("2d").getImageData(c.width * x - 12, c.height * y + 8, 24, 24).data; let sum = 0; for (let i = 0; i < d.length; i += 4) sum += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]); return sum / (d.length / 4); })()`;
+/** A phone whose storage takes three seconds to open: longer than reaching for the button. */
+const slowStorage = `{ const real = IDBFactory.prototype.open; IDBFactory.prototype.open = function (...a) { const late = {}; setTimeout(() => { const it = real.apply(this, a); it.onupgradeneeded = () => { late.result = it.result; late.onupgradeneeded?.(); }; it.onsuccess = () => { late.result = it.result; late.onsuccess?.(); }; it.onerror = () => late.onerror?.(); }, 3000); return late; }; }`;
 const FIVE = ["Hunza", "Naran", "Skardu", "Attabad Lake", "Deosai"], SLUGS = ["attabad-lake", "deosai", "hunza-valley", "naran", "skardu"];
 
 const checks = {
@@ -138,7 +140,7 @@ const checks = {
     await v.do("Input.dispatchMouseEvent", { type: "mouseReleased", x: box[0], y: box[1] + 35, button: "left", clickCount: 1 });
     await sleep(300); assert.notEqual(await middle(), before, "the photo moved");
     await v.picture("phone-card-photo");
-    await v.run(`{ const real = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function (done, type, quality) { setTimeout(() => real.call(this, done, type, quality), quality === 0.92 ? 3000 : 0); }; }`); // A slow phone: keeping the photo takes longer than reaching for the button.
+    await v.run(slowStorage); // A slow phone: keeping the photo takes longer than reaching for the button.
     await v.click("My card is ready"); assert.deepEqual(await v.card("me-photo"), [1080, 1920]);
     await v.click("Continue with Google", ".share-box");
     await v.until(`location.pathname === "/safarnama/card" && document.querySelector(".share-box")?.innerText.includes("Save picture")`, 25_000);
@@ -182,8 +184,7 @@ const checks = {
     await v.go("/places/hunza-valley"); await v.click("I’ve been here"); await v.until(`document.body.innerText.includes("Painted on")`); await sleep(400);
     await v.run(`document.querySelector(".stamp").scrollIntoView({ block: "center" })`); await sleep(300); await v.picture("place-page");
     await v.go("/"); await v.until(`!!document.querySelector("#paint")`);
-    await v.run(`document.querySelector("#paint").scrollIntoView({ block: "center", behavior: "instant" })`); await sleep(1800);
-    assert.match(await v.run(`document.querySelector("#paint").closest("section").innerText`), /Your map has 1 place on it/);
+    await v.run(`document.querySelector("#paint").scrollIntoView({ block: "center", behavior: "instant" })`); await v.until(`document.querySelector("#paint").closest("section").innerText.includes("Your map has 1 place on it")`);
     for (const [w, h, shown] of [[1280, 860, 4], [390, 844, 2]]) { // The truck wears the newest stamps.
       await v.run(`localStorage.setItem("north-passport", JSON.stringify({ visits: { murree: null, passu: null, deosai: null, "attabad-lake": null, "hunza-valley": null }, wishes: {}, person: null }))`);
       await v.size(w, h); await v.go("/"); await v.until(`document.querySelectorAll(".truck-stickers .stamp").length === 4`); await sleep(1200);
@@ -197,11 +198,11 @@ const checks = {
   async "everything fits, at every width, and without motion"() {
     await Promise.all([320, 360, 390, 768, 1024, 1440].map(async (width) => {
       const v = await Visitor.arrive({ width, height: 800, calm: width === 360 });
-      for (const path of ["/safarnama", "/safarnama/stamps", "/safarnama/badges", "/safarnama/crew", "/safarnama/card", "/safarnama/2027", "/places/passu"]) {
+      for (const path of ["/safarnama", "/safarnama/stamps", "/safarnama/badges", "/safarnama/crew", "/safarnama/trip", "/safarnama/trip?place=deosai", "/safarnama/card", "/safarnama/2027", "/places/passu"]) {
         await v.go(path); await v.until(`!!document.querySelector("h1")`); await sleep(900);
         if (path === "/safarnama") { await v.click("Hunza", ".passport-tile, x"); await v.click("Hunza and Nagar", "section"); await sleep(1000); await v.run("scrollTo(0, 0)"); await sleep(400); }
-        assert.ok(await v.run(fits), `${path} at ${width}: ${await v.run(`[...document.querySelectorAll("main *, nav *, header *")].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest(".name-board, .north-map, .view, .book-pages, .print-rosette, .crew-scene, dialog")).slice(0, 3).map((e) => e.outerHTML.slice(0, 120)).join(" || ")`)}`);
-        if (width === 320 || width === 768) await v.picture(`w${width}${path.replaceAll("/", "-")}`);
+        assert.ok(await v.run(fits), `${path} at ${width}: ${await v.run(`[...document.querySelectorAll("main *, nav *, header *")].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest(".name-board, .north-map, .view, .book-pages, .print-rosette, .crew-scene, .memo-sheet, dialog")).slice(0, 3).map((e) => e.outerHTML.slice(0, 120)).join(" || ")`)}`);
+        if (width === 320 || width === 768) await v.picture(`w${width}${path.replace(/[/?=]/g, "-")}`);
       }
       assert.deepEqual(v.errors, []);
     }));
@@ -323,6 +324,68 @@ const checks = {
     await v.click("Delete the truck"); await v.click("Sure? It goes for everyone"); await v.until(`location.pathname === "/safarnama/crew"`);
     for (const gone of [path, `${path}/card.jpg`, `/api/crews/${truck}`, "/safarnama/crew/nothing-here"]) assert.equal((await fetch(SITE + gone)).status, 404, gone);
   },
+  async "a trip page: photos chosen as a guest, kept by joining, shown to friends, and gone again"() {
+    const omar = someone("Omar Khan"), v = await Visitor.arrive({ google: omar }), photos = ["attabad-lake", "passu", "khunjerab-pass"].map((n) => `public/photos/${n}.webp`).filter((f) => existsSync(f)).map((f) => resolve(f));
+    const files = async (selector, list) => { const { root } = await v.do("DOM.getDocument"), { nodeId } = await v.do("DOM.querySelector", { nodeId: root.nodeId, selector }); await v.do("DOM.setFileInputFiles", { nodeId, files: list }); };
+    const fill = async (selector, text) => { await v.run(`(() => { const i = document.querySelector('${selector}'); i.focus(); i.select(); })()`); await v.do("Input.insertText", { text }); };
+    const select = (selector, value) => v.until(`(() => { const s = document.querySelector('${selector}'); if (!s || s.disabled) return false; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(s, "${value}"); s.dispatchEvent(new Event("change", { bubbles: true })); return true; })()`);
+    await v.go("/safarnama/trip"); await v.until(`document.querySelectorAll(".memo-frame[data-free]").length === 3 && Object.keys(document.querySelector(".memo-frame")).some((k) => k.startsWith("__reactProps"))`); await sleep(1300); await v.picture("trip-empty", true);
+    await files('input[aria-label="Your photos"]', [withPlace, ...photos.slice(1), photos[0]]); // One more than there is room for.
+    await v.until(`document.querySelector("dialog")?.innerText.includes("Photo 1 of 3")`); await sleep(500); await v.picture("trip-photo");
+    for (const [i, [place, words]] of [["attabad-lake", "Attabad, day 3"], ["passu", "The Cones at last"], ["khunjerab-pass", "4,706 m. Cold!"]].entries()) {
+      await v.until(`document.querySelector("dialog")?.innerText.includes("Photo ${i + 1} of 3")`); await select("dialog select", place); await fill("dialog input.field", words); await v.click("Done", "dialog"); await sleep(250);
+    }
+    await v.until(`!document.querySelector("dialog")`); await fill('input[placeholder="Hunza in six days"]', "Hunza in six days"); await fill('input[placeholder^="Your name"]', "Omar"); await select('select[aria-label="Year"]', "2026"); await select('select[aria-label="Month"]', "06");
+    await v.until(`document.querySelector(".memo-sheet").innerText.includes("Omar, June 2026")`);
+    assert.match(await v.run(`document.querySelector(".memo-fact").textContent`), /^Up to 4,706 m at Khunjerab/);
+    await sleep(1300); await v.run("scrollTo(0, 0)"); await sleep(300); await v.picture("trip-guest", true); assert.ok(await v.run(fits)); assert.deepEqual(await v.cookies(), []);
+    // Only the picture: nothing leaves the phone, also through joining on a slow one.
+    await v.click("Only make the picture"); assert.deepEqual(await v.card("trip-guest"), [1080, 1920]); await v.click("Close", ".share-box"); assert.ok(!v.sent.some((url) => url.includes("/api/pages")));
+    await v.run(slowStorage);
+    await v.click("Keep this page"); await v.until(`document.querySelector("dialog")?.innerText.includes("Your page is ready")`); await sleep(400); await v.picture("trip-join");
+    await v.click("Continue with Google", "dialog");
+    await v.until(`/^\\/safarnama\\/trip\\/[\\w-]{12}$/.test(location.pathname) && document.body.innerText.includes("Share the picture")`, 30_000);
+    const subject = (await db.query("SELECT 'user:' || id s FROM auth_users WHERE email = $1", [omar.email])).rows[0].s, rows = async () => (await db.query("SELECT t.id, t.place, t.caption, t.photo FROM trip_photos t JOIN trip_pages p ON p.id = t.page WHERE p.subject = $1 ORDER BY t.position", [subject])).rows;
+    const first = await rows(), [{ id }] = (await db.query("SELECT id FROM trip_pages WHERE subject = $1", [subject])).rows;
+    assert.deepEqual(first.map((r) => [r.place, r.caption, r.photo?.subarray(8, 12).toString()]), [["attabad-lake", "Attabad, day 3", "WEBP"], ["passu", "The Cones at last", "WEBP"], ["khunjerab-pass", "4,706 m. Cold!", "WEBP"]]);
+    for (const r of first) for (const secret of ["Exif", "GPS", "SECRET-PLACE"]) assert.ok(!r.photo.includes(secret) && r.photo.length <= 180_000, `a kept photo has ${secret} or is too large`);
+    await v.until(`[...document.querySelectorAll(".memo-photo img")].every((i) => i.complete && i.naturalWidth === 1000)`); await sleep(1500); await v.picture("trip-kept", true);
+    await v.click("Share the picture"); assert.deepEqual(await v.card("trip"), [1080, 1920]); await v.click("Post", ".share-box"); await sleep(700); assert.deepEqual(await v.card("trip-post"), [1080, 1350]); await v.click("Close", ".share-box");
+    // A change saves itself and sends no photo again; the other photos stay the same rows.
+    const big = v.largest; v.largest = 0; await v.click("Change photo 2", ".memo-sheet"); await fill("dialog input.field", "Passu Cones"); await v.click("Done", "dialog");
+    for (let i = 0; i < 50 && (await rows())[1].caption !== "Passu Cones"; i++) await sleep(100);
+    const second = await rows(); assert.equal(second[1].caption, "Passu Cones"); assert.deepEqual(second.map((r) => r.id), first.map((r) => r.id)); assert.ok(v.largest < 3000 && big > v.largest, `a small change sent ${v.largest} bytes`);
+    await v.click("Paint them", "main"); for (let i = 0; i < 40 && (await saved(omar)).length < 3; i++) await sleep(100); assert.deepEqual(await saved(omar), ["attabad-lake", "khunjerab-pass", "passu"]);
+    // Nobody else sees it until there is a link.
+    for (const path of [`/safarnama/trip/${id}`, `/safarnama/trip/${id}/card.jpg`, `/api/pages/${id}/photos/${first[0].id}`]) assert.equal((await fetch(SITE + path)).status, 404, path);
+    await v.click("Make a link"); await v.until(`document.body.innerText.includes("Your link is on")`); const [{ link }] = (await db.query("SELECT link FROM trip_pages WHERE id = $1", [id])).rows; assert.ok(link && link !== id);
+    const html = await (await fetch(`${SITE}/safarnama/trip/${link}`)).text(), card = await fetch(`${SITE}/safarnama/trip/${link}/card.jpg`), bytes = Buffer.from(await card.arrayBuffer());
+    assert.ok(card.ok && bytes.length < 300_000, `${bytes.length} bytes`); if (SHOTS) writeFileSync(join(SHOTS, "trip-link.jpg"), bytes);
+    assert.match(html, /<meta name="robots" content="noindex, nofollow"/); assert.match(html, /<meta property="og:image" content="[^"]*\/trip\/[\w-]{12}\/card\.jpg/); for (const secret of [omar.email, "user:", "Khan", id]) assert.ok(!html.includes(secret), `the page gives away ${secret}`);
+    const f = await Visitor.arrive({ width: 1280, height: 860 }); await f.go(`/safarnama/trip/${link}`); await f.until(`document.body.innerText.includes("Where they were")`); await sleep(1900); await f.picture("trip-friend-wide"); assert.ok(await f.run(fits)); assert.deepEqual(await f.cookies(), []);
+    await f.size(390, 844); await f.go(`/safarnama/trip/${link}`); await sleep(2200); await f.picture("trip-friend", true); assert.ok(await f.run(fits)); assert.deepEqual(f.errors, []);
+    // No way in for anything but a picture, and none from another site or without an account.
+    const post = (who_, item) => who_.run(`fetch("/api/pages/${id}", { method: "POST", body: ${JSON.stringify(JSON.stringify({ title: "x", called: "x", items: [{ place: "passu", ...item }] }))} }).then((r) => r.status)`);
+    assert.equal(await post(v, { photo: Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>").toString("base64") }), 422); assert.equal(await post(v, { photo: "A".repeat(2_700_000) }), 413); assert.equal(await post(f, {}), 403);
+    assert.equal((await fetch(`${SITE}/api/pages`, { method: "POST", headers: { origin: "https://evil.test", "sec-fetch-site": "cross-site" }, body: "{}" })).status, 403);
+    await v.click("Take the link back"); await v.click("Sure?"); await v.until(`document.body.innerText.includes("Taken back")`);
+    for (const path of [`/safarnama/trip/${link}`, `/safarnama/trip/${link}/card.jpg`, `/api/pages/${link}/photos/${first[0].id}`]) assert.equal((await fetch(SITE + path)).status, 404, path);
+    await v.go("/safarnama/trip"); await v.until(`document.body.innerText.includes("Your trip pages")`); await sleep(600); await v.picture("trip-list");
+    // One that starts from a trip planned here brings its title, place and road along.
+    const plan = (await db.query("INSERT INTO trips (id, subject, plan) SELECT gen_random_uuid(), $1, plan FROM trips WHERE plan->'live'->'route'->>'distance_km' IS NOT NULL LIMIT 1 RETURNING id, plan->'preferences'->>'destination' AS place, plan->'live'->'route'->>'distance_km' AS km", [subject])).rows[0];
+    if (!plan) console.log("     (no planned trip in the local database, so starting from one was not looked at)");
+    else { await v.go(`/trips/${plan.id}`); await v.click("Make a trip page"); await v.until(`location.pathname === "/safarnama/trip" && document.querySelector(".memo-title")?.textContent.startsWith(${JSON.stringify(`${plan.place} in `)})`); assert.ok((await v.run(`document.querySelector(".memo-fact").textContent`)).startsWith(`${Number(plan.km).toLocaleString("en")} km by road`)); await sleep(1200); await v.picture("trip-planned"); await db.query("DELETE FROM trips WHERE id = $1", [plan.id]); }
+    await v.go(`/safarnama/trip/${id}`); await v.click("Delete this page"); await v.click("Sure?"); await v.until(`location.pathname === "/safarnama/trip"`); assert.deepEqual(await rows(), []); assert.deepEqual(v.errors, []);
+  },
+  async "odd trips still look right on a page: one photo, two, long words and Urdu"() {
+    const v = await Visitor.arrive(), art = (place, caption = "") => ({ place, caption, photo: false });
+    for (const [file, title, called, items, fact] of [["one", "Fairy Meadows at last", "Sana", [art("fairy-meadows", "Nanga Parbat said salam")], ""], ["two", "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", "Muhammad Shehryar Khan Yousafzai", [art("deosai", "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"), art("rakaposhi", "Bas 5 minute aur")], "Up to 3,895 m at Deosai"], ["urdu", "ہنزہ میں چھ دن", "بلال", [art("hunza-valley", "چائے کا وقت"), art("passu", "سردی بہت تھی"), art("attabad-lake")], null]]) {
+      await v.go("/icon.svg"); await v.run(`localStorage.setItem("north-trip", ${JSON.stringify(JSON.stringify({ title, called, year: "2026", month: "10", km: null, items }))})`);
+      await v.go("/safarnama/trip"); await v.until(`document.querySelectorAll(".memo-frame:not([data-free])").length === ${items.length}`); await sleep(1500); await v.picture(`trip-odd-${file}`); assert.ok(await v.run(fits), file);
+      assert.ok(await v.run(`[...document.querySelectorAll(".memo-title, .memo-words")].every((e) => e.scrollWidth <= e.clientWidth + 2)`), `${file}: words too wide: ${await v.run(`[...document.querySelectorAll(".memo-title, .memo-words")].map((e) => e.scrollWidth + " in " + e.clientWidth).join()`)}`); if (fact !== null) assert.equal((await v.run(`document.querySelector(".memo-fact").textContent`)).trim(), fact);
+      await v.click("Only make the picture"); await v.card(`trip-${file}`); await v.click("Post", ".share-box"); await sleep(700); await v.card(`trip-${file}-post`); await v.click("Close", ".share-box");
+    }
+  },
   async "nobody can read or fake a passport from outside"() {
     assert.equal((await fetch(`${SITE}/api/public/aaaaaaaaaaaa`)).status, 404); // The website never passes that call on.
     const v = await Visitor.arrive();
@@ -355,15 +418,17 @@ try {
     if (m.id) { answers.get(m.id)?.(m); answers.delete(m.id); }
     else if (m.method === "Fetch.requestPaused") v.paused(m.params).catch((error) => console.log("  ", error.message));
     else if (m.method === "Network.requestWillBeSent") { v.sent.push(m.params.request.url); v.largest = Math.max(v.largest ?? 0, m.params.request.postData?.length ?? 0, Number(m.params.request.headers["Content-Length"] ?? 0)); }
+    else if (m.method === "Runtime.consoleAPICalled" && m.params.type === "warning") v.warnings.push(m.params.args.map((a) => a.value).join(" "));
     else if (m.method === "Runtime.exceptionThrown") v.errors.push(m.params.exceptionDetails.exception?.description?.slice(0, 300) ?? m.params.exceptionDetails.text);
   };
   const wanted = Object.entries(checks).filter(([name]) => !ONLY || name.includes(ONLY));
   assert.ok(wanted.length, `no check has "${ONLY}" in its name`);
-  await Promise.all(wanted.map(async ([name, check]) => { try { await check(); console.log("ok  ", name); } catch (error) { failed++; console.log("FAIL", name, "\n", error.message, error.stack?.split("\n").find((l) => l.includes("passport.mjs:"))); } }));
+  const next = wanted.values(); // Six at a time: more than that and the computer itself is the slow phone.
+  await Promise.all(Array.from({ length: 6 }, async () => { for (const [name, check] of next) try { await check(); console.log("ok  ", name); } catch (error) { failed++; console.log("FAIL", name, "\n", error.message, error.stack?.split("\n").find((l) => l.includes("passport.mjs:"))); } }));
 } finally {
   server.kill(); browser.kill();
   const subjects = (await db.query("SELECT 'user:' || id s FROM auth_users WHERE email = ANY($1)", [people])).rows.map((r) => r.s);
-  for (const table of ["visits", "wishes", "passports", "badge_claims", "crews", "crew_members", "requests"]) await db.query(`DELETE FROM ${table} WHERE subject = ANY($1)`, [subjects]);
+  for (const table of ["visits", "wishes", "passports", "badge_claims", "crews", "crew_members", "trip_pages", "requests"]) await db.query(`DELETE FROM ${table} WHERE subject = ANY($1)`, [subjects]);
   await db.query("DELETE FROM auth_users WHERE email = ANY($1)", [people]);
   for (const [table, rows] of Object.entries(counts)) { await db.query(`DELETE FROM ${table}`); for (const r of rows) await db.query(`INSERT INTO ${table} (${Object.keys(r)}) VALUES (${Object.keys(r).map((_, i) => `$${i + 1}`)})`, Object.values(r)); } // The local counts from before go back.
   await db.end();

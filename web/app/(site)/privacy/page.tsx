@@ -20,6 +20,9 @@ export default function Page() {
       <H>Crew trucks</H>
       <p>Anyone with a crew truck’s link can see the trip, and the name and face in each window. We also show how many places the crew has painted between them, without saying who painted which. Search engines are asked to leave these pages out.</p>
       <p>If you put your own photo in a window, we make it small, take out everything hidden in it, such as where and when it was taken, and keep only that small picture. You can change it or get off the truck at any time, and it’s deleted from our database at once. Whoever looks after the truck can empty any window. If they delete their account, the truck passes to the friend who sat down first. A group photo you add to a shared picture never leaves your phone.</p>
+      <H>Trip pages</H>
+      <p>A trip page you keep is saved with your account: its title, name, month, places, words and photos. Before we save a photo, your phone cuts it to the part that shows, and we draw it again, which takes out everything hidden in it, such as where and when it was taken. Nobody else can see the page or its photos unless you make a link. Anyone with the link can see all of it, search engines are asked to leave it out, and once you take the link back it shows nothing. A chat app may keep the picture it already showed.</p>
+      <p>Taking a photo off the page, or deleting the page, deletes the photo from our database at once. If you only make the picture to share, your photos never reach us. While you join, your browser keeps them until you’re back, for a day at most.</p>
       <H>If you create an account</H>
       <p>We keep your name and email address, so your saved items follow you to other devices. With Google, we also keep your Google account number; we don’t keep your photo, and we never see your Google password, mail or contacts. With a password, we keep only a scrambled form that can’t be turned back into it. A cookie keeps you signed in for up to 30 days.</p>
       <H>Who else handles your questions</H>
@@ -32,7 +35,7 @@ export default function Page() {
       <H>Making the guide better</H>
       <p>We may read saved questions, answers and trips to find mistakes and gaps, and to test improvements. When we do, we look at them without names or email addresses. Deleting something removes it from this too.</p>
       <H>Deleting it</H>
-      <p>You can delete any question or trip where you read it. If you have an account, <Link href="/account" className="link">your account page</Link> deletes your name, email, passport, crew seats, questions and trips together. We keep a count of requests, of sign-ups, of how often an invitation to join was shown or used, and of how many maps were started and cards shared, without whose they were.</p>
+      <p>You can delete any question or trip where you read it. If you have an account, <Link href="/account" className="link">your account page</Link> deletes your name, email, passport, trip pages and their photos, crew seats, questions and trips together. We keep a count of requests, of sign-ups, of how often an invitation to join was shown or used, and of how many maps were started and cards shared, without whose they were.</p>
       <p>The site and its database run on our server at Oracle Cloud. We back up the database every night and keep each backup for about two weeks, so something you delete is gone from the backups after that.</p>
     </div>
   );
