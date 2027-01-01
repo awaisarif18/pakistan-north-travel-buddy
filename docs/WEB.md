@@ -131,7 +131,7 @@ keeps its drawn view.
 - **The map** (`components/north-map.tsx`, `lib/north-map.ts`) is painted by the browser: a brushy splash reveals the paint around a place.
   Finished places are kept in one picture, so a frame draws only what still spreads.
 - **Cards** (`lib/cards`) are drawn on a canvas in the visitor's browser, 1080 x 1920 or 1080 x 1350. Nothing that matters may lie in the
-  top 250 or bottom 340 pixels of a story. A photo never leaves the phone; while its owner joins, it waits in the browser's own storage.
+  top 250 or bottom 340 pixels of a story. Each carries its owner's name. A photo never leaves the phone; while its owner joins, it waits in the browser's own storage.
 - **Counts.** `passport_counts` holds how often a map was started and each picture shared or saved, without who.
 - `npm run test:passport` walks through all of it in a real browser.
 
@@ -158,7 +158,7 @@ The landing page is one journey behind one pinned screen (`components/journey.ts
    On scrolling, the question box slides off the bumper first; then the brakes come off, dust rises, and everything on the
    truck leaves with it, towards 50% 54% of the painted road on any screen. There is one truck for wide screens and one for
    tall ones, with holes where the paintings show through: six places as truck art, each with its own star, drawn in
-   `tools/truck_paintings.py`. There are no photos on it.
+   `tools/truck_paintings.py`. There are no photos on it. Whoever has a passport sees their newest stamps on it as stickers.
 2. **The climb.** The same truck becomes the marker on the height ruler, from Islamabad to Khunjerab Pass, where the road
    ends and a walker goes on to K2. Air and boiling point come from the standard atmosphere (`lib/height.ts`).
 3. **The trip sentence** (`components/your-trip.tsx`, `lib/wishes.ts`) arrives over K2, then its own picture opens. It

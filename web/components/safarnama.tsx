@@ -7,6 +7,7 @@ import { opened } from "@/lib/invite";
 import { personOf } from "@/lib/north-map";
 import { FIRST, isSeason, pakkaYears, placesOf, progress, rankOf, soClose, spots, type Passport, type Spot } from "@/lib/passport";
 import { change, toggle, usePassport } from "@/lib/passport-store";
+import { cardName } from "@/lib/kept";
 import { calledBy } from "@/lib/viewer";
 import { NorthMap, Stamp } from "./north-map";
 import { Offer } from "./invite";
@@ -243,7 +244,7 @@ export function Safarnama({ mine, name, canSignIn }: { mine: Passport | null; na
 
       {risen > 0 && !sheet && <RankUp name={rank?.name ?? ""} words={rank?.words ?? ""} number={risen} person={person} share={() => { setRisen(0); setSheet(true); }} close={closeRank} />}
       {keeping && <Keep close={() => setKeeping(false)} />}
-      {sheet && <ShareSheet what="map" name="my-north" next="/safarnama?share=1" member={member} canSignIn={canSignIn} make={(size) => mapCard({ visits, person, name: name ?? "" }, size)} close={() => setSheet(false)} />}
+      {sheet && <ShareSheet what="map" name="my-north" next="/safarnama?share=1" member={member} canSignIn={canSignIn} make={(size) => mapCard({ visits, person, name: name ? calledBy(name) : cardName() }, size)} close={() => setSheet(false)} />}
       {choosing && (
         <dialog ref={faces} aria-labelledby="faces" className="share-box" onClose={() => setChoosing(false)} onClick={(e) => { if (e.target === faces.current) faces.current.close(); }}>
           <div className="p-5 sm:p-6"><h2 id="faces" className="display mb-4 text-[1.5rem]">Who are you?</h2><People person={person} pick={(p) => change({ person: p })} /><button type="button" className="solid-button mt-5 w-full" onClick={() => faces.current?.close()}>That’s me</button></div>

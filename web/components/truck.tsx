@@ -5,6 +5,9 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react
 import { HORN_MS, soundHorn } from "@/lib/horn";
 import { forBoard, isLatin, widthOf } from "@/lib/lettering";
 import { calledBy, whoIsHere } from "@/lib/viewer";
+import { placesOf } from "@/lib/passport";
+import { usePassport } from "@/lib/passport-store";
+import { Stamp } from "./north-map";
 import { Fringe } from "./truck-back";
 
 export type Painting = { slug: string; name: string; short: string; ask: string; src: string; small: string; alt: string };
@@ -16,6 +19,7 @@ const START = 2600, TURN = 6000; // The engine runs this long after the start; a
 export function Truck({ paintings, urdu, now, still, onPaint }: { paintings: Painting[]; urdu: string; now: number; still: boolean; onPaint: (to: number) => void }) {
   const scene = useRef<HTMLElement>(null), jolt = useRef<(force: number, ms: number) => void>(() => {});
   const [shown, setShown] = useState<{ now: number; was: number | null }>({ now, was: null }), [chosen, setChosen] = useState(false), [name, setName] = useState(""), [honk, setHonk] = useState(0);
+  const { passport } = usePassport(), stickers = placesOf(Object.keys(passport.visits)).slice(-4).reverse(); // The newest places of whoever has a passport, stuck on the glass.
   if (shown.now !== now) setShown({ now, was: shown.now }); // The old painting stays underneath while the new one dries.
 
   useEffect(() => { whoIsHere().then((v) => setName(v.name ? calledBy(v.name) : ""), () => {}); }, []);
@@ -91,6 +95,7 @@ export function Truck({ paintings, urdu, now, still, onPaint }: { paintings: Pai
           {was !== null && <img src={paintings[was]!.src} alt="" className="absolute inset-0 size-full object-cover" />}
           <img key={painting.slug} src={painting.src} alt={painting.alt} fetchPriority={was === null ? "high" : undefined} className={`absolute inset-0 size-full object-cover ${was === null ? "" : "truck-painted"}`} />
         </div>
+        {stickers.length > 0 && <div className="truck-part truck-painting truck-stickers" aria-hidden>{stickers.map((s) => <span key={s.slug} className="truck-painted"><Stamp spot={s} small /></span>)}</div>}
         {paintings.map((p, i) => <img key={p.slug} src={p.small} alt="" className={`truck-part truck-window-${i} object-cover`} />)}
         <picture><source srcSet={art.tall} media="(max-aspect-ratio: 1/1)" /><img src={art.wide} alt="" fetchPriority="high" className="absolute inset-0 size-full" /></picture>
         <Fringe />

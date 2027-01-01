@@ -100,6 +100,15 @@ export function portrait(g: Pen, image: HTMLImageElement, x: number, y: number, 
   g.beginPath(); g.arc(x + size / 2, y + size / 2, size / 2 - 5, 0, Math.PI * 2); g.strokeStyle = "#ffd21f"; g.lineWidth = 10; g.stroke();
 }
 
+/** Whose card it is: their traveler and their painted name, in the middle of a line. */
+export function signature(g: Pen, name: string, face: HTMLImageElement, x: number, y: number, size: number) {
+  g.save(); g.font = painted(forBoard(name), size * 0.84);
+  const wide = Math.min(560, g.measureText(forBoard(name)).width), left = x - (size + 22 + wide) / 2;
+  g.restore();
+  portrait(g, face, left, y - size / 2, size);
+  letters(g, name, left + size + 22, y + size * (isLatin(name) ? 0.25 : 0.1), size * 0.84, { max: 560 });
+}
+
 /** Where to make one. The only thing on every card that is for us. */
 export function foot(g: Pen, size: Size, colour: string, pill?: string) {
   const { w, bottom } = SIZES[size], words = `Make yours at ${ADDRESS}`;

@@ -15,6 +15,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const year = yearOf((await params).year);
   if (!year) notFound();
-  const { mine, canSignIn } = await myPassport();
-  return <Pakka year={year} mine={mine} canSignIn={canSignIn} january={isSeason(year)} />;
+  const { mine, name, canSignIn } = await myPassport();
+  return <Pakka year={year} mine={mine} name={name} canSignIn={canSignIn} january={isSeason(year)} />;
 }

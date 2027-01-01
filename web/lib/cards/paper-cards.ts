@@ -2,7 +2,8 @@
 // The cards on passport paper: the painted map, and the list for the year.
 import { load, mapOf, personOf } from "../north-map";
 import { placesOf, progress, regions, spots, type Spot } from "../passport";
-import { DEEP, fonts, foot, letters, paper, portrait, sheet, SIZES, stamp, text, type Size } from "./kit";
+import { isLatin } from "../lettering";
+import { DEEP, fonts, foot, letters, paper, portrait, sheet, signature, SIZES, stamp, text, type Size } from "./kit";
 
 /** The part of the map that shows someone's places as large as they fit, in the shape asked for. */
 export function frameOf(places: Spot[], w: number, h: number, shape: number) {
@@ -44,20 +45,22 @@ export async function mapCard({ visits, person, name }: { visits: Record<string,
   const second = Math.max(360, 68 + first + 70);
   text(g, String(done), second, base, { size: number, weight: 800, wide: true, colour: DEEP });
   text(g, `of ${regions.length} regions`, second + 4, base + 48, { size: 36 });
-  portrait(g, face, w - 72 - 176, base - number * 0.86, 176);
+  const side = name ? 150 : 176, middle = w - 72 - 88;
+  portrait(g, face, middle - side / 2, base - number * 0.86, side);
+  if (name) letters(g, name, middle, base + (isLatin(name) ? 86 : 72), 62, { align: "center", max: 300 });
   foot(g, size, DEEP);
   return c;
 }
 
-export async function pakkaCard({ year, places, visits }: { year: number; places: Spot[]; visits: Record<string, string | null> }, size: Size) {
+export async function pakkaCard({ year, places, visits, person, name }: { year: number; places: Spot[]; visits: Record<string, string | null>; person: number; name: string }, size: Size) {
   const [c, g] = sheet(size), { w, h, top, bottom } = SIZES[size], story = size === "story";
-  await fonts();
+  const [face] = await Promise.all([load(personOf(person)), fonts(name)]), signed = name ? 92 : 0;
   paper(g, w, h);
   letters(g, `${year} mein`, 62, top + 104, story ? 146 : 128, { plain: true, max: 940 });
   const second = top + (story ? 270 : 240);
   letters(g, "pakka!", 62, second, story ? 204 : 176, { plain: true });
   text(g, places.length === 1 ? "One place I’m really going to this year." : `${["", "", "Two", "Three", "Four", "Five"][places.length]} places I’m really going to this year.`, 70, second + (story ? 116 : 104), { size: 40, weight: 650 });
-  const start = second + (story ? 146 : 130), space = bottom - 66 - start, each = Math.min(200, space / places.length), from = start + Math.max(0, (space - each * places.length) / 2) * 0.5;
+  const start = second + (story ? 146 : 130), space = bottom - 66 - signed - start, each = Math.min(200, space / places.length), from = start + Math.max(0, (space - each * places.length) / 2) * 0.5;
   for (const [i, s] of places.entries()) {
     const y = from + i * each, middle = y + each / 2, went = s.slug in visits, side = Math.min(176, each - 4);
     g.save(); g.translate(100, middle); g.rotate(([-4, 3, -2, 4, -3][i]! * Math.PI) / 180); g.beginPath(); g.roundRect(-28, -28, 56, 56, 11); g.strokeStyle = DEEP; g.lineWidth = 6; g.stroke();
@@ -71,6 +74,7 @@ export async function pakkaCard({ year, places, visits }: { year: number; places
     await stamp(g, s, w - 70 - side, middle - side / 2, side, !went);
     if (i < places.length - 1) { g.beginPath(); g.setLineDash([9, 7]); g.moveTo(70, y + each); g.lineTo(w - 70, y + each); g.strokeStyle = "#b9a77c"; g.lineWidth = 3; g.stroke(); g.setLineDash([]); }
   }
+  if (name) signature(g, name, face, w / 2, bottom - 100, 76);
   foot(g, size, DEEP);
   return c;
 }

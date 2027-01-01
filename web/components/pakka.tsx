@@ -4,13 +4,15 @@ import { useEffect, useState } from "react";
 import { pakkaCard } from "@/lib/cards/paper-cards";
 import { FIRST, isSeason, MOST_WISHES, placesOf, regions, spots, type Passport, type Spot } from "@/lib/passport";
 import { change, toggleWish, usePassport } from "@/lib/passport-store";
+import { cardName } from "@/lib/kept";
+import { calledBy } from "@/lib/viewer";
 import { Stamp } from "./north-map";
 import { ShareSheet } from "./share-sheet";
 
 const TURNS = [-4, 3, -2, 4, -3];
 
 /** Up to five places someone will really go to this year. Works for people who have never been north; going turns pencil into ink. */
-export function Pakka({ year, mine, canSignIn, january }: { year: number; mine: Passport | null; canSignIn: boolean; january: boolean }) {
+export function Pakka({ year, mine, name, canSignIn, january }: { year: number; mine: Passport | null; name: string | null; canSignIn: boolean; january: boolean }) {
   const { ready, member, passport } = usePassport(mine), list = placesOf(passport.wishes[year] ?? []), full = list.length >= MOST_WISHES;
   const [words, setWords] = useState(""), [region, setRegion] = useState(""), [sheet, setSheet] = useState(false), [season, setSeason] = useState(january);
   useEffect(() => setSeason(isSeason(year)), [year]);
@@ -66,7 +68,7 @@ export function Pakka({ year, mine, canSignIn, january }: { year: number; mine: 
           <p className="mt-5"><Link href="/trips" className="link">Plan the trip</Link></p>
         </section>
       </div>
-      {sheet && list.length > 0 && <ShareSheet what="pakka" name={`${year}-mein-pakka`} next={`/safarnama/${year}?share=1`} member={member} canSignIn={canSignIn} make={(size) => pakkaCard({ year, places: list, visits: passport.visits }, size)} close={() => setSheet(false)} />}
+      {sheet && list.length > 0 && <ShareSheet what="pakka" name={`${year}-mein-pakka`} next={`/safarnama/${year}?share=1`} member={member} canSignIn={canSignIn} make={(size) => pakkaCard({ year, places: list, visits: passport.visits, person: passport.person ?? 1, name: name ? calledBy(name) : cardName() }, size)} close={() => setSheet(false)} />}
     </div>
   );
 }

@@ -120,19 +120,21 @@ const checks = {
     const hina = someone("Hina Baig"), v = await Visitor.arrive({ google: hina });
     await v.go("/safarnama/card?place=ratti-gali-lake");
     await v.until(`document.querySelector("canvas") && !document.body.innerText.includes("Painting your truck")`, 20_000);
-    await sleep(500); await v.picture("phone-card");
+    const beads = () => v.run(`Array.from(document.querySelector("canvas").getContext("2d").getImageData(300, 1470, 480, 40).data).reduce((a, b, i) => (a * 31 + b * (i % 7 + 1)) % 1e9)`);
+    const first = await beads(); await sleep(120); assert.notEqual(await beads(), first, "the beads swing when the truck arrives"); await v.picture("phone-card-swing");
+    let still = false; for (let i = 0; i < 40 && !still; i++) { const was = await beads(); await sleep(250); still = (await beads()) === was; } assert.ok(still, "and then hang still"); await v.picture("phone-card");
     await v.run(`(() => { const i = document.querySelector('input[autocomplete="given-name"]'); i.focus(); i.select(); })()`); await v.do("Input.insertText", { text: "Hina" });
     await v.click("My photo");
     const { root } = await v.do("DOM.getDocument"), { nodeId } = await v.do("DOM.querySelector", { nodeId: root.nodeId, selector: 'input[type="file"]' });
     await v.do("DOM.setFileInputFiles", { nodeId, files: [resolve("../data/safarnama/mine.jpg")].map((f) => (existsSync(f) ? f : resolve("public/photos/passu.webp"))) });
     await v.until(`document.body.innerText.includes("Drag to move")`);
     await sleep(900);
-    const middle = () => v.run(`Array.from(document.querySelector("canvas").getContext("2d").getImageData(540, 700, 60, 60).data).reduce((a, b) => a + b)`), still = await middle();
+    const middle = () => v.run(`Array.from(document.querySelector("canvas").getContext("2d").getImageData(540, 700, 60, 60).data).reduce((a, b) => a + b)`), before = await middle();
     const box = await v.run(`(() => { document.querySelector("canvas").scrollIntoView({ block: "center" }); const b = document.querySelector("canvas").getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height * 0.36]; })()`);
     await v.do("Input.dispatchMouseEvent", { type: "mousePressed", x: box[0], y: box[1], button: "left", clickCount: 1 });
     for (let i = 1; i < 6; i++) await v.do("Input.dispatchMouseEvent", { type: "mouseMoved", x: box[0], y: box[1] + i * 7, button: "left" });
     await v.do("Input.dispatchMouseEvent", { type: "mouseReleased", x: box[0], y: box[1] + 35, button: "left", clickCount: 1 });
-    await sleep(300); assert.notEqual(await middle(), still, "the photo moved");
+    await sleep(300); assert.notEqual(await middle(), before, "the photo moved");
     await v.picture("phone-card-photo");
     await v.click("My card is ready"); assert.deepEqual(await v.card("me-photo"), [1080, 1920]);
     await v.click("Continue with Google", ".share-box");
@@ -140,7 +142,7 @@ const checks = {
     await v.card("me-photo-after");
     assert.equal(v.largest < 5000, true, `the largest thing sent was ${v.largest} bytes`);
     await v.click("Close", ".share-box");
-    await v.click("A painted me"); await v.click("Dusk"); await sleep(900); await v.click("My card is ready"); await v.card("me-traveler-dusk"); await v.click("Post", ".share-box"); await sleep(900); await v.card("me-traveler-post"); await v.click("Close", ".share-box");
+    await v.click("Painted me"); await v.click("Dusk"); await sleep(900); await v.click("My card is ready"); await v.card("me-traveler-dusk"); await v.click("Post", ".share-box"); await sleep(900); await v.card("me-traveler-post"); await v.click("Close", ".share-box");
     await v.click("Just the place"); await sleep(900); await v.click("My card is ready"); await v.card("place"); await v.click("Close", ".share-box");
   },
   async "odd names and far-off places still look right on a truck"() {
@@ -179,6 +181,12 @@ const checks = {
     await v.go("/"); await v.until(`!!document.querySelector("#paint")`);
     await v.run(`document.querySelector("#paint").scrollIntoView({ block: "center", behavior: "instant" })`); await sleep(1800);
     assert.match(await v.run(`document.querySelector("#paint").closest("section").innerText`), /Your map has 1 place on it/);
+    for (const [w, h, shown] of [[1280, 860, 4], [390, 844, 2]]) { // The truck wears the newest stamps.
+      await v.run(`localStorage.setItem("north-passport", JSON.stringify({ visits: { murree: null, passu: null, deosai: null, "attabad-lake": null, "hunza-valley": null }, wishes: {}, person: null }))`);
+      await v.size(w, h); await v.go("/"); await v.until(`document.querySelectorAll(".truck-stickers .stamp").length === 4`); await sleep(1200);
+      assert.equal(await v.run(`[...document.querySelectorAll(".truck-stickers > span")].filter((e) => e.checkVisibility()).length`), shown); await v.picture(`home-truck-${w}`);
+    }
+    await v.size(1280, 860);
     await v.run(`localStorage.clear()`); await v.do("Page.reload"); await sleep(600);
     await v.until(`!!document.querySelector("#paint")`); await v.run(`document.querySelector("#paint").scrollIntoView({ block: "center", behavior: "instant" })`); await sleep(7000); await v.picture("home-part");
     assert.deepEqual(await v.cookies(), []);

@@ -6,12 +6,13 @@ import { MONTHS } from "@/lib/season";
 import { placesOf, regions, spotOf, spots, type Passport } from "@/lib/passport";
 import { change, usePassport } from "@/lib/passport-store";
 import { keepPhoto, openPhoto, takePhoto } from "@/lib/photo-keep";
+import { CARD as KEPT } from "@/lib/kept";
 import { calledBy } from "@/lib/viewer";
 import { People } from "./people";
 import { ShareSheet, SizePick } from "./share-sheet";
 import { Notice } from "./ui";
 
-const KEPT = "north-card", CLOSEST = 4;
+const CLOSEST = 4;
 type Kind = "photo" | "traveler" | "place";
 type Settings = { kind: Kind; slug: string; name: string; month: string; year: string; words: Words; night: boolean; size: Size; x: number; y: number; zoom: number };
 const START: Settings = { kind: "traveler", slug: "hunza-valley", name: "", month: "", year: "", words: "follow", night: false, size: "story", x: 0.5, y: 0.5, zoom: 1 };
@@ -25,7 +26,7 @@ function kept(): Partial<Settings> {
 /** The card maker: a picture, a place and a name on the back of a painted truck. What is on screen is the card itself. */
 export function CardMaker({ mine, name, canSignIn, urdu }: { mine: Passport | null; name: string | null; canSignIn: boolean; urdu: string }) {
   const { ready, member, passport } = usePassport(mine), [s, setS] = useState<Settings>(START), [loaded, setLoaded] = useState(false), [photo, setPhoto] = useState<HTMLCanvasElement | null>(null), [problem, setProblem] = useState(""), [again, setAgain] = useState(false), [finished, setFinished] = useState(false), [drawn, setDrawn] = useState(false);
-  const canvas = useRef<HTMLCanvasElement>(null), picker = useRef<HTMLInputElement>(null), draw = useRef<Draw | null>(null), view = useRef({ x: 0.5, y: 0.5, zoom: 1 }), frame = useRef(0);
+  const canvas = useRef<HTMLCanvasElement>(null), picker = useRef<HTMLInputElement>(null), draw = useRef<Draw | null>(null), view = useRef({ x: 0.5, y: 0.5, zoom: 1 }), frame = useRef(0), beads = useRef({ swing: 0, speed: 0, all: true });
   const person = passport.person ?? 1, spot = spotOf(s.slug)!, set = (next: Partial<Settings>) => setS((was) => ({ ...was, ...next }));
   const years = useMemo(() => Array.from({ length: 40 }, (_, i) => String(new Date().getFullYear() - i)), []);
   const been = placesOf(Object.keys(passport.visits));
@@ -51,13 +52,28 @@ export function CardMaker({ mine, name, canSignIn, urdu }: { mine: Passport | nu
     spot, name: s.name, when: [s.year && s.month ? MONTHS[Number(s.month)]!.slice(0, 3).toUpperCase() : "", s.year].filter(Boolean).join(" "), words: s.words, night: s.night, urdu,
     picture: s.kind === "photo" ? { kind: "photo", image: photo, x: s.x, y: s.y, zoom: s.zoom } : s.kind === "traveler" ? { kind: "traveler", person } : { kind: "place" },
   }), [spot, s, photo, person, urdu]);
-  const paint = () => { frame.current ||= requestAnimationFrame(() => { frame.current = 0; const g = canvas.current?.getContext("2d"); if (g && draw.current) draw.current(g, view.current); }); };
+  // One frame: the whole card when something changed, and only the beads while they swing themselves to rest.
+  const frameOf = () => {
+    frame.current = 0;
+    const g = canvas.current?.getContext("2d"), b = beads.current;
+    if (!g || !draw.current) return;
+    b.speed = (b.speed - b.swing * 0.045) * 0.945;
+    b.swing += b.speed;
+    const rest = Math.abs(b.swing) + Math.abs(b.speed) < 0.05;
+    if (rest) b.swing = b.speed = 0;
+    draw.current(g, view.current, b.swing, !b.all);
+    b.all = false;
+    if (!rest) frame.current = requestAnimationFrame(frameOf);
+  };
+  const paint = () => { beads.current.all = true; frame.current ||= requestAnimationFrame(frameOf); };
+  const nudge = (force: number) => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; const b = beads.current; b.speed = between(b.speed + force, -2.2, 2.2); frame.current ||= requestAnimationFrame(frameOf); };
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
   // Everything but the position of the photo makes a new truck; the photo alone only moves under it.
   const truckKey = JSON.stringify([s.kind, s.slug, s.name, s.month, s.year, s.words, s.night, s.size, person]);
   useEffect(() => {
     if (!loaded) return;
     let gone = false;
-    const timer = setTimeout(() => { truckCard(look, s.size).then((made) => { if (gone) return; draw.current = made; setDrawn(true); paint(); }, () => !gone && setProblem("The truck could not be loaded. Check your connection and try again.")); }, draw.current ? 90 : 0);
+    const timer = setTimeout(() => { truckCard(look, s.size).then((made) => { if (gone) return; draw.current = made; setDrawn(true); paint(); nudge(beads.current.swing > 0 ? -1.1 : 1.1); }, () => !gone && setProblem("The truck could not be loaded. Check your connection and try again.")); }, draw.current ? 90 : 0);
     return () => { gone = true; clearTimeout(timer); };
   }, [truckKey, photo, loaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -73,7 +89,7 @@ export function CardMaker({ mine, name, canSignIn, urdu }: { mine: Passport | nu
     if (!photo) return;
     const hole = windowOf(s.size), v = view.current, k = Math.max(hole.w / photo.width, hole.h / photo.height) * v.zoom, wide = photo.width * k - hole.w, high = photo.height * k - hole.h;
     view.current = { ...v, x: wide > 1 ? between(v.x - dx / wide, 0, 1) : 0.5, y: high > 1 ? between(v.y - dy / high, 0, 1) : 0.5 };
-    paint();
+    paint(); nudge(between(dx * 0.012, -0.5, 0.5));
   };
   const closer = (zoom: number) => { view.current = { ...view.current, zoom: between(zoom, 1, CLOSEST) }; paint(); };
   const settle = () => set(view.current);
@@ -98,7 +114,7 @@ export function CardMaker({ mine, name, canSignIn, urdu }: { mine: Passport | nu
       <h1 className="sr-only">Your truck card</h1>
       <div className="grid place-items-center lg:sticky lg:top-6 lg:self-start">
         <div className="relative" style={{ width: `min(100%, calc(${s.size === "story" ? "max(23rem, 54svh)" : "max(21rem, 48svh)"} * ${w / h}))` }}>
-          <canvas ref={canvas} width={w} height={h} tabIndex={movable ? 0 : -1} role="img" aria-label={`A painted truck with the name ${s.name || "Musafir"} on it, at ${spot.name}`} className={`block h-auto w-full rounded-2xl bg-[#2b2a5a] shadow-lift ${movable ? "cursor-grab" : ""}`} style={{ touchAction: movable ? "none" : "auto" }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={keys} />
+          <canvas ref={canvas} width={w} height={h} tabIndex={movable ? 0 : -1} role="img" aria-label={`A painted truck with the name ${s.name || "Musafir"} on it, at ${spot.name}`} className={`block h-auto w-full rounded-2xl bg-[#2b2a5a] shadow-lift ${movable ? "cursor-grab" : ""}`} style={{ touchAction: movable ? "none" : "auto" }} onPointerDown={down} onPointerMove={(e) => { if (e.pointerType === "mouse") nudge(between(e.movementX * 0.012, -0.4, 0.4)); move(e); }} onPointerUp={up} onPointerCancel={up} onKeyDown={keys} />
           {!drawn && !problem && <p role="status" className="absolute inset-0 grid place-items-center font-semibold text-white">Painting your truck…</p>}
           {waits && drawn && <button type="button" className="solid-button absolute left-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap" style={{ top: `${((windowOf(s.size).y + windowOf(s.size).h / 2) / h) * 100}%` }} onClick={() => picker.current?.click()}>Choose a photo</button>}
         </div>
@@ -110,7 +126,7 @@ export function CardMaker({ mine, name, canSignIn, urdu }: { mine: Passport | nu
         {again && <Notice tone="warning">You’re in. Please choose your photo once more: it never left your phone, so we couldn’t keep it for you.</Notice>}
         <fieldset>
           <legend className="mb-2 font-bold">Who is on it?</legend>
-          <div className="grid grid-cols-3 gap-2">{radio("kind", "photo", s.kind === "photo", () => set({ kind: "photo" }), "My photo")}{radio("kind", "traveler", s.kind === "traveler", () => set({ kind: "traveler" }), "A painted me")}{radio("kind", "place", s.kind === "place", () => set({ kind: "place", words: s.words === "follow" ? "north" : s.words }), "Just the place")}</div>
+          <div className="grid grid-cols-3 gap-2">{radio("kind", "photo", s.kind === "photo", () => set({ kind: "photo" }), "My photo")}{radio("kind", "traveler", s.kind === "traveler", () => set({ kind: "traveler" }), "Painted me")}{radio("kind", "place", s.kind === "place", () => set({ kind: "place", words: s.words === "follow" ? "north" : s.words }), "Just the place")}</div>
           <input ref={picker} type="file" accept="image/*" className="hidden" aria-label="Your photo" onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ""; }} />
           {s.kind === "photo" && <p className="mt-2 text-[0.95rem] leading-snug text-muted">Your photo stays on your phone. The card is painted here, and we never receive it.{photo && <> <button type="button" className="link" onClick={() => picker.current?.click()}>Use another</button></>}</p>}
           {s.kind === "traveler" && <div className="mt-3"><People person={person} pick={(p) => change({ person: p })} /></div>}

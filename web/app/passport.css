@@ -19,6 +19,10 @@
 .stamp-down { animation: stamp-down 0.34s both; }
 @keyframes stamp-down { from { opacity: 0; transform: scale(2.1); } 55% { opacity: 1; transform: scale(0.92); } }
 
+/* On the home page a truck wears its owner's newest stamps, in the lower corners of its painting: two on a tall truck, four on a wide one. */
+.truck-stickers { pointer-events: none; > span { position: absolute; bottom: 4%; width: 9.2cqw; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: #fbf3df; box-shadow: 0 0.2cqw 0.9cqw rgb(4 7 13 / 0.5); > .stamp { width: 88%; mix-blend-mode: normal; } &:nth-child(1) { left: 1.5%; } &:nth-child(2) { right: 1.5%; } &:nth-child(3) { left: 11.5%; bottom: 8%; } &:nth-child(4) { right: 11.5%; bottom: 8%; } }
+  @media (max-aspect-ratio: 1/1) { > span { width: 14cqw; bottom: 16%; &:nth-child(n + 3) { display: none; } } } }
+
 /* The page: one column on a phone, where the map stays in sight while the places under it are ticked; two beside each other on a wide screen. */
 .passport-map { container-type: inline-size; @media (width < 64rem) and (height >= 35rem) { position: sticky; top: 0; z-index: 20; } }
 .passport-grid { @media (width >= 64rem) { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 0 2.5rem; align-items: start; .passport-side { position: sticky; top: 1rem; } } @media (width < 64rem) { .passport-side { display: contents; } } }

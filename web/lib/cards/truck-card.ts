@@ -27,11 +27,10 @@ export const windowOf = (size: Size) => { const { w, x, y } = PLACE[size], k = w
 /** What lies over the picture in the window, and never changes while it is moved: the truck, its signs and the words. */
 async function truckOver(look: Look, size: Size): Promise<HTMLCanvasElement> {
   const { w: cw, h: ch, top } = SIZES[size], { w, x: X, y: Y, title, big } = PLACE[size], k = w / 800, h = w * 1.2, c = canvasOf(cw, ch), g = c.getContext("2d")!;
-  const [body, fringe, ...windows] = await Promise.all([art.wide!, art["wide-fringe"]!, ...WINDOWS.map(([name]) => art[`art-${name}-small`]!)].map(load));
+  const [body, ...windows] = await Promise.all([art.wide!, ...WINDOWS.map(([name]) => art[`art-${name}-small`]!)].map(load));
   const at = (x: number, y: number) => [X + x * k, Y + y * k] as const;
   windows.forEach((image, i) => { const [x, y] = at(49 + 122 * i, 521); g.save(); g.beginPath(); g.arc(x + 46 * k, y + 46 * k, 46 * k, 0, Math.PI * 2); g.clip(); cover(g, image, x, y, 92 * k, 92 * k); g.restore(); });
   g.drawImage(body!, X, Y, w, h);
-  g.drawImage(fringe!, X, Y + h - (w * 136) / 1360, w, (w * fringe!.naturalHeight) / fringe!.naturalWidth);
   // دیکھ مگر پیار سے: look, but with love.
   g.save(); g.font = `700 ${47 * k}px ${look.urdu}`; g.textAlign = "center"; g.textBaseline = "middle"; g.direction = "rtl";
   const [ux, uy] = at(400, 84);
@@ -52,15 +51,30 @@ async function truckOver(look: Look, size: Size): Promise<HTMLCanvasElement> {
   return c;
 }
 
+const BEADS = 8, EDGE = 0.01; // The fringe hangs in eight pieces between two small edges, as on the other trucks (app/truck.css).
+/** The beads under the bumper. `swing` is how far they lean, in degrees; the finished picture has them still. */
+function beads(g: Pen, fringe: HTMLImageElement, size: Size, swing: number) {
+  const { x: X, y: Y, w } = PLACE[size], k = w / fringe.naturalWidth, high = fringe.naturalHeight * k, top = Y + w * 1.2 - (w * 136) / 1360, each = (1 - EDGE * 2) / BEADS;
+  for (let i = 0; i < BEADS; i++) {
+    const at = EDGE + each * i, hang = high * (0.21 - 0.13 * Math.abs((i - 3.5) / 3.5) ** 2); // They hang from the curve of the bumper.
+    g.save(); g.translate(X + at * w, top + hang); g.transform(1, 0, Math.tan((-swing * (0.9 + 0.14 * (i % 3)) * Math.PI) / 180), 1, 0, 0);
+    g.drawImage(fringe, at * fringe.naturalWidth, 0, each * fringe.naturalWidth, fringe.naturalHeight, 0, -hang, each * w + 0.6, high);
+    g.restore();
+  }
+}
+
 /** Everything that does not change while a photo is moved is kept, so moving it stays smooth. */
 export async function truckCard(look: Look, size: Size) {
   await Promise.all([fonts(look.name, look.spot.name), document.fonts.load(`700 40px ${look.urdu}`, "دیکھ مگر پیار سے").catch(() => [])]);
   const { w, h } = SIZES[size], hole = windowOf(size), { picture } = look;
-  const [road, over, place, person] = await Promise.all([
-    load(look.night ? art.dusk! : art.scene!), truckOver(look, size),
+  const [road, over, fringe, place, person] = await Promise.all([
+    load(look.night ? art.dusk! : art.scene!), truckOver(look, size), load(art["wide-fringe"]!),
     picture.kind === "photo" ? null : load(picture.kind === "place" ? artOf(look.spot.slug) : `/views/${look.spot.slug}.webp`), picture.kind === "traveler" ? load(personOf(picture.person, true)) : null,
   ]);
-  return (g: Pen, view?: { x: number; y: number; zoom: number }) => {
+  const low = PLACE[size].y + PLACE[size].w * 1.08; // Everything that swings is under this line.
+  return (g: Pen, view?: { x: number; y: number; zoom: number }, swing = 0, onlyBeads = false) => {
+    g.save();
+    if (onlyBeads) { g.beginPath(); g.rect(0, low, w, PLACE[size].w * 0.16); g.clip(); }
     cover(g, road!, 0, 0, w, h, size === "story" ? { y: 1, zoom: 1.12 } : { y: 0.54 }); // On a story its cloud goes above the words.
     if (!look.night) { // Open sky behind the words: white letters would be lost on a white cloud.
       const { top } = SIZES[size], middle = top + PLACE[size].title + 18, sky = g.createRadialGradient(0, 0, 0, 0, 0, 1);
@@ -74,5 +88,7 @@ export async function truckCard(look: Look, size: Size) {
     if (person) { const side = hole.w * 0.4; g.drawImage(person, hole.x + (hole.w - side) / 2, hole.y + hole.h - side * 0.96, side, side); }
     g.restore();
     g.drawImage(over, 0, 0);
+    beads(g, fringe, size, swing);
+    g.restore();
   };
 }
